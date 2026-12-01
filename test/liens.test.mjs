@@ -33,13 +33,13 @@ async function appAvecGfs(search) {
 const attendre = async cond => { for (let i = 0; i < 100 && !cond(); i++) await new Promise(r => setTimeout(r, 5)); };
 
 test('lienDepuisLigne : une clé { app, fichier, type } et la tâche ; une ligne incomplète n\'est pas un lien', () => {
-  assert.deepEqual(lienDepuisLigne({ id: 4, Table: 'Taches', Ligne: 7, App: 'publipostage', Fichier: 16, Type: 'document', Nom: ' Contrat ' }), { id: 4, table: 'Taches', ligne: 7, app: 'publipostage', fichier: '16', type: 'document', nom: 'Contrat' });
-  for (const mauvaise of [null, {}, { Table: 'T', Ligne: 0, App: 'a', Fichier: '1', Type: 't' }, { Table: 'T', Ligne: 1, App: '', Fichier: '1', Type: 't' }, { Table: 'T', Ligne: 1.5, App: 'a', Fichier: '1', Type: 't' }]) assert.equal(lienDepuisLigne(mauvaise), null);
+  assert.deepEqual(lienDepuisLigne({ id: 4, Table: 'Taches', Row: 7, App: 'publipostage', File: 16, Type: 'document', Name: ' Contrat ' }), { id: 4, table: 'Taches', ligne: 7, app: 'publipostage', fichier: '16', type: 'document', nom: 'Contrat' });
+  for (const mauvaise of [null, {}, { Table: 'T', Row: 0, App: 'a', File: '1', Type: 't' }, { Table: 'T', Row: 1, App: '', File: '1', Type: 't' }, { Table: 'T', Row: 1.5, App: 'a', File: '1', Type: 't' }]) assert.equal(lienDepuisLigne(mauvaise), null);
 });
 
 test('versLigneLien et liensDe : le choix de GFS devient une ligne lisible ; les liens d\'une tâche, seulement les siens', () => {
   assert.deepEqual(versLigneLien({ table: 'Taches', ligne: 3, choix: { app: 'publipostage', id: '16', nom: 'Contrat', type: 'document' }, jour: 1793836800 }),
-    { Table: 'Taches', Ligne: 3, App: 'publipostage', Fichier: '16', Type: 'document', Nom: 'Contrat', Cree: 1793836800 });
+    { Table: 'Taches', Row: 3, App: 'publipostage', File: '16', Type: 'document', Name: 'Contrat', CreatedAt: 1793836800 });
   assert.equal(versLigneLien({ table: 'Taches', ligne: 3, choix: { app: 'p', type: 'document' } }), null);
   assert.equal(versLigneLien({ table: 'Taches', ligne: 3, choix: null }), null);
   const liens = [{ id: 1, table: 'Taches', ligne: 3 }, { id: 2, table: 'Taches', ligne: 4 }, { id: 3, table: 'Autre', ligne: 3 }];
@@ -66,7 +66,7 @@ test('seule : « Lier un fichier » et « Ouvrir » sont grisés avec leur raiso
   assert.equal(app.modele.tables[TABLE_LIENS], undefined);
 });
 
-test('dans GFS : choose part avec les types et le titre, le lien est écrit dans Tuesday_Liens (créée à ce moment), Annuler le retire', async () => {
+test('dans GFS : choose part avec les types et le titre, le lien est écrit dans Tuesday_Links (créée à ce moment), Annuler le retire', async () => {
   const { app, faux } = await appAvecGfs();
   assert.equal(app.liens.actifs, true);
   assert.equal(app.liens.raison('lier'), null);

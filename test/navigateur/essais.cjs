@@ -290,8 +290,11 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
-  // Un jour du mois affiché (novembre 2026) à au moins quatre jours de l'événement de la tâche : le déposer ailleurs que sur lui-même.
-  const jourLoin = t => ['2026-11-22', '2026-11-12'].find(j => Math.abs(Date.parse(j) - Date.parse(String(t.fin || t.debut).slice(0, 10))) >= 4 * 86400000);
+  // Un jour des semaines visibles de la grille, à au moins quatre jours de l'événement de la tâche : le déposer ailleurs que sur lui-même (les dates de la démonstration suivent l'horloge, la grille aussi).
+  const jourLoin = async (p, t) => {
+    const jours = await p.locator('.cal-num').evaluateAll(es => es.map(e => e.dataset.jour));
+    return jours.slice(7, 28).find(j => Math.abs(Date.parse(j) - Date.parse(String(t.fin || t.debut).slice(0, 10))) >= 4 * 86400000);
+  };
   await essai('calendrier du kit : le module se monte à la place de la grille provisoire, un clic ouvre la tâche, un glisser change le jour, le plateau « Sans date » date une tâche', async () => {
     const p = await page();
     await p.click('[data-vue="calendrier"]');
@@ -301,7 +304,7 @@ async function essai(nom, fn) {
     await shot(p, 'calendrier-clair');
     const t10 = await tache(p, 10);
     
-    const cible = p.locator(`.cal-num[data-jour="${jourLoin(t10)}"]`); // les dates de la démonstration suivent l'horloge : la cible est choisie loin de l'événement, sur le numéro du jour que les longues barres ne recouvrent pas
+    const cible = p.locator(`.cal-num[data-jour="${await jourLoin(p, t10)}"]`); // les dates de la démonstration suivent l'horloge : la cible est choisie loin de l'événement, sur le numéro du jour que les longues barres ne recouvrent pas
     await p.locator('.cal-evt[data-id="10"]').first().dragTo(cible);
     await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin !== fin, [10, t10.fin]);
     // le plateau « Sans date » : la tâche 12 n'a pas de date, la déposer sur un jour lui donne une échéance
@@ -309,7 +312,7 @@ async function essai(nom, fn) {
     await p.click('.tu-etat .tu-btn-icone'); // le message « Tâche déplacée » recouvre le bas du mois
     await p.click('.cal-plateau-bouton');
     await p.waitForSelector('.cal-plateau .cal-puces [data-id="12"]');
-    await p.locator('.cal-plateau [data-id="12"]').dragTo(p.locator('.cal-num[data-jour="2026-11-18"]'));
+    await p.locator('.cal-plateau [data-id="12"]').dragTo(p.locator(`.cal-num[data-jour="${await jourLoin(p, t10)}"]`));
     await p.waitForFunction(() => window.__tuesday.tache(12).fin !== null);
     await p.context().close();
   });
@@ -319,7 +322,7 @@ async function essai(nom, fn) {
     await p.click('[data-vue="calendrier"]');
     await p.waitForSelector('.cal-evt[data-id="10"]');
     const avant = await tache(p, 10);
-    await p.locator('.cal-evt[data-id="10"]').first().dragTo(p.locator(`.cal-num[data-jour="${jourLoin(avant)}"]`));
+    await p.locator('.cal-evt[data-id="10"]').first().dragTo(p.locator(`.cal-num[data-jour="${await jourLoin(p, avant)}"]`));
     await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin !== fin, [10, avant.fin]);
     await p.keyboard.press('Control+z');
     await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin === fin, [10, avant.fin]);
@@ -392,7 +395,7 @@ async function essai(nom, fn) {
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
-    assert.match(await p.textContent('#pp-dialog-message'), /Tuesday_Projets/);
+    assert.match(await p.textContent('#pp-dialog-message'), /Tuesday_Projects/);
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForFunction(() => window.__tuesday.projets.length === 1);
     await p.waitForSelector('[data-geste="garder"]', { state: 'detached' });
@@ -610,15 +613,15 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
-  await essai('mise en place réussie : Tuesday propose de se souvenir de la table dans le document (accord demandé), « Plus tard » ne crée rien, « Se souvenir » crée Tuesday_Projets et garde le projet', async () => {
+  await essai('mise en place réussie : Tuesday propose de se souvenir de la table dans le document (accord demandé), « Plus tard » ne crée rien, « Se souvenir » crée Tuesday_Projects et garde le projet', async () => {
     const refus = await page({ ouvrir: false });
     await refus.click('[data-geste="mep-principal"]');
     await refus.waitForSelector('#pp-dialog-modal:not([hidden])');
     const texte = await refus.textContent('#pp-dialog-message');
-    assert.match(texte, /cache/); assert.match(texte, /Tuesday_Projets/); assert.match(texte, /Vos données ne sont pas modifiées/);
+    assert.match(texte, /cache/); assert.match(texte, /Tuesday_Projects/); assert.match(texte, /Vos données ne sont pas modifiées/);
     await refus.keyboard.press('Escape');
     await refus.waitForFunction(() => window.__tuesday.pret);
-    assert.equal(await refus.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projets)), false, 'rien n\'est créé sans accord');
+    assert.equal(await refus.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projects)), false, 'rien n\'est créé sans accord');
     assert.equal(await refus.evaluate(() => window.__tuesday.projet), null);
     await refus.context().close();
     const p = await page({ ouvrir: false });
@@ -626,7 +629,7 @@ async function essai(nom, fn) {
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary');
     await p.waitForFunction(() => window.__tuesday.projet !== null);
-    assert.equal(await p.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projets)), true);
+    assert.equal(await p.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projects)), true);
     assert.equal(await p.evaluate(() => window.__tuesday.projet.source), 'Taches');
     await p.context().close();
   });

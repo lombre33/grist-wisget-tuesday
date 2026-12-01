@@ -163,7 +163,7 @@ test('pendant une saisie, la relecture attend (le champ ne perd pas ce qu\'on ta
   assert.equal(app.tache(8).titre, 'Ailleurs');
 });
 
-test('enregistrer pour l\'équipe : crée Tuesday_Projets une fois, relit l\'identifiant réel, garde la correspondance', async () => {
+test('enregistrer pour l\'équipe : crée Tuesday_Projects une fois, relit l\'identifiant réel, garde la correspondance', async () => {
   const app = await projet();
   assert.equal(app.modele.tables[TABLE_PROJETS], undefined);
   assert.equal(await app.enregistrerProjet('Site web'), true);

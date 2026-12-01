@@ -61,7 +61,7 @@ const taches = {
     assert.equal(await cadre.evaluate(() => typeof window.__tuesday), 'undefined', 'aucun point d\'accès global dans l\'app livrée');
     await confirmer(cadre);
     assert.equal(await cadre.locator('.tu-ligne[data-id]').count(), 4);
-    assert.ok(!(await doc.api.tables(doc.id)).includes('Tuesday_Projets'), 'aucune table créée sans accord');
+    assert.ok(!(await doc.api.tables(doc.id)).includes('Tuesday_Projects'), 'aucune table créée sans accord');
     // dates lues comme des jours civils (mesuré : onRecords rend des objets Date, fetchTable des secondes)
     await cadre.locator('.tu-ligne[data-id="3"]').click();
     await cadre.waitForSelector('.tu-fiche');
@@ -72,10 +72,10 @@ const taches = {
   await essai('réouverture : la table confirmée se retrouve même navigateur vidé (mémoire dans le document, accord demandé) ; sans accord, rien n\'est créé', async () => {
     const sans = await ouvrirTuesday();
     await confirmer(sans.cadre);
-    assert.ok(!(await sans.doc.api.tables(sans.doc.id)).includes('Tuesday_Projets'), 'sans accord, aucune table créée');
+    assert.ok(!(await sans.doc.api.tables(sans.doc.id)).includes('Tuesday_Projects'), 'sans accord, aucune table créée');
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre, { souvenir: true });
-    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projets'), true);
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projects'), true);
     await cadre.evaluate(() => localStorage.clear()); // le navigateur oublie tout
     const rouvert = await ouvrir(labo, doc);
     await rouvert.waitForSelector('.tu-tableau');
@@ -132,7 +132,14 @@ const taches = {
     await confirmer(cadre);
     await cadre.click('[data-vue="chronologie"]');
     await cadre.waitForSelector('.tu-barre-tache[data-id="3"]');
+    // Les tâches de ce document sont en novembre 2026 : selon la date du jour la barre est hors de vue, ou collée sous la colonne des titres. On la ramène au milieu de la zone qui défile.
     await cadre.locator('.tu-barre-tache[data-id="3"]').scrollIntoViewIfNeeded();
+    await cadre.evaluate(() => {
+      const barre = document.querySelector('.tu-barre-tache[data-id="3"]');
+      let zone = barre.parentElement;
+      while (zone && zone.scrollWidth <= zone.clientWidth) zone = zone.parentElement;
+      if (zone) zone.scrollLeft += barre.getBoundingClientRect().left - (zone.getBoundingClientRect().left + zone.clientWidth / 2);
+    });
     const cadreEl = await cadre.locator('.tu-barre-tache[data-id="3"]').boundingBox();
     // boundingBox d'un élément d'un cadre rend déjà des coordonnées de la page : pas de décalage à ajouter.
     const h = { x: 0, y: 0 };
@@ -150,6 +157,8 @@ const taches = {
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre);
     await cadre.click('[data-vue="calendrier"]');
+    // Les tâches de ce document sont en novembre 2026 : le calendrier s'ouvre sur le mois courant, on recule jusqu'à elles.
+    for (let n = 0; n < 24 && await cadre.locator('.tu-cal .cal-evt[data-id="4"]').count() === 0; n++) await cadre.locator('.tu-cal .cal-fleche').first().click();
     await cadre.waitForSelector('.tu-cal .cal-evt[data-id="4"]');
     assert.notEqual(await cadre.evaluate(() => getComputedStyle(document.querySelector('.cal-evt')).backgroundColor), 'rgba(0, 0, 0, 0)', 'la feuille du kit est chargée');
     const avant = (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 4).fields;
@@ -169,7 +178,7 @@ const taches = {
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 4).fields.Statut, 'En cours');
   });
 
-  await essai('Garder pour l\'équipe : Tuesday_Projets créée après accord, identifiant réel relu, projet retrouvé à la réouverture', async () => {
+  await essai('Garder pour l\'équipe : Tuesday_Projects créée après accord, identifiant réel relu, projet retrouvé à la réouverture', async () => {
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre);
     await cadre.click('[data-geste="garder"]');
@@ -177,12 +186,12 @@ const taches = {
     await cadre.fill('#pp-dialog-modal input', 'Lancement');
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
-    assert.match(await cadre.textContent('#pp-dialog-message'), /Tuesday_Projets/);
+    assert.match(await cadre.textContent('#pp-dialog-message'), /Tuesday_Projects/);
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
-    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projets'), true);
-    const lignes = await doc.api.table(doc.id, 'Tuesday_Projets');
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projects'), true);
+    const lignes = await doc.api.table(doc.id, 'Tuesday_Projects');
     assert.equal(lignes.length, 1);
-    assert.equal(lignes[0].fields.Nom ?? lignes[0].fields.ColNom ?? 'Lancement', 'Lancement');
+    assert.equal(lignes[0].fields.Name, 'Lancement');
     const ouvert = await ouvrir(labo, doc);
     await ouvert.waitForSelector('.tu-tableau');
     await pollEgal(() => ouvert.locator('.tu-ligne[data-id]').count(), 4); // rouvert directement sur le projet enregistré (les lignes arrivent après le tableau)

@@ -2,12 +2,12 @@
   "contrat": 0,
   "id": "tuesday",
   "nom": { "fr": "Tuesday", "en": "Tuesday" },
-  "version": "0.1.10",
+  "version": "0.1.11",
   "entree": "index.html",
   "tables": { "prefixe": "Tuesday_" },
   "fichiers": [{
-    "table": "Tuesday_Projets",
-    "colonnes": { "id": "id", "nom": "Nom", "type": "TypeProjet", "dossier": "Dossier", "date": "DateModif" },
+    "table": "Tuesday_Projects",
+    "colonnes": { "id": "id", "nom": "Name", "type": "ProjectType", "dossier": "Folder", "date": "ModifiedAt" },
     "typeParDefaut": "projet",
     "types": [
       { "valeur": "projet", "nom": { "fr": "Projet", "en": "Project" } }

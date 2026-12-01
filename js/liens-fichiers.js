@@ -1,4 +1,4 @@
-// Les liens vers les fichiers d'autres apps, côté app (DOM-free) : lire `Tuesday_Liens`, lier par `GfsLink.choose`, ouvrir par `GfsLink.openFile`, retirer. Seule (pas dans GFS), l'app n'appelle personne :
+// Les liens vers les fichiers d'autres apps, côté app (DOM-free) : lire `Tuesday_Links`, lier par `GfsLink.choose`, ouvrir par `GfsLink.openFile`, retirer. Seule (pas dans GFS), l'app n'appelle personne :
 // « Lier un fichier » et « Ouvrir » restent grisés avec leur raison. La table n'est créée qu'après l'accord de la personne (le dialogue est dans l'interface, `creerTable`).
 import { TABLE_LIENS, COLONNES_LIENS, TYPES_LIENS, lienDepuisLigne, liensDe, cleLien, versLigneLien, suiteRefus } from './core/liens.js';
 import { actionSuppression, actionRestauration } from './core/ecritures.js';

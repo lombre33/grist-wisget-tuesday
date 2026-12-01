@@ -116,7 +116,7 @@ Si le pop-up est déjà ouvert, un geste d'écriture n'efface pas le choix de la
 
 ### 3.4 « Garder pour l'équipe » (inchangé)
 
-Une fois l'outil prêt, un bandeau fin propose « Garder pour l'équipe » : seul moment où `Tuesday_Projets` est créée, après un accord qui nomme la table. La mise en place faite ici est **la confirmation de cette personne** ; les autres personnes qui ouvrent le document la refont une fois (un clic : « Utiliser cette table ») tant que le projet n'est pas gardé pour l'équipe. C'est la raison d'être du bandeau.
+Une fois l'outil prêt, un bandeau fin propose « Garder pour l'équipe » : seul moment où `Tuesday_Projects` est créée, après un accord qui nomme la table. La mise en place faite ici est **la confirmation de cette personne** ; les autres personnes qui ouvrent le document la refont une fois (un clic : « Utiliser cette table ») tant que le projet n'est pas gardé pour l'équipe. C'est la raison d'être du bandeau.
 
 ### 3.5 Revenir plus tard
 

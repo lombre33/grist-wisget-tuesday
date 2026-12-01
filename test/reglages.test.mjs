@@ -39,10 +39,10 @@ test('projet : aller-retour ligne ↔ correspondance, colonnes lisibles', () => 
   const mapping = Object.fromEntries(ROLES.map(r => [r, null]));
   Object.assign(mapping, { titre: 'Titre', statut: 'Statut', echeance: 'Echeance' });
   const ligne = versLigne({ nom: 'Site web', source: 'Taches', mapping, reglages: '{}' }, 1793577600);
-  assert.equal(ligne.ColTitre, 'Titre');
-  assert.equal(ligne.ColDebut, '');
+  assert.equal(ligne.ColTitle, 'Titre');
+  assert.equal(ligne.ColStart, '');
   assert.equal(ligne.Schema, 1);
-  assert.equal(ligne.DateModif, 1793577600);
+  assert.equal(ligne.ModifiedAt, 1793577600);
   const p = depuisLigne({ id: 4, ...ligne });
   assert.deepEqual(p.mapping, mapping);
   assert.equal(p.source, 'Taches');
@@ -52,12 +52,12 @@ test('projet : aller-retour ligne ↔ correspondance, colonnes lisibles', () => 
 });
 
 test('projet : ligne sans source = pas un projet ; chaque rôle a sa colonne', () => {
-  assert.equal(depuisLigne({ id: 1, Nom: 'x' }), null);
+  assert.equal(depuisLigne({ id: 1, Name: 'x' }), null);
   assert.equal(depuisLigne(null), null);
   assert.equal(new Set(ROLES.map(colonneDuRole)).size, ROLES.length);
   const ids = COLONNES_PROJETS.map(c => c[0]);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.includes('Source') && ids.includes('Reglages') && ids.includes('Schema'));
+  assert.ok(ids.includes('Source') && ids.includes('Settings') && ids.includes('Schema'));
 });
 
 const tache = (id, debut, fin) => ({ id, titre: `T${id}`, debutEff: debut, finEff: fin, statut: 'A', responsables: [{ label: 'X' }] });

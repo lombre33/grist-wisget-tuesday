@@ -10,7 +10,7 @@ Gestion de projet pour Grist, dans Grist Factory Suite (GFS). Version 0.3 du 02/
 - **Ce que c'est.** Un widget Grist qui montre les lignes d'une table comme un projet : un **tableau**, un **kanban** et une **chronologie**, avec une **fiche** par tâche ; le **calendrier** est un widget à part que Tuesday intègre (`integration-suite.md`, 1). Inspiré de monday.com pour la clarté, volontairement bien plus simple.
 - **Ce qu'il fait de différent.** Il travaille **avec** la donnée de la personne : il se **branche sur une table existante** par une correspondance de colonnes choisie dans l'interface, et n'impose aucune structure. Les statuts, les couleurs, les personnes viennent de Grist.
 - **Ce qu'il ne fait pas.** Pas de calcul (les formules restent dans Grist), pas de formulaires (Form+), pas d'automatisations (Automation+), pas de tableaux de bord riches (Grist-BI), pas de documents (Publipostage+).
-- **Dans GFS.** Un **projet** est un fichier de l'explorateur de GFS (une ligne de la table `Tuesday_Projets`). Tuesday suit les contrats de GFS : manifeste `gfs.json`, kit commun en sous-module, langue et barre de GFS, stockage par le courtier, grisé jamais masqué.
+- **Dans GFS.** Un **projet** est un fichier de l'explorateur de GFS (une ligne de la table `Tuesday_Projects`). Tuesday suit les contrats de GFS : manifeste `gfs.json`, kit commun en sous-module, langue et barre de GFS, stockage par le courtier, grisé jamais masqué.
 - **Livraison.** Pages statiques sur GitHub Pages, sans étape de construction, sans bibliothèque tierce en V1. Utilisé surtout sur l'instance Grist de la DINUM.
 - **Tests.** Exhaustifs dès la première ligne de code (section 10).
 - **Données.** Navigation libre entre les tables, **deux tables propres au plus**, tout en colonnes lisibles : une tâche se référence de partout dans le document comme une variable de Publipostage+ (section 5.7).
@@ -113,8 +113,8 @@ Chacun sert de **test d'acceptation de l'interface** (section 10.5).
 ```
 Document Grist
  ├─ Table des tâches (la leur, existante)   ← « source », jamais copiée
- ├─ Tuesday_Projets  un projet par ligne : source + correspondance + réglages des vues
- └─ Tuesday_Liens    liens d'une tâche vers des fichiers d'autres apps (facultative)
+ ├─ Tuesday_Projects  un projet par ligne : source + correspondance + réglages des vues
+ └─ Tuesday_Links    liens d'une tâche vers des fichiers d'autres apps (facultative)
 
 Un projet montre sa source par des vues : Tableau · Kanban · Chronologie · Calendrier (intégré)
 ```
@@ -123,11 +123,11 @@ Un projet montre sa source par des vues : Tableau · Kanban · Chronologie · Ca
 |---|---|---|
 | **Source** | La table Grist dont les lignes sont les tâches | La table de la personne, jamais copiée |
 | **Tâche** | Une ligne de la source | Grist |
-| **Correspondance** | Quelle colonne joue quel rôle (titre, statut, personne, début, échéance…) | `Tuesday_Projets` |
-| **Projet** | Source + correspondance + réglages de vues ; un fichier de l'explorateur de GFS | `Tuesday_Projets` |
+| **Correspondance** | Quelle colonne joue quel rôle (titre, statut, personne, début, échéance…) | `Tuesday_Projects` |
+| **Projet** | Source + correspondance + réglages de vues ; un fichier de l'explorateur de GFS | `Tuesday_Projects` |
 | **Groupe** | Un regroupement de tâches par la valeur d'une colonne (Choice ou Référence) | Calculé à l'affichage |
 | **Sous-tâche** | Une tâche dont la colonne « Tâche parente » désigne une autre ligne de la même table | Grist |
-| **Vue** | Une manière de montrer les tâches ; les réglages de vue (groupement, champs visibles, zoom) sont gardés par projet | `Tuesday_Projets` |
+| **Vue** | Une manière de montrer les tâches ; les réglages de vue (groupement, champs visibles, zoom) sont gardés par projet | `Tuesday_Projects` |
 
 ### 4.2 Pourquoi pas un modèle imposé
 
@@ -155,7 +155,7 @@ C'est ce que font Taskflow et « Gestion de Projet » : ils créent leurs tables
 - Tuesday **lit** la table source et **écrit** uniquement dans les colonnes reliées, sur un geste de la personne.
 - Changements **additifs** : jamais de colonne renommée, supprimée ou recréée ; une colonne inconnue est tolérée ; **jamais d'écriture dans une colonne absente** (une seule annule tout le lot).
 - Après un `AddTable`, l'identifiant réel de la table est relu (Grist retire les accents et les « _ » de tête).
-- La table `Tuesday_Projets` est créée **avec l'accord de la personne**, une fois. Le préfixe de l'app est `Tuesday_` (contrats 2.3 : le préfixe finit par « _ »).
+- La table `Tuesday_Projects` est créée **avec l'accord de la personne**, une fois. Le préfixe de l'app est `Tuesday_` (contrats 2.3 : le préfixe finit par « _ »).
 - La structure de la source n'est jamais modifiée, sauf le modèle de départ (5.5), sur demande.
 
 ### 5.2 Les rôles de colonnes
@@ -204,17 +204,17 @@ La source est la table de la **section** du widget (le choix naturel : « Sélec
 | Réordonner | `UpdateRecord` sur Ordre (rang fractionnaire) | oui |
 | Modifier un champ dans la fiche | `UpdateRecord` | oui |
 | Supprimer | `RemoveRecord`, après confirmation par une fenêtre du widget | oui, rend la ligne |
-| Enregistrer un projet ou ses réglages | `Tuesday_Projets` | oui |
+| Enregistrer un projet ou ses réglages | `Tuesday_Projects` | oui |
 
 **Annuler/Rétablir** garde l'inverse de chaque action (ancienne valeur par colonne), dans l'ordre, et **n'écrase jamais** une valeur qu'une autre personne a changée depuis : le coin d'état le dit (même principe que `ActionHistory` de Publipostage+). Un lot d'écritures (un glisser qui change deux colonnes) est un pas.
 
-### 5.5 Les tables `Tuesday_Projets` et `Tuesday_Liens`, et le modèle de départ
+### 5.5 Les tables `Tuesday_Projects` et `Tuesday_Links`, et le modèle de départ
 
-**Deux tables au plus**, créées avec l'accord de la personne : `Tuesday_Projets` (ci-dessous) et `Tuesday_Liens` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
+**Deux tables au plus**, créées avec l'accord de la personne : `Tuesday_Projects` (ci-dessous) et `Tuesday_Links` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
 
 **Identité de la personne (décision du porteur, 03/11).** Tuesday doit vivre **seul et dans GFS**. Une seule forme côté app : `{ email, nom? }` (un module `identite` qui rend cette forme ou `null`). Deux sources : (1) **dans GFS**, c'est GFS qui la donne, avec les droits, pour toutes les apps de la suite (demande à GFS, `demandes-a-gfs.md`, section 8) ; (2) **seul**, Tuesday la lit lui-même par l'API de Grist : une petite table d'administration `Tuesday_Acces`, créée **avec l'accord de la personne**, dont une colonne `Email` se remplit à l'ajout d'une ligne par une formule de déclenchement Grist (`user.Email`, la formule la calcule, le widget ne calcule rien) ; Tuesday ajoute une ligne, relit l'email, la rattache à un responsable par l'email de la table des personnes. **À mesurer dans le Grist de test** (`test/grist/`) avant de coder : `user` est-il bien disponible dans une formule de déclenchement, quels droits faut-il pour ajouter la ligne, et la capacité `formules` du manifeste (création d'une colonne à formule, aujourd'hui exclue du noyau V1, 11.1) est-elle acceptée par GFS. Sans email ou sans accord, « Mes tâches » reste grisé avec sa raison, ou retombe sur « Je suis… » choisi une fois par navigateur. Rien n'est codé de cette partie avant la mesure.
 
-**Pourquoi `Tuesday_Liens` est une table de plus et non une ligne réservée** (réponse de GFS, consigne 002, défaut pris le 02/11) : le guide préfère une ligne réservée d'une table existante (règle 4), mais une tâche porte **plusieurs liens**, chacun avec sa clé `{ app, id, type }`, son étiquette et sa tâche. Une ligne réservée ne les tiendrait que dans un texte (JSON) que Grist ne sait plus lire, filtrer ni relier, et que la personne ne pourrait pas corriger à la main. Une petite table, créée avec l'accord de la personne, identifiant réel relu après `AddTable`, couverte par le préfixe `Tuesday_` (aucune autre app ne peut l'écrire). Un fichier renommé garde son `id` et s'ouvre sous son nom du jour ; un fichier disparu ou une app non installée ne supprime jamais le lien : il reste affiché grisé avec sa raison (« fichier introuvable », « app à installer »). Proposition de colonnes (additif, versionné par `Schema`) :
+**Pourquoi `Tuesday_Links` est une table de plus et non une ligne réservée** (réponse de GFS, consigne 002, défaut pris le 02/11) : le guide préfère une ligne réservée d'une table existante (règle 4), mais une tâche porte **plusieurs liens**, chacun avec sa clé `{ app, id, type }`, son étiquette et sa tâche. Une ligne réservée ne les tiendrait que dans un texte (JSON) que Grist ne sait plus lire, filtrer ni relier, et que la personne ne pourrait pas corriger à la main. Une petite table, créée avec l'accord de la personne, identifiant réel relu après `AddTable`, couverte par le préfixe `Tuesday_` (aucune autre app ne peut l'écrire). Un fichier renommé garde son `id` et s'ouvre sous son nom du jour ; un fichier disparu ou une app non installée ne supprime jamais le lien : il reste affiché grisé avec sa raison (« fichier introuvable », « app à installer »). Proposition de colonnes (additif, versionné par `Schema`) :
 
 | Colonne | Contenu |
 |---|---|
@@ -317,7 +317,7 @@ Toutes les vues partagent la **barre du haut** : sélecteur de projet, onglets d
 - Une ligne par rôle ; les colonnes reconnues sont déjà choisies et marquées « Reconnue ». Les rôles obligatoires sont signalés ; les colonnes incompatibles avec un rôle sont grisées (patron emprunté à Advanced Charts).
 - Une phrase pour chaque conséquence : « Sans colonne Début, la Chronologie est grisée ».
 - Aperçu de ce qui sera écrit : « Tuesday pourra modifier : Statut, Responsable, Début, Échéance ».
-- Enregistrer crée ou met à jour la ligne de `Tuesday_Projets` (avec accord si la table n'existe pas).
+- Enregistrer crée ou met à jour la ligne de `Tuesday_Projects` (avec accord si la table n'existe pas).
 
 ### 6.7 États à dessiner (tous dans la maquette)
 
@@ -341,7 +341,7 @@ Démarrage sans projet ; table vide ; chargement ; colonne manquante ; lecture s
 | **Recherche** | Mots dans n'importe quel ordre, accents, casse et ponctuation ignorés (charte) ; porte sur le titre et les champs de texte reliés |
 | **Filtres rapides** | « Mes tâches », « En retard », par statut, par responsable ; s'ajoutent à ceux de la vue Grist, jamais à leur place. Les filtres sont des étiquettes visibles qu'on retire d'un clic |
 | **Regroupement** | Par Groupe, Statut, Responsable, Priorité ; mémorisé par projet |
-| **Mémoire des choix** | Filtres, regroupement, tri, zoom et vue active **restent par projet** (clé `tuesday.<document>.<projet>` dans le stockage de GFS : jamais une clé commune à tous les documents, piège relevé sur le forum). Changer de vue ne perd aucun réglage ; ce qui est partagé par l'équipe va dans `Tuesday_Projets.Reglages`, sur un geste |
+| **Mémoire des choix** | Filtres, regroupement, tri, zoom et vue active **restent par projet** (clé `tuesday.<document>.<projet>` dans le stockage de GFS : jamais une clé commune à tous les documents, piège relevé sur le forum). Changer de vue ne perd aucun réglage ; ce qui est partagé par l'équipe va dans `Tuesday_Projects.Reglages`, sur un geste |
 | **Colorier par** | Statut (couleurs de Grist), priorité, groupe ou responsable ; la couleur ne porte jamais seule le sens |
 | **Tri** | Tableau et kanban : **ordre manuel** (défaut), **échéance**, **priorité** ; menu « Affichage », mémorisé par projet (quatre demandes). Il n'écrit rien dans Grist ; l'ordre de la vue Grist reste la base |
 | **Annuler / Rétablir** | 100 % des actions, Ctrl+Z / Ctrl+Y, boutons ; jamais dans un champ de saisie |
@@ -388,7 +388,7 @@ Proposition, au format du cahier de GFS (5.1) ; les chiffres et la forme exacte 
   "entree": "index.html",
   "tables": { "prefixe": "Tuesday_" },
   "fichiers": [{
-    "table": "Tuesday_Projets",
+    "table": "Tuesday_Projects",
     "colonnes": { "id": "id", "nom": "Nom", "type": "TypeProjet", "dossier": "Dossier", "date": "DateModif" },
     "typeParDefaut": "projet",
     "types": [
@@ -418,7 +418,7 @@ Proposition, au format du cahier de GFS (5.1) ; les chiffres et la forme exacte 
 ```
 
 - **Accès complet** : Tuesday doit lire la table de la personne, qu'on ne connaît pas à l'avance. `lit` et `ecrit` à `"*"`, comme Publipostage+, parce que la source est choisie à l'exécution. Mitigation : **rien ne s'écrit hors des colonnes reliées**, et l'étape de correspondance affiche exactement ce que Tuesday pourra modifier (6.6). Voir le risque R2.
-- **Aucune extension en V1** : pas de bibliothèque lourde. Un second jeu de tables (`Tuesday_Liens`) s'ajoute à `fichiers` ou `tables` selon ce que GFS décide ; `inserer.produit` passera à `["carte"]` en V2.
+- **Aucune extension en V1** : pas de bibliothèque lourde. Un second jeu de tables (`Tuesday_Links`) s'ajoute à `fichiers` ou `tables` selon ce que GFS décide ; `inserer.produit` passera à `["carte"]` en V2.
 - **Aucune clé de réglage de la vue en V1** : la définition d'un projet vit dans une table (guide des apps, 1.1 règle 2). Une clé `tuesday_projet` (identifiant du projet de la vue) pourra s'ajouter pour que « une vue qui porte ton réglage s'ouvre sur ton app ».
 
 ### 8.3 Ouverture et arrivée
@@ -431,7 +431,7 @@ Proposition, au format du cahier de GFS (5.1) ; les chiffres et la forme exacte 
 
 Détail et contrats proposés : `integration-suite.md`, 3.
 
-- **Ouvrir un fichier depuis une carte** (V1) : Publipostage+ (document, grille, **présentation**, les diapositives étant son extension) par `choisir` puis `ouvrir` ; liens gardés dans `Tuesday_Liens`. Slides+ n'est pas une app de GFS : ses diapositives vivent dans Publipostage+.
+- **Ouvrir un fichier depuis une carte** (V1) : Publipostage+ (document, grille, **présentation**, les diapositives étant son extension) par `choisir` puis `ouvrir` ; liens gardés dans `Tuesday_Links`. Slides+ n'est pas une app de GFS : ses diapositives vivent dans Publipostage+.
 - **Insérer une carte dans un document** (V2, contrat posé maintenant) : rendu portable (`inserer`, contrats 5.4) avec la source de la tâche ; la valeur simple d'une tâche s'insère aussi comme une **variable**, parce que la donnée est en colonnes lisibles.
 - **Form+** : un formulaire qui alimente la table source ; Tuesday voit les lignes arriver. **Grist-BI / Dashboard** : lit la même table.
 - **Automation+** (retour du porteur, 02/11) : prévu **dans le cadre de GFS** pour faire évoluer le kanban, ajouter des tâches dans l'agenda ou autre. Couplage **par la table**, sans code partagé : Tuesday écrit des modifications ordinaires et se met à jour en direct. Contrainte : Automation+ ne tourne que vue ouverte et GFS n'active qu'une app par section ; options et recommandation dans `integration-suite.md`, 4.
@@ -448,7 +448,7 @@ Détail et contrats proposés : `integration-suite.md`, 3.
 5. Écarter la barre de GFS quand elle recouvre un tableau (zone à gauche au milieu à 700 × 400).
 6. Calendrier : voie A (module du kit) ou B (app ouverte par GFS) ; contrat du module.
 7. Insertion d'une carte : forme de `inserer.produit`, déroulement (étape 7 de GFS), accord de Publipostage+ pour accepter `carte`.
-8. Liens vers des fichiers : où ranger `Tuesday_Liens` dans `fichiers`/`tables`, et que faire d'un fichier renommé ou disparu.
+8. Liens vers des fichiers : où ranger `Tuesday_Links` dans `fichiers`/`tables`, et que faire d'un fichier renommé ou disparu.
 9. Automation+ : fond ou section à part (question 4 de GFS), point de départ passé à l'app ouverte, prévenance des changements d'une autre table.
 
 ---
@@ -480,7 +480,7 @@ js/
     colors.js       couleurs de Grist, correction de contraste
   data/             accès à Grist, avec une interface remplaçable
     grist-adapter.js
-    projects.js     lecture et écriture de Tuesday_Projets
+    projects.js     lecture et écriture de Tuesday_Projects
     schema.js       lecture des tables, colonnes, choix (_grist_*)
   ui/               DOM seulement (aucune règle métier)
     app.js, toolbar.js, table-view.js, kanban-view.js, calendar-view.js,
@@ -560,7 +560,7 @@ Les sept scénarios S1 à S7 (section 3.2) sont écrits comme essais de navigate
 | | **V1 « Suivre »** | **V2 « Piloter »** | **V3 « Connecter »** |
 |---|---|---|---|
 | Vues | Tableau, Kanban, Chronologie, fiche ; **Calendrier par intégration** | Charge de travail, Synthèse | Mon travail, Portefeuille |
-| Données | Correspondance, modèle de départ, sous-tâches (case, responsable, échéance), **plusieurs responsables**, ordre manuel, **navigation entre tables**, **fichiers liés** (`Tuesday_Liens`, dernier lot) | Dépendances avec flèches et recalcul, jalons enrichis, récurrence, **statuts écrits depuis le kanban** | Commentaires, temps passé |
+| Données | Correspondance, modèle de départ, sous-tâches (case, responsable, échéance), **plusieurs responsables**, ordre manuel, **navigation entre tables**, **fichiers liés** (`Tuesday_Links`, dernier lot) | Dépendances avec flèches et recalcul, jalons enrichis, récurrence, **statuts écrits depuis le kanban** | Commentaires, temps passé |
 | Gestes | Glisser, édition sur place, ajout rapide, annuler/rétablir, recherche, filtres et tri **qui restent par projet**, regroupement, colorier par, suivre une Référence | Sélection multiple et actions groupées, copier-coller depuis un tableur, vues enregistrées partagées | — |
 | GFS | Fichier « Projet », langue, barre, stockage, lecture seule, ouvrir/fermer, `choisir` et `ouvrir` vers Publipostage+ | **Insertion d'une carte** (`inserer`), clé de réglage de la vue, dossiers d'équipe | Responsable d'espace |
 | Qualité | Tests exhaustifs du cœur, hygiène, contrat, essais 700 × 400, labo GFS | Budgets de performance en continu | Essais d'interopérabilité |
@@ -638,13 +638,13 @@ Antoine a répondu à la question 2 en parlant de « une ou deux tables pour le 
 | 0 | Ce cahier, l'étude et la maquette V1 | Validation par Antoine |
 | 1 | Squelette prêt pour GFS : kit, manifeste, `package.json`, CSP, hygiène, intégration continue des tests | Page qui s'ouvre seule et dans GFS, 0 fonction |
 | 2 | Cœur pur et ses tests exhaustifs : correspondance, tâches, dates, groupes, rangs, historique | `core/` à 100 % |
-| 3 | Données : adaptateur, lecture de `_grist_*`, `Tuesday_Projets`, correspondance branchée | Fenêtre de correspondance fonctionnelle dans un vrai Grist |
+| 3 | Données : adaptateur, lecture de `_grist_*`, `Tuesday_Projects`, correspondance branchée | Fenêtre de correspondance fonctionnelle dans un vrai Grist |
 | 4 | Tableau, fiche, ajout rapide, annuler/rétablir | Premier usage réel |
 | 5 | Kanban | |
 | 6 | Calendrier | |
 | 7 | Chronologie | |
 | 8 | Essais 700 × 400, thèmes, langues, lecture seule, performance ; échange avec GFS (`GFS-ETAT.md`) | V1 candidate |
-| 8 bis | **Fichiers liés** (`Tuesday_Liens`, `choisir`, `ouvrir`) et note de sécurité | Dernier lot de la V1 |
+| 8 bis | **Fichiers liés** (`Tuesday_Links`, `choisir`, `ouvrir`) et note de sécurité | Dernier lot de la V1 |
 | 9 | Essai par une équipe de l'instance DINUM | Retours, ajustements |
 
 Les étapes 1 à 3 ne montrent presque rien, mais tout le reste repose dessus : ce sont aussi celles où l'on prévient le plus de dette.

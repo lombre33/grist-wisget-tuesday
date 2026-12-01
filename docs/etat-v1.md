@@ -1,4 +1,4 @@
-# État de la V1 de Tuesday (03/11/2026, version 0.1.10)
+# État de la V1 de Tuesday (03/11/2026, version 0.1.11)
 
 Ce document dit **ce qui existe, ce qui est mesuré, ce qui ne l'est pas, et ce que GFS doit rejouer**. Il remplace la lecture du code pour qui reprend le travail.
 
@@ -6,7 +6,7 @@ Ce document dit **ce qui existe, ce qui est mesuré, ce qui ne l'est pas, et ce 
 
 | Domaine | Contenu |
 |---|---|
-| Premier lancement | **L'outil d'abord** (03/11) : l'outil est complet dès l'arrivée, sur ses données si une table est reconnue (lecture), sinon sur un aperçu vide ; la mise en place s'ouvre en **pop-up** (accès, table, colonnes, un schéma par étape), se ferme d'un geste et revient à la première écriture, avec la tâche tapée gardée ; créer la table de tâches nomme ce qui sera créé ; « Garder pour l'équipe » crée `Tuesday_Projets` après accord (`docs/onboarding.md`) |
+| Premier lancement | **L'outil d'abord** (03/11) : l'outil est complet dès l'arrivée, sur ses données si une table est reconnue (lecture), sinon sur un aperçu vide ; la mise en place s'ouvre en **pop-up** (accès, table, colonnes, un schéma par étape), se ferme d'un geste et revient à la première écriture, avec la tâche tapée gardée ; créer la table de tâches nomme ce qui sera créé ; « Garder pour l'équipe » crée `Tuesday_Projects` après accord (`docs/onboarding.md`) |
 | Vues | Tableau (sous-tâches repliables, groupes, ajout rapide au clavier), Kanban (glisser-déposer, tri manuel / échéance / priorité), Chronologie (barres, jalons, ligne d'aujourd'hui, déplacer et redimensionner, 4 zooms), Calendrier (le module du kit : mois, semaine, jour, plateau « Sans date »), fiche de tâche à côté ou par-dessus |
 | Gestes | Changer statut, responsable, dates, priorité, étiquettes, parent ; case à cocher ; ajouter ; supprimer avec accord ; Annuler / Rétablir 100 % (Ctrl+Z, Ctrl+Y) ; clavier : N, /, Échap |
 | Recherche et filtres | Recherche, statut, responsable, priorité, étiquettes, « en retard », « mes tâches » ; étiquettes visibles qu'on retire d'un clic ; mémorisés par document et par projet |
@@ -26,7 +26,7 @@ Décision du porteur (03/11) : l'app ne tourne **jamais hors de Grist**, et ses 
 
 ## 3. Ce qui reste à mesurer
 
-Mesuré dans le Grist de test (03/11) : l'adaptateur (`fetchTable`, `applyUserActions`, `onRecords` comme signal), `AddTable` de `Tuesday_Projets` avec relecture de l'identifiant réel, les couleurs des choix, les dates en jours civils, le glisser-déposer du kanban et la capture du pointeur de la chronologie dans le cadre du widget, le refus d'accès.
+Mesuré dans le Grist de test (03/11) : l'adaptateur (`fetchTable`, `applyUserActions`, `onRecords` comme signal), `AddTable` de `Tuesday_Projects` avec relecture de l'identifiant réel, les couleurs des choix, les dates en jours civils, le glisser-déposer du kanban et la capture du pointeur de la chronologie dans le cadre du widget, le refus d'accès.
 
 Pas encore mesuré :
 1. **Dans le cadre de GFS** (bac à sable) : glisser-déposer, pointeur, stockage, barre. À faire au labo de GFS.
@@ -36,8 +36,8 @@ Pas encore mesuré :
 
 ## 4. Ce que GFS doit rejouer
 
-- **Manifeste** : `gfs.json` à la racine (contrat 0, type unique « Projet », `Tuesday_Projets`, lecture de `_grist_Tables` et `_grist_Tables_column`, accès complet). À valider, voir `docs/demandes-a-gfs.md`, 3.
-- **Table** : `Tuesday_Projets` (une colonne texte par rôle, `Reglages`, `Schema`), créée seulement après l'accord de la personne.
+- **Manifeste** : `gfs.json` à la racine (contrat 0, type unique « Projet », `Tuesday_Projects`, lecture de `_grist_Tables` et `_grist_Tables_column`, accès complet). À valider, voir `docs/demandes-a-gfs.md`, 3.
+- **Table** : `Tuesday_Projects` (une colonne texte par rôle, `Reglages`, `Schema`), créée seulement après l'accord de la personne.
 - **Clés de stockage** : `tuesday.<document>.<projet>` (filtres, tri, groupe, zoom, vue ; au plus 64 caractères), `tuesday.<document>.src.<table>` (mémo de la table source), `tuesday_theme`, `tuesday_lang`. Via le stockage de GFS quand l'app est hébergée, sinon `localStorage` dans un `try/catch`.
 - **Rien d'autre** : Tuesday n'importe aucune autre app, n'écrit rien dans les tables des autres.
 

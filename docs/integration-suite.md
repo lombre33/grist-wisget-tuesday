@@ -33,8 +33,8 @@ Contrainte de GFS : *une app n'importe jamais le code d'une autre app* ; ce qui 
 
 1. **La donnée reste dans Grist, en colonnes lisibles.** Une tâche est une ligne d'une table ordinaire. Tout ce que Tuesday sait d'une tâche est une **colonne** (pas un JSON caché). Donc une variable de Publipostage+ (`#Tâches.Titre`), une formule Grist, un autre widget lié, une règle d'accès ou Automation+ la lisent **sans passer par Tuesday**.
 2. **Deux tables propres au maximum**, créées avec l'accord de la personne, à colonnes lisibles et stables :
-   - `Tuesday_Projets` : un projet par ligne (source, correspondance, vue par défaut). Colonnes en texte clair ; les réglages d'affichage seuls en JSON (voir cahier, 5.5).
-   - `Tuesday_Liens` : une ligne par lien entre une tâche et un fichier d'une autre app (section 3).
+   - `Tuesday_Projects` : un projet par ligne (source, correspondance, vue par défaut). Colonnes en texte clair ; les réglages d'affichage seuls en JSON (voir cahier, 5.5).
+   - `Tuesday_Links` : une ligne par lien entre une tâche et un fichier d'une autre app (section 3).
 3. **Une table de plus seulement avec un cas qui l'exige** (commentaires, V3 : `Tuesday_Activite`) ; sinon la ligne réservée d'une table existante (règle de GFS).
 
 ### 2.2 Naviguer entre les tables dans Tuesday
@@ -52,7 +52,7 @@ Aucune donnée n'est recopiée : un projet lit la table, un clic de navigation l
 ### 2.3 Référencer la donnée de Tuesday ailleurs
 
 - **Publipostage+** : les tâches étant des lignes de table, ses variables les prennent comme n'importe quelle table. Ce que Tuesday ajoute doit rester **lisible comme une variable** : noms de colonnes stables, versionnés par `Schema`, listés dans la documentation (`docs/donnees.md`, à écrire avec le modèle), jamais renommés.
-- **Une cellule de Grist** : colonnes `Tuesday_Liens` référençant la tâche (`Ref`) ; une formule Grist peut compter les fichiers liés d'une tâche.
+- **Une cellule de Grist** : colonnes `Tuesday_Links` référençant la tâche (`Ref`) ; une formule Grist peut compter les fichiers liés d'une tâche.
 - **Une carte dans un document** : section 3.2.
 
 ## 3. Intégration entre les widgets de GFS, prévue dès la V1
@@ -62,15 +62,15 @@ Aucune donnée n'est recopiée : un projet lit la table, un clic de navigation l
 Le cas : « Ouvrir le compte rendu de la réunion » depuis une tâche, dans Publipostage+ (document, grille ou **présentation** : les diapositives sont désormais une extension de Publipostage+ ; Slides+ reste une référence).
 
 - La fiche a une section **Fichiers liés** : liste de fichiers (icône du type, nom, application), « Lier un fichier… », « Ouvrir ».
-- **Lier** : action `choisir` de GFS (l'explorateur s'ouvre en mode choix, filtré par type) → `{ app, id, nom, type }`. Tuesday écrit une ligne de `Tuesday_Liens`.
+- **Lier** : action `choisir` de GFS (l'explorateur s'ouvre en mode choix, filtré par type) → `{ app, id, nom, type }`. Tuesday écrit une ligne de `Tuesday_Links`.
 - **Ouvrir** : action `ouvrir` de GFS (« fermer » d'abord, puis l'app active). Quand Tuesday tourne seul : grisé, texte commun de GFS.
 - Le **nom** du fichier est relu à l'ouverture (GFS permet de le renommer) ; si le fichier a disparu : lien grisé « Fichier introuvable », jamais supprimé en silence.
 
-Table `Tuesday_Liens` (colonnes lisibles) :
+Table `Tuesday_Links` (colonnes lisibles) :
 
 | Colonne | Contenu |
 |---|---|
-| `Projet` | Référence vers `Tuesday_Projets` |
+| `Projet` | Référence vers `Tuesday_Projects` |
 | `Table`, `Ligne` | Table et identifiant de la tâche (texte et numérique, pour survivre à une suppression de ligne) |
 | `App`, `Fichier`, `Type`, `Nom` | `{ app, id, type, nom }` rendu par `choisir` |
 | `Cree` | Date de création du lien |
