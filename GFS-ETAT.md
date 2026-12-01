@@ -1,6 +1,6 @@
 # GFS-ETAT : Tuesday
 
-Mis à jour le 2026-11-25 (consigne 020 lue ; la liste de noms est donnée), au commit `2bcc386` (le dernier commit de code que cette page décrit).
+Mis à jour le 2026-12-01 (consigne 020 faite), au commit `f74a5b9`, au commit `2bcc386` (le dernier commit de code que cette page décrit).
 
 ## Consignes
 - 001 · faite · `d958504` · guide lu ; aucun écart avec la 1.1 (tables préfixées `Tuesday_`, aucune table sans accord, identifiant relu après `AddTable`, aucun import d'une autre app, aucune lecture de `document.referrer`, `addEventListener` seul côté kit, stockage dans `try/catch` puis par GFS). Réserve : la règle 4 préfère une ligne réservée ; `Tuesday_Liens` sera une table de plus, justifiée en 5.5 du cahier (consigne 002)
@@ -20,9 +20,10 @@ Mis à jour le 2026-11-25 (consigne 020 lue ; la liste de noms est donnée), au 
 - 017 · faite · `2bcc386` · la politique de la page part de `default-src 'none'` et n'ouvre que `'self'`, `data:` pour les images, le script d'API de Grist par son adresse entière avec `'unsafe-eval'` et l'empreinte de la carte d'importation (rien d'ouvert en `https:`, aucune bibliothèque) ; sections « Adresses que l'app appelle », « Bibliothèques que l'app charge elle-même » et « Sécurité » ajoutées plus bas ; Dependabot (sous-module du kit) et `SECURITY.md` en place ; essais : `test/securite.test.mjs` (11)
 - 018 · faite · `2bcc386` · `import '../kit/js/violations-start.js';` est la première ligne de `js/main.js` ; **pas encore mesuré** dans GFS avec un `fetch` bloqué (l'hôte seul doit arriver à GFS) ; à faire quand Tuesday entre au catalogue
 - 019 · faite · `2bcc386` · `kit/` à `ed0a575` (kit 0.27.0, commit à part `b916105`, dix-huit versions d'un coup, CHANGELOG 0.10.0 à 0.27.0 lu) ; phrase `localStorage` et ses vraies clés dans le `README.md` ; 263 essais unitaires verts après l'avance (il a fallu régénérer la carte d'importation : 161 modules) ; Tuesday 0.1.10
-- 020 · lue · liste de noms donnée dans « Demandes à GFS » ; **le code n'est pas encore basculé** : il attend la réponse du porteur à la question du point 4 (un document qui n'est pas le nôtre porte-t-il `Tuesday_Projets` ou `Tuesday_Liens` ?) ; aucun document de gens connu du projet, la V1 est une démonstration
+- 020 · faite · `f74a5b9` · tables et colonnes en anglais d'un coup, sans migration ni rétrocompatibilité (la liste est dans « Demandes à GFS ») : `Tuesday_Projects` (`Name`, `ProjectType`, `Folder`, `ModifiedAt`, `Source`, `Settings`, `Schema`, `Col…` par rôle) et `Tuesday_Links` (`Table`, `Row`, `App`, `File`, `Type`, `Name`, `CreatedAt`) ; `gfs.json` annonce les noms anglais ; **réponse à la question du point 4 : non**, personne n'utilise Tuesday hors du document d'essai du porteur (confirmé le 01/12/2026) ; essais : `test/noms.test.mjs` (6, dont 5 échouent sur l'ancien code), 269 unitaires, 44 dans Chromium, 13 sur 13 dans un vrai Grist 1.7.19 sur des documents neufs ; Tuesday 0.1.11
 
 ## Changements qui touchent GFS
+- 2026-12-01 · `f74a5b9` · tables renommées : `Tuesday_Projets` → `Tuesday_Projects`, `Tuesday_Liens` → `Tuesday_Links`, et leurs colonnes (liste dans « Demandes à GFS ») ; `gfs.json` : `fichiers[0].table` et `colonnes` en anglais ; aucune migration, un seul jeu de noms par document ; version 0.1.11
 - 2026-11-19 · `2bcc386` · `kit/` à `ed0a575` (kit 0.27.0) ; relais S8 démarré ; politique de sécurité inchangée ; `.github/dependabot.yml` et `SECURITY.md` ajoutés ; version 0.1.10
 - 2026-11-06 · `6de3259` · `kit/` à `eaa2ae2` ; `fermer` répondu par Tuesday via `GfsLink.onClose` ; version 0.1.9
 - 2026-11-04 · `cbd3d7c` · `kit/` à `336baf4` ; calendrier du kit à la place de la grille ; réponse à `fermer` prête ; version 0.1.8
@@ -39,7 +40,7 @@ Mis à jour le 2026-11-25 (consigne 020 lue ; la liste de noms est donnée), au 
   - table `Tuesday_Liens` → `Tuesday_Links` : `Ligne` → `Row`, `Fichier` → `File`, `Nom` → `Name`, `Cree` → `CreatedAt` ; `Table`, `App`, `Type` déjà anglais
   - valeurs gardées : `TypeProjet` vaut `projet` (donnée de `gfs.json`, `typeParDefaut`), les types de lien `document`, `grille`, `presentation` (valeurs, pas des noms)
   - clés de réglages de la vue : aucune (`reglages` vide dans `gfs.json`) ; clés de stockage `tuesday.<document>.…`, `tuesday_theme`, `tuesday_lang` : hors tables, inchangées
-  - réponse à la question du point 4 : à notre connaissance non (aucun document de gens connu du projet) ; **à confirmer par le porteur avant la bascule du code**
+  - **fait le 01/12/2026** (`f74a5b9`) ; réponse à la question du point 4 : non, aucun document de gens
 - Calendrier : voie A choisie le 03/11 (006) ; la grille de mois de Tuesday est provisoire jusqu'au module du kit
 - Liens entre apps : branchés (005) ; à mesurer dans GFS dès l'entrée de Tuesday au catalogue
 - Entrée de Tuesday au catalogue de GFS : à demander quand l'app sera prête (005, point 5)
