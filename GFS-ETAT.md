@@ -31,7 +31,7 @@ Mis à jour le 2026-12-10 (consigne 021 faite), au commit `6c8e0cb`, au commit `
   - **manque donc** : l'écriture après un court délai de frappe (2,5 s au plus) pour les champs texte de la fiche et pour les champs d'ajout, ce qui crée une ligne dès qu'un titre est tapé ; je ne le code pas sans accord du porteur (c'est un changement de comportement : une ligne apparaît sans Entrée), GFS peut poser la consigne
 
 ## Changements qui touchent GFS
-- 2026-12-10 · `6c8e0cb` · enregistrement à la frappe (règle 16) : une ligne de `Tuesday`-table de la personne peut naître dès qu'un titre est tapé, avant Entrée ; aucune table ni colonne de plus ; version 0.1.12
+- 2026-12-10 · `6c8e0cb` · enregistrement à la frappe (règle 16) : une ligne de la table de tâches de la personne peut naître dès qu'un titre est tapé, avant Entrée ; aucune table ni colonne de plus ; version 0.1.12
 - 2026-12-01 · `f74a5b9` · tables renommées : `Tuesday_Projets` → `Tuesday_Projects`, `Tuesday_Liens` → `Tuesday_Links`, et leurs colonnes (liste dans « Demandes à GFS ») ; `gfs.json` : `fichiers[0].table` et `colonnes` en anglais ; aucune migration, un seul jeu de noms par document ; version 0.1.11
 - 2026-11-19 · `2bcc386` · `kit/` à `ed0a575` (kit 0.27.0) ; relais S8 démarré ; politique de sécurité inchangée ; `.github/dependabot.yml` et `SECURITY.md` ajoutés ; version 0.1.10
 - 2026-11-06 · `6de3259` · `kit/` à `eaa2ae2` ; `fermer` répondu par Tuesday via `GfsLink.onClose` ; version 0.1.9
