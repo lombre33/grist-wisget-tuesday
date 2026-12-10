@@ -5,6 +5,7 @@ import { icone } from './icones.js';
 import { pastille, barreAvancement } from './pastille.js';
 import { caseTermine, celluleStatut, celluleResponsables, celluleDate, cellulePriorite } from './champs.js';
 import { lignesTableau } from '../core/vue.js';
+import { lierAjout } from './ajout.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -59,17 +60,8 @@ function contexteGroupe(app, groupe) {
 
 function ajoutRapide(app, groupe, actions) {
   const cle = `ajout:${groupe.cle ?? ''}`;
-  const champ = h('input', { class: 'tu-ajout-champ', type: 'text', placeholder: t('champ.ajouter'), 'aria-label': t('champ.ajouter'), autocomplete: 'off', dataset: { ajout: cle },
-    on: {
-      keydown: async e => {
-        if (e.key !== 'Enter' || !e.target.value.trim()) return;
-        const titre = e.target.value.trim();
-        e.target.value = '';
-        actions.garderFocus(cle);
-        await app.ajouter({ titre, ...contexteGroupe(app, groupe) }, t('msg.ajoutee'));
-      },
-      focus: () => { app.enSaisie = () => true; }, blur: () => { app.enSaisie = null; if (app.enAttente) app.rafraichir(); },
-    } });
+  const champ = h('input', { class: 'tu-ajout-champ', type: 'text', placeholder: t('champ.ajouter'), 'aria-label': t('champ.ajouter'), autocomplete: 'off', dataset: { ajout: cle } });
+  lierAjout(champ, { app, actions, cle, valeurs: () => contexteGroupe(app, groupe) });
   return h('div', { class: 'tu-ligne tu-ligne-ajout', role: 'row' }, h('div', { class: 'tu-cell tu-col-case', role: 'gridcell' }, icone('plus', 14)), h('div', { class: 'tu-cell tu-col-titre', role: 'gridcell' }, champ));
 }
 

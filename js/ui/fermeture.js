@@ -2,26 +2,27 @@
 import { I18n } from '../../kit/js/i18n.js';
 import { Dialogs } from '../../kit/js/dialogs.js';
 import { repondreFermer } from '../core/fermeture.js';
+import { titreEcrit } from './ajout.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 const CHAMPS = '.tu-ajout-champ';
 
-// Les champs d'ajout (tableau, kanban, sous-tâche de la fiche) où un titre a été tapé sans Entrée.
-export const champsEnAttente = racine => [...racine.querySelectorAll(CHAMPS)].filter(c => c.value.trim() !== '');
+// Les champs d'ajout (tableau, kanban, sous-tâche de la fiche) où un titre a été tapé sans Entrée et pas encore écrit : un titre déjà écrit tout seul (règle 16) n'attend plus rien.
+export const champsEnAttente = (racine, app = null) => [...racine.querySelectorAll(CHAMPS)].filter(c => c.value.trim() !== '' && (!app || titreEcrit(app, c) !== c.value.trim()));
 
 export function reponseFermer(app, racine = document) {
   const sortie = () => { const actif = racine.activeElement ?? document.activeElement; if (actif && actif !== racine.body && typeof actif.blur === 'function') actif.blur(); };
   return repondreFermer({
     validerSaisie: sortie,
     attendreEcritures: () => app.attendreEcritures(),
-    brouillons: () => (app.lectureSeule ? [] : [...champsEnAttente(racine).map(c => c.value.trim()), ...(app.tacheEnAttente ? [app.tacheEnAttente.parRole?.titre ?? '…'] : [])]),
+    brouillons: () => (app.lectureSeule ? [] : [...champsEnAttente(racine, app).map(c => c.value.trim()), ...(app.tacheEnAttente ? [app.tacheEnAttente.parRole?.titre ?? '…'] : [])]),
     demander: liste => Dialogs.choose({
       title: t('fermer.titre'), message: t('fermer.message', { n: liste.length, titres: liste.map(x => `« ${x} »`).join(', ') }), cancelLabel: t('fermer.annuler'),
       choices: [...(app.pret ? [{ value: 'enregistrer', label: t('fermer.enregistrer'), primary: true }] : []), { value: 'abandonner', label: t('fermer.abandonner') }],
     }),
     enregistrer: async () => {
       const avant = app.message?.id;
-      for (const champ of champsEnAttente(racine)) champ.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); // la même voie que la touche Entrée : le groupe ou la tâche parente sont gardés
+      for (const champ of champsEnAttente(racine, app)) champ.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); // la même voie que la touche Entrée : le groupe ou la tâche parente sont gardés
       await app.attendreEcritures();
       return !(app.message?.type === 'erreur' && app.message.id !== avant);
     },

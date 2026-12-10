@@ -7,6 +7,7 @@ import { couleurTache } from './couleurs.js';
 import { colonnesKanban } from '../core/vue.js';
 import { planDeplacement } from '../core/rang.js';
 import { etiquette } from '../core/dates.js';
+import { lierAjout } from './ajout.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 let enCours = null; // la carte glissée : { id }
@@ -61,17 +62,9 @@ async function deposer(app, colonne, corps, e) {
 function ajoutColonne(app, colonne, actions) {
   if (app.lectureSeule) return null;
   const cle = `ajout:${colonne.cle}`;
-  return h('input', { class: 'tu-ajout-champ tu-ajout-colonne', type: 'text', placeholder: t('champ.ajouter'), 'aria-label': t('champ.ajouter'), autocomplete: 'off', dataset: { ajout: cle },
-    on: {
-      keydown: async e => {
-        if (e.key !== 'Enter' || !e.target.value.trim()) return;
-        const titre = e.target.value.trim();
-        e.target.value = '';
-        actions.garderFocus(cle);
-        await app.ajouter({ titre, statut: colonne.sans ? '' : colonne.cle }, t('msg.ajoutee'));
-      },
-      focus: () => { app.enSaisie = () => true; }, blur: () => { app.enSaisie = null; if (app.enAttente) app.rafraichir(); },
-    } });
+  const champ = h('input', { class: 'tu-ajout-champ tu-ajout-colonne', type: 'text', placeholder: t('champ.ajouter'), 'aria-label': t('champ.ajouter'), autocomplete: 'off', dataset: { ajout: cle } });
+  lierAjout(champ, { app, actions, cle, valeurs: () => ({ statut: colonne.sans ? '' : colonne.cle }) });
+  return champ;
 }
 
 function colonne(app, col, actions) {

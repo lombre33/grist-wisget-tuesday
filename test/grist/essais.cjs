@@ -96,6 +96,27 @@ const taches = {
     await pollEgal(statut, 'En cours');
   });
 
+  await essai('toujours enregistré : un titre tapé sans Entrée est écrit dans Grist au bout de 2,5 s, renommé par la suite de la frappe (une seule ligne) ; le titre de la fiche aussi', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    const lignes = async () => (await doc.api.table(doc.id, 'Taches'));
+    const avant = (await lignes()).length;
+    const champ = cadre.locator('.tu-ajout-champ').first();
+    await champ.click(); await page.keyboard.type('Relire le cahier');
+    await pollEgal(async () => (await lignes()).length, avant + 1);
+    await page.keyboard.type(' des charges');
+    await pollEgal(async () => (await lignes()).some(r => r.fields.Titre === 'Relire le cahier des charges'), true);
+    assert.equal((await lignes()).length, avant + 1, 'une seule ligne : renommée, pas recréée');
+    assert.equal(await champ.inputValue(), 'Relire le cahier des charges', 'aucun caractère perdu');
+    const id = (await lignes()).find(r => r.fields.Titre === 'Relire le cahier des charges').id;
+    await champ.press('Enter');
+    await cadre.locator(`.tu-ligne[data-id="${id}"]`).click();
+    await cadre.waitForSelector('.tu-fiche');
+    const titre = cadre.locator('[data-focus="fiche:titre"]');
+    await titre.click(); await page.keyboard.press('End'); await page.keyboard.type(' (relu)');
+    await pollEgal(async () => (await lignes()).find(r => r.id === id).fields.Titre, 'Relire le cahier des charges (relu)');
+  });
+
   await essai('ajout rapide : la ligne naît dans Grist avec son identifiant réel, puis suppression avec accord', async () => {
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre);

@@ -8,18 +8,25 @@ import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, caseT
 import { baseType, estReference } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
 import { descendants } from '../core/taches.js';
+import { lierAjout } from './ajout.js';
+import { creerFrappe } from './frappe.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
 const champ = (libelle, contenu, cle) => h('div', { class: 'tu-champ', dataset: { champ: cle } }, h('label', { class: 'tu-champ-libelle' }, libelle), h('div', { class: 'tu-champ-valeur' }, contenu));
 
 function saisie(app, valeur, enregistrer, { multiligne = false, cle, etiquetteAria, type = 'text', placeholder = '' } = {}) {
-  const el = h(multiligne ? 'textarea' : 'input', { class: `tu-saisie${multiligne ? ' est-multiligne' : ''}`, type: multiligne ? null : type, rows: multiligne ? '4' : null, placeholder, 'aria-label': etiquetteAria, dataset: { focus: cle }, autocomplete: 'off',
-    on: {
-      focus: () => { app.enSaisie = () => true; },
-      blur: e => { app.enSaisie = null; if (e.target.value !== String(valeur ?? '')) enregistrer(e.target.value); if (app.enAttente) app.rafraichir(); },
-      keydown: e => { if (e.key === 'Enter' && !multiligne) { e.preventDefault(); e.target.blur(); } else if (e.key === 'Escape') { e.stopPropagation(); e.target.value = valeur ?? ''; e.target.blur(); } },
-    } });
+  const el = h(multiligne ? 'textarea' : 'input', { class: `tu-saisie${multiligne ? ' est-multiligne' : ''}`, type: multiligne ? null : type, rows: multiligne ? '4' : null, placeholder, 'aria-label': etiquetteAria, dataset: { focus: cle }, autocomplete: 'off' });
+  let derniere = String(valeur ?? ''); // la dernière valeur écrite dans le document : Échap y revient, la sortie du champ n'écrit que ce qui diffère
+  // Règle 16 de GFS : le texte est écrit au plus 2,5 s après la première touche, pas seulement à la sortie du champ (les dates et autres types ne s'écrivent qu'à la sortie : une date à moitié tapée n'est pas une date).
+  const frappe = creerFrappe({ lire: () => el.value, suivre: d => { app.occupe += d; }, ecrire: async v => { if (v === derniere) return; if (await enregistrer(v) !== false) derniere = v; } });
+  const auFil = type === 'text' || type === 'number';
+  el.addEventListener('focus', () => { app.enSaisie = () => true; });
+  if (auFil) el.addEventListener('input', () => { if (!app.lectureSeule) frappe.saisir(); });
+  el.addEventListener('blur', () => { app.enSaisie = null; frappe.vider(); if (app.enAttente) app.rafraichir(); });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !multiligne) { e.preventDefault(); el.blur(); } else if (e.key === 'Escape') { e.stopPropagation(); frappe.annuler(); el.value = derniere; el.blur(); }
+  });
   el.value = valeur ?? '';
   if (app.lectureSeule) { el.setAttribute('readonly', ''); el.title = t('refus.lectureSeule'); }
   return el;
@@ -43,9 +50,8 @@ function menuEtiquettes(app, tache) {
 
 function sousTaches(app, tache, actions) {
   const liste = app.arbre.enfants.get(tache.id) ?? [];
-  const ajout = app.lectureSeule ? null : h('input', { class: 'tu-ajout-champ', type: 'text', placeholder: t('champ.ajouterSous'), 'aria-label': t('champ.ajouterSous'), autocomplete: 'off', dataset: { ajout: `sous:${tache.id}` },
-    on: { keydown: async e => { if (e.key !== 'Enter' || !e.target.value.trim()) return; const titre = e.target.value.trim(); e.target.value = ''; actions.garderFocus(`sous:${tache.id}`); await app.ajouter({ titre, parent: tache.id }, t('msg.ajoutee')); },
-      focus: () => { app.enSaisie = () => true; }, blur: () => { app.enSaisie = null; if (app.enAttente) app.rafraichir(); } } });
+  const ajout = app.lectureSeule ? null : h('input', { class: 'tu-ajout-champ', type: 'text', placeholder: t('champ.ajouterSous'), 'aria-label': t('champ.ajouterSous'), autocomplete: 'off', dataset: { ajout: `sous:${tache.id}` } });
+  if (ajout) lierAjout(ajout, { app, actions, cle: `sous:${tache.id}`, valeurs: () => ({ parent: tache.id }) });
   return h('section', { class: 'tu-fiche-section' }, h('h3', null, t('champ.sousTachesTitre'), h('span', { class: 'tu-groupe-compte' }, String(liste.length))),
     liste.map(s => h('div', { class: 'tu-fiche-sous', dataset: { id: s.id } }, caseTermine(app, s), h('button', { type: 'button', class: `tu-lien${s.termine ? ' est-termine' : ''}`, on: { click: () => actions.ouvrirFiche(s.id) } }, s.titre || t('champ.sansTitre')), s.fin ? h('span', { class: 'tu-vide' }, etiquette(s.fin, I18n.language)) : null)), ajout);
 }

@@ -20,7 +20,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.11';
+export const VERSION = '0.1.12';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier };
 
@@ -121,11 +121,13 @@ export function monter(racine, app) {
     planifie = false;
     const etat = sauverEtat(racine);
     const enfants = [construireBarre(app, actions), etiquettesFiltres(app), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+    app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     racine.dataset.vue = app.reglages.vue;
     racine.classList.toggle('a-fiche', app.selection !== null && Boolean(app.tache(app.selection)));
     const pending = focusPending; focusPending = null;
     rendreEtat(racine, etat, pending);
+    app.rendant = false;
     if (app.reglages.vue === 'chronologie' && app.chronoVu !== app.reglages.zoom) { app.chronoVu = app.reglages.zoom; actions.versAujourdhui(); }
     else if (app.reglages.vue !== 'chronologie') app.chronoVu = null;
     if (pending === 'fiche:titre') racine.querySelector('[data-focus="fiche:titre"]')?.select?.();

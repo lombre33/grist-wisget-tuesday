@@ -647,27 +647,48 @@ async function essai(nom, fn) {
     assert.equal(await p.locator('#pp-dialog-modal').isVisible(), false, 'aucune question');
     await p.context().close();
   });
-  await essai('fermer : un titre tapé sans Entrée → la question ; Annuler garde tout, Abandonner dit oui sans rien ajouter, Ajouter écrit puis dit oui', async () => {
+  await essai('fermer : un titre tapé sans Entrée est écrit par la sortie du champ, sans question (règle 16) ; rien n\'est ajouté deux fois', async () => {
     const p = await page();
     const avant = await p.evaluate(() => window.__tuesday.taches.length);
     await p.fill('.tu-ajout-champ', 'Appeler le client');
-    let reponse = fermer(p);
-    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
-    assert.match(await p.textContent('#pp-dialog-message'), /Appeler le client/);
-    await p.keyboard.press('Escape'); // Annuler
-    assert.deepEqual(await reponse, { ferme: false });
-    assert.equal(await p.inputValue('.tu-ajout-champ'), 'Appeler le client', 'tout reste en place');
-    reponse = fermer(p);
-    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
-    await p.click('#pp-dialog-modal button:has-text("Abandonner")');
-    assert.deepEqual(await reponse, { ferme: true });
-    assert.equal(await p.evaluate(() => window.__tuesday.taches.length), avant, 'rien n\'a été ajouté');
-    reponse = fermer(p);
-    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
-    await p.click('#pp-dialog-modal button:has-text("Ajouter")');
-    assert.deepEqual(await reponse, { ferme: true });
+    assert.deepEqual(await fermer(p), { ferme: true });
+    assert.equal(await p.locator('#pp-dialog-modal').isVisible(), false, 'aucune question : tout est écrit');
     assert.equal(await p.evaluate(() => window.__tuesday.taches.length), avant + 1, 'la tâche est écrite avant le oui');
-    assert.ok(await p.evaluate(() => window.__tuesday.taches.some(t => t.titre === 'Appeler le client')));
+    assert.equal(await p.evaluate(() => window.__tuesday.taches.filter(t => t.titre === 'Appeler le client').length), 1);
+    await p.context().close();
+  });
+  await essai('toujours enregistré : un titre tapé dans un champ d\'ajout naît tout seul au bout de 2,5 s, la suite de la frappe le renomme, Entrée le finit', async () => {
+    const p = await page();
+    const avant = await p.evaluate(() => window.__tuesday.taches.length);
+    const champ = p.locator('.tu-ajout-champ').first();
+    await champ.click(); await p.keyboard.type('Prépar');
+    assert.equal(await p.evaluate(() => window.__tuesday.taches.length), avant, 'pas écrit tout de suite');
+    await p.waitForFunction(n => window.__tuesday.taches.length === n + 1, avant, { timeout: 5000 });
+    assert.ok(await p.evaluate(() => window.__tuesday.taches.some(t => /^Prépar/.test(t.titre))));
+    assert.equal(await p.evaluate(() => document.activeElement?.className), 'tu-ajout-champ', 'le champ garde le focus après l\'écriture');
+    await p.keyboard.type('er la réunion');
+    assert.equal(await p.locator('.tu-ajout-champ').first().inputValue(), 'Préparer la réunion', 'aucun caractère perdu pendant le rendu');
+    await p.waitForFunction(() => window.__tuesday.taches.some(t => t.titre === 'Préparer la réunion'), null, { timeout: 5000 });
+    assert.equal(await p.evaluate(() => window.__tuesday.taches.length), avant + 1, 'renommée, pas recréée');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => document.querySelector('.tu-ajout-champ').value === '');
+    await p.keyboard.type('Autre'); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.__tuesday.taches.some(t => t.titre === 'Autre'));
+    assert.equal(await p.evaluate(() => window.__tuesday.taches.length), avant + 2, 'la suivante est une nouvelle tâche');
+    await p.context().close();
+  });
+  await essai('toujours enregistré : le titre de la fiche est écrit 2,5 s après la première touche, sans quitter le champ ; Échap revient à la dernière valeur écrite', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.waitForSelector('.tu-fiche');
+    const champ = p.locator('[data-focus="fiche:titre"]');
+    await champ.click(); await p.keyboard.press('End'); await p.keyboard.type(' (suite)');
+    await p.waitForFunction(() => /\(suite\)$/.test(window.__tuesday.tache(9).titre), null, { timeout: 5000 });
+    assert.equal(await p.evaluate(() => document.activeElement?.dataset?.focus), 'fiche:titre', 'le focus reste dans le champ');
+    await p.keyboard.type(' bis');
+    assert.equal((await champ.inputValue()).endsWith('(suite) bis'), true, 'aucun caractère perdu pendant le rendu');
+    await p.keyboard.press('Escape');
+    assert.equal((await tache(p, 9)).titre.endsWith('(suite)'), true, 'Échap : la dernière valeur écrite');
     await p.context().close();
   });
   await essai('fermer : une tâche tapée avant la mise en place (rien ne peut l\'écrire) → seulement Abandonner ou Annuler', async () => {
