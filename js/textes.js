@@ -165,8 +165,11 @@ export const TEXTES = {
   'liee.ouvrir': { fr: 'Voir la ligne liée ({table})', en: 'See the linked row ({table})' }, 'liee.titre': { fr: 'Ligne liée · {table}', en: 'Linked row · {table}' }, 'liee.fil': { fr: 'Chemin', en: 'Path' },
   'liee.oui': { fr: 'Oui', en: 'Yes' }, 'liee.non': { fr: 'Non', en: 'No' }, 'liee.introuvable': { fr: 'La ligne liée n\'est plus là.', en: 'The linked row is gone.' },
   'champ.renommer': { fr: 'Renommer', en: 'Rename' }, 'affichage.champs': { fr: 'Champs affichés', en: 'Shown fields' },
+  'statut.ajouterTitre': { fr: 'Ajouter un statut', en: 'Add a status' }, 'statut.nom': { fr: 'Nom du statut', en: 'Status name' }, 'statut.ajouterBouton': { fr: 'Ajouter', en: 'Add' },
+  'statut.ajouterMessage': { fr: 'Le choix est ajouté à la colonne « {colonne} » de la table « {table} », pour tout le monde.', en: 'The choice is added to column "{colonne}" of table "{table}", for everyone.' },
+  'statut.ajouterAide': { fr: 'Ajoute un choix à la colonne du statut.', en: 'Adds a choice to the status column.' }, 'statut.existe': { fr: 'Ce statut existe déjà.', en: 'This status already exists.' }, 'statut.vide': { fr: 'Donnez un nom au statut.', en: 'Give the status a name.' },
+  'msg.statutAjoute': { fr: 'Statut « {nom} » ajouté', en: 'Status "{nom}" added' },
   'raison.relierBouton': { fr: 'Relier une colonne', en: 'Link a column' },
-  'raison.statutDansGrist': { fr: 'Les statuts se nomment dans Grist (menu de la colonne). Ils apparaissent ici aussitôt.', en: 'Statuses are named in Grist (column menu). They appear here right away.' },
 
   'projet.projets': { fr: 'Projets', en: 'Projects' }, 'projet.autreTable': { fr: 'Ouvrir une autre table…', en: 'Open another table…' }, 'projet.jeSuis': { fr: 'Je suis…', en: 'I am…' }, 'projet.personne': { fr: 'Personne', en: 'Nobody' }, 'projet.reconnue': { fr: 'Votre adresse vous reconnaît : ce choix ne sert que sans elle.', en: 'Your address identifies you: this choice is only used without it.' }, 'projet.themeGfs': { fr: 'Le thème se choisit dans {nom.suite}.', en: 'The theme is chosen in {nom.suite}.' }, 'projet.langueGfs': { fr: 'La langue se choisit dans {nom.suite}.', en: 'The language is chosen in {nom.suite}.' },
   'projet.clair': { fr: 'Thème clair', en: 'Light theme' }, 'projet.sombre': { fr: 'Thème sombre', en: 'Dark theme' }, 'projet.systeme': { fr: 'Thème du système', en: 'System theme' },

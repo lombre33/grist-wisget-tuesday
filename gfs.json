@@ -26,11 +26,20 @@
     },
     "gristInterne": [
       {
-        "tables": ["_grist_Tables", "_grist_Tables_column"],
+        "tables": ["_grist_Tables"],
         "lit": true,
         "pourquoi": {
           "fr": "Connaître les tables et les colonnes du document, leurs types, et les choix colorés d'un statut pour les montrer comme dans Grist.",
           "en": "Know the document's tables and columns, their types, and a status's colored choices to show them as Grist does."
+        }
+      },
+      {
+        "tables": ["_grist_Tables_column"],
+        "lit": true,
+        "ecrit": ["widgetOptions"],
+        "pourquoi": {
+          "fr": "Connaître les colonnes, leurs types et leurs choix colorés ; et, seulement à la demande de la personne, ajouter un statut à la colonne du statut.",
+          "en": "Know the columns, their types and colored choices; and, only when the person asks, add a status to the status column."
         }
       }
     ]

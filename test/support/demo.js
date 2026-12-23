@@ -66,6 +66,10 @@ function construirePort(etat) {
   const modele = () => modeleDocument(etat.tablesMeta, etat.colonnesMeta);
   function appliquerUne(action) {
     const [nom, table, ...reste] = action;
+    if (table === '_grist_Tables_column' && nom === 'UpdateRecord') {
+      etat.colonnesMeta = etat.colonnesMeta.map(c => (c.id === reste[0] ? { ...c, ...reste[1] } : c));
+      return null;
+    }
     const liste = table === TABLE_PROJETS ? etat.projets : (etat.donnees[table] ??= []);
     if (nom === 'UpdateRecord') {
       const ligne = liste.find(l => l.id === reste[0]);

@@ -264,7 +264,7 @@ export class App {
   get reglagesVue() { return { ...this.reglages, moi: this.moi }; }
 
   tache(id) { return this.arbre.parId.get(id) ?? null; }
-  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : table === TABLE_PROJETS ? this.vues.ligne(id) : this.port.lire?.(table, id); }
+  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : table === TABLE_PROJETS ? this.vues.ligne(id) : table === '_grist_Tables_column' ? this.optionsDeColonne(id) : this.port.lire?.(table, id); }
 
   async surChangementExterieur() {
     if (this.occupe || this.estApercu) return;
@@ -458,7 +458,7 @@ export class App {
     try {
       await this.port.appliquer(r.actions);
       this.historique.valider(sens);
-      if ((r.pas.ops ?? []).some(o => o.type === 'colonne')) this.modele = await this.port.modele();
+      if ((r.pas.ops ?? []).some(o => o.type === 'colonne' || o.table?.startsWith('_grist_'))) this.modele = await this.port.modele();
       await this.lire();
       this.suivi.reconnaitre((r.pas.ops ?? []).map(o => o.id));
       this.notifier({ cle: sens === 'annuler' ? 'msg.annule' : 'msg.retabli', libelle: r.pas.libelle, type: 'ok', annulable: false });

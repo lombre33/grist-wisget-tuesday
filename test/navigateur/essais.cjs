@@ -238,12 +238,17 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
-  await essai('kanban : « + Statut » grisé avec sa raison, jamais masqué', async () => {
+  await essai('kanban : « + Statut » demande le nom, dit ce qu\'il fait et ajoute la colonne ; Ctrl+Z la retire', async () => {
     const p = await page();
     await p.click('[data-vue="kanban"]');
-    const bouton = p.locator('.tu-colonne-plus .tu-btn');
-    assert.equal(await bouton.getAttribute('aria-disabled'), 'true');
-    assert.match(await bouton.getAttribute('title'), /Grist/);
+    await p.click('[data-geste="ajouter-statut"]');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
+    assert.match(await p.locator('#pp-dialog-modal').innerText(), /colonne « Statut » de la table « Taches »/);
+    await p.fill('#pp-dialog-modal input', 'En attente');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForSelector('.tu-colonne[data-statut="En attente"]');
+    await p.keyboard.press('Control+z');
+    await p.waitForSelector('.tu-colonne[data-statut="En attente"]', { state: 'detached' });
     await p.context().close();
   });
 

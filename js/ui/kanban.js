@@ -9,7 +9,7 @@ import { changementCouloir } from '../core/couloirs.js';
 import { planDeplacement } from '../core/rang.js';
 import { etiquette } from '../core/dates.js';
 import { lierAjout } from './ajout.js';
-import { menuStatut } from './champs.js';
+import { menuStatut, grise } from './champs.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 let enCours = null; // la carte glissée : { id, couloir }
@@ -109,8 +109,9 @@ function colonne(app, col, actions, couloir = null) {
 }
 
 function boutonStatut(app, actions) {
+  const raison = grise(app, 'statut');
   return h('div', { class: 'tu-colonne tu-colonne-plus' },
-    h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': 'true', title: t('raison.statutDansGrist'), on: { click: () => app.notifier({ cle: 'raison.statutDansGrist', type: 'info' }) } }, icone('plus'), t('champ.statut')));
+    h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ?? t('statut.ajouterAide'), dataset: { geste: 'ajouter-statut' }, on: { click: () => (raison ? app.notifier({ texte: raison, type: 'info' }) : actions.ajouterStatut()) } }, icone('plus'), t('champ.statut')));
 }
 
 function couloir(app, c, actions) {
@@ -128,7 +129,7 @@ export function vueKanban(app, actions) {
   const donnees = { taches: app.taches, reglages: app.reglagesVue, choix: { statut: app.choix('statut'), priorite: app.choix('priorite'), groupe: app.choix('groupe') } };
   const couloirs = app.mapping[app.reglages.regroupement] ? couloirsKanban({ ...donnees, sans: { statut: t('statut.sans'), priorite: t('priorite.sans'), responsable: t('responsable.sans'), groupe: t('groupe.sans') } }) : null;
   const enveloppe = { dataset: { defile: 'kanban' }, role: 'group', 'aria-label': t('vue.kanban') };
-  if (couloirs) return h('div', { class: 'tu-kanban a-couloirs', ...enveloppe }, couloirs.map(c => couloir(app, c, actions)));
+  if (couloirs) return h('div', { class: 'tu-kanban a-couloirs', ...enveloppe }, couloirs.map(c => couloir(app, c, actions)), boutonStatut(app, actions));
   const cols = colonnesKanban({ ...donnees, sans: t('statut.sans') });
   return h('div', { class: 'tu-kanban', ...enveloppe }, cols.map(c => colonne(app, c, actions)), boutonStatut(app, actions));
 }

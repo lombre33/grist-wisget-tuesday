@@ -116,7 +116,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, enregistrerVue, ajouterColonnes, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, enregistrerVue, ajouterColonnes, ajouterStatut, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -149,6 +149,11 @@ export function monter(racine, app) {
     if (!nom?.trim()) return;
     if (!app.vues.colonneExiste && !(await Dialogs.confirm({ title: t('vues.accordTitre'), message: t('vues.accordMessage', { table: TABLE_PROJETS }), confirmLabel: t('vues.creer') }))) return;
     await app.vues.enregistrer(nom.trim(), t('msg.vueEnregistree', { nom: nom.trim() }));
+  }
+  async function ajouterStatut() {
+    const col = app.colonne('statut');
+    const nom = await Dialogs.prompt({ title: t('statut.ajouterTitre'), label: t('statut.nom'), message: t('statut.ajouterMessage', { colonne: col.libelle, table: app.source }), confirmLabel: t('statut.ajouterBouton') });
+    if (nom?.trim()) await app.ajouterStatut(nom, t('msg.statutAjoute', { nom: nom.trim() }));
   }
   async function ajouterColonnes(groupes) {
     const choix = await demanderColonnes(app, groupes);

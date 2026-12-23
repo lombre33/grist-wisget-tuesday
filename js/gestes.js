@@ -1,8 +1,39 @@
 // D'autres gestes d'écriture de l'application, rangés à part. Ces membres sont posés sur App (app.js) : `this` est l'application.
 import { raisonRefus } from './core/ecritures.js';
 import { valeursCopie } from './core/copie.js';
+import { avecNouveauChoix } from './core/statuts.js';
+
+const META = '_grist_Tables_column';
 
 export const GESTES = {
+  // Un statut de plus dans la colonne (demandé à la personne avant) : la colonne devient la colonne du kanban. Annulable.
+  async ajouterStatut(nom, libelle) {
+    if (this.verrou()) return false;
+    const col = this.colonne('statut');
+    if (!col || col.formule) return false;
+    const avant = col.options;
+    const r = avecNouveauChoix(avant, nom);
+    if (r.raison) { this.notifier({ cle: `statut.${r.raison}`, type: 'info' }); return false; }
+    this.occupe++;
+    try {
+      await this.port.appliquer([['UpdateRecord', META, col.ref, { widgetOptions: r.apres }]]);
+      this.modele = await this.port.modele();
+      this.historique.pousser({ libelle, ops: [{ type: 'maj', table: META, id: col.ref, avant: { widgetOptions: avant }, apres: { widgetOptions: r.apres } }] });
+      await this.lire();
+      this.notifier({ texte: libelle, type: 'ok', annulable: true });
+      return true;
+    } catch (e) {
+      this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
+      return false;
+    } finally { this.occupe--; this.emettre(); }
+  },
+
+  // La ligne interne d'une colonne, telle qu'Annuler la relit.
+  optionsDeColonne(ref) {
+    const col = this.colonnes.find(c => c.ref === ref);
+    return col ? { id: ref, widgetOptions: col.options } : null;
+  },
+
   // Une copie de la tâche juste après elle : une seule ligne ajoutée, un seul Annuler. Les sous-tâches ne sont pas copiées.
   async dupliquer(id, suffixe, libelle) {
     if (this.verrou()) return null;

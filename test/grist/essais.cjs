@@ -542,6 +542,21 @@ const taches = {
     await cadre.waitForSelector('.tu-liee', { state: 'detached' });
   });
 
+  await essai('kanban dans Grist : « + Statut » écrit le choix dans la colonne en gardant les couleurs ; Annuler le retire', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    const options = async () => JSON.parse((await doc.api.colonnes(doc.id, 'Taches')).find(c => c.id === 'Statut').fields.widgetOptions);
+    await cadre.click('[data-vue="kanban"]');
+    await cadre.click('[data-geste="ajouter-statut"]');
+    await cadre.fill('#pp-dialog-modal input', 'En attente');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await cadre.waitForSelector('.tu-colonne[data-statut="En attente"]');
+    await pollEgal(async () => (await options()).choices.join(), 'À faire,En cours,Terminé,En attente');
+    assert.equal((await options()).choiceOptions['En cours'].fillColor, '#FFE0B2');
+    await cadre.click('[data-geste="annuler"]');
+    await pollEgal(async () => (await options()).choices.join(), 'À faire,En cours,Terminé');
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);

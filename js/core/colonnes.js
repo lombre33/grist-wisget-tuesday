@@ -52,7 +52,7 @@ export function modeleDocument(tablesMeta, colonnesMeta) {
     tables[tableId].colonnes.push({
       id: c.colId, ref: c.id, libelle: c.label || c.colId, type: c.type || 'Any', formule,
       choix: ['Choice', 'ChoiceList'].includes(baseType(c.type)) ? choixDe(options) : [],
-      table: tableVisee(c.type), voir: voir ? voir.colId : null, ordre: c.parentPos ?? 0,
+      table: tableVisee(c.type), voir: voir ? voir.colId : null, ordre: c.parentPos ?? 0, options: c.widgetOptions ?? '',
     });
   }
   for (const t of Object.values(tables)) t.colonnes.sort((a, b) => a.ordre - b.ordre);
