@@ -50,5 +50,15 @@
 .tu-fig-paire { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-muted); }
 .tu-fig-chip { min-width: 34px; text-align: center; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 600; color: var(--text); }
 .tu-fig-chip.est-role { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-ink); }
+/* « Autres colonnes » ouvert : le schéma s'efface et les champs passent sur quatre colonnes. */
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) .tu-fig { display: none; }
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) :is(.tu-roles, .tu-roles-autres:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) .tu-mep-intro { display: none; }
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) :is(.tu-roles, .tu-roles-autres) { row-gap: 4px; }
+.tu-mep-corps:has(.tu-roles-autres:not([hidden])) .tu-saisie { height: 26px; min-height: 26px; }
+.tu-details { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.tu-details summary { cursor: pointer; min-height: 24px; line-height: 24px; width: max-content; }
+.tu-details p { margin: 0; }
 @media (max-width: 600px) { .tu-mep-corps { grid-template-columns: 1fr; } .tu-fig { display: none; } }
 .tu-mep-reco { margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: var(--radius-md, 9px); background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-soft-border); }

@@ -515,7 +515,7 @@ export class App {
     const propose = table && colonnes.length ? reconnaitre(colonnes, table) : { mapping: {}, ambigus: {} };
     this.miseEnPlace = {
       ouverte: true, etape: options.etape ?? etapeDepart({ attenteAcces: this.attenteAcces }), choix: options.choix ?? reco.choix, table,
-      nom: avant.nom && !this.modele.tables[avant.nom] ? avant.nom : nomTable('', Object.keys(this.modele.tables)), exemples: options.exemples ?? avant.exemples ?? false, modele: options.modele ?? avant.modele ?? 'simple', langue: avant.langue ?? 'fr',
+      nom: avant.nom && !this.modele.tables[avant.nom] ? avant.nom : nomTable('', Object.keys(this.modele.tables), this.nomDefaut), exemples: options.exemples ?? avant.exemples ?? false, modele: options.modele ?? avant.modele ?? 'simple', langue: avant.langue ?? 'fr',
       mapping: options.mapping ?? propose.mapping, ambigus: options.mapping ? {} : propose.ambigus, erreurs: options.erreurs ?? [],
     };
     this.emettre('mep');
@@ -534,7 +534,7 @@ export class App {
   // Le geste qui termine : crée la table (après l'accord que le bouton nomme) ou relie la table choisie, puis rejoue la tâche tapée en attendant.
   async terminerMiseEnPlace() {
     const m = this.miseEnPlace;
-    if (m.choix === 'creer') await this.creerModele(nomTable(m.nom, Object.keys(this.modele.tables)), { exemples: m.exemples, type: m.modele, langue: m.langue });
+    if (m.choix === 'creer') await this.creerModele(nomTable(m.nom, Object.keys(this.modele.tables), this.nomDefaut), { exemples: m.exemples, type: m.modele, langue: m.langue });
     else {
       const v = verifier(m.mapping, this.modele.tables[m.table]?.colonnes ?? [], m.table);
       if (!v.ok) { this.majMiseEnPlace({ erreurs: v.erreurs }); return false; }

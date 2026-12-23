@@ -38,8 +38,8 @@ export function adapterTache(parRole, mapping, choixStatut) {
 }
 
 // Le nom d'une table à créer : lettres, chiffres et « _ » (Grist retire le reste) ; vide, on garde le nom par défaut. Un nom déjà pris reçoit un numéro.
-export function nomTable(saisi, existantes = []) {
-  const base = String(saisi ?? '').trim().replace(/[^\p{L}\p{N}_]+/gu, '_').replace(/^_+|_+$/g, '') || NOM_TABLE_DEFAUT;
+export function nomTable(saisi, existantes = [], defaut = NOM_TABLE_DEFAUT) {
+  const base = String(saisi ?? '').trim().replace(/[^\p{L}\p{N}_]+/gu, '_').replace(/^_+|_+$/g, '') || defaut;
   const prises = new Set(existantes.map(n => n.toLowerCase()));
   if (!prises.has(base.toLowerCase())) return base;
   let n = 2;

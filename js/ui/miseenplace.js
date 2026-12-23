@@ -3,8 +3,8 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { ModalBase } from '../../kit/js/modal-base.js';
-import { Dialogs } from '../../kit/js/dialogs.js';
-import { TABLE_PROJETS, COLONNES_PROJETS } from '../core/projet.js';
+import { TABLE_PROJETS } from '../core/projet.js';
+import { demanderGarde } from './accord.js';
 import { icone } from './icones.js';
 import { figure } from './figures.js';
 import { ROLES, accepte } from '../core/mapping.js';
@@ -18,7 +18,9 @@ const ESSENTIELS = ['titre', 'statut'];
 function resume(app) {
   const m = app.miseEnPlace;
   const colonnes = app.modele.tables[m.table]?.colonnes ?? [];
-  const noms = ESSENTIELS.concat(['echeance']).filter(r => m.mapping?.[r]).map(r => `${t(`role.${r}`)} : ${colonnes.find(c => c.id === m.mapping[r])?.libelle ?? m.mapping[r]}`);
+  // « Titre » quand la colonne porte déjà ce nom, « Titre : Intitulé » sinon.
+  const dire = r => { const nom = colonnes.find(c => c.id === m.mapping[r])?.libelle ?? m.mapping[r]; return nom.toLowerCase() === t(`role.${r}`).toLowerCase() ? nom : `${t(`role.${r}`)} : ${nom}`; };
+  const noms = ESSENTIELS.concat(['echeance']).filter(r => m.mapping?.[r]).map(dire);
   return noms.length ? t('mep.table.reconnu', { liste: noms.join(' · ') }) : t('mep.table.rien');
 }
 
@@ -83,7 +85,7 @@ function ligneRole(app, role) {
   select.value = m.mapping[role] ?? '';
   const aide = erreur ? t(`erreur.${erreur.raison}`, { colonne: erreur.colId ?? '' }) : ambigu ? t(`question.${role}`) : role === 'titre' && !candidates.length ? t('mep.colonnes.aucunTexte') : null;
   return h('div', { class: `tu-role${ambigu || erreur ? ' est-a-voir' : ''}`, dataset: { role } },
-    h('label', { class: 'tu-role-nom' }, t(`role.${role}`), ESSENTIELS.includes(role) ? h('span', { class: 'tu-requis', 'aria-hidden': 'true' }, '*') : null), select, aide ? h('p', { class: 'tu-role-aide', role: 'status' }, aide) : null);
+    h('label', { class: 'tu-role-nom' }, t(`role.${role}`), role === 'titre' ? h('span', { class: 'tu-requis', 'aria-hidden': 'true' }, '*') : null), select, aide ? h('p', { class: 'tu-role-aide', role: 'status' }, aide) : null);
 }
 
 function etapeColonnes(app) {
@@ -92,7 +94,7 @@ function etapeColonnes(app) {
   const reconnues = autres.filter(r => m.mapping[r]).length;
   const ouvert = app.autresOuverts ?? autres.some(r => m.ambigus?.[r] || (m.erreurs ?? []).some(e => e.role === r));
   const zone = h('div', { class: 'tu-roles-autres', hidden: ouvert ? null : true }, autres.map(r => ligneRole(app, r)));
-  const bascule = h('button', { type: 'button', class: 'tu-lien', 'aria-expanded': String(ouvert), on: { click: e => { zone.hidden = !zone.hidden; app.autresOuverts = !zone.hidden; e.currentTarget.setAttribute('aria-expanded', String(!zone.hidden)); } } }, icone('bas', 12), t('demarrage.autresColonnes', { n: reconnues }));
+  const bascule = h('button', { type: 'button', class: 'tu-lien', 'aria-expanded': String(ouvert), on: { click: e => { zone.hidden = !zone.hidden; app.autresOuverts = !zone.hidden; e.currentTarget.setAttribute('aria-expanded', String(!zone.hidden)); } } }, icone('bas', 12), t('demarrage.autresColonnes', { n: reconnues, total: autres.length }));
   return [h('p', { class: 'tu-mep-intro' }, t('mep.colonnes.intro')), h('div', { class: 'tu-roles' }, ESSENTIELS.map(r => ligneRole(app, r))), bascule, zone];
 }
 
@@ -107,9 +109,7 @@ function etapeAcces() {
 // table reste mémorisée par le navigateur seulement, et la mise en place reviendra quand il oubliera.
 async function proposerMemoire(app) {
   if (!app.pret || app.projet || app.lectureSeule) return;
-  const cree = app.modele.tables[TABLE_PROJETS] ? t('garder.ajout') : t('garder.creation', { table: TABLE_PROJETS, colonnes: COLONNES_PROJETS.length });
-  const accord = await Dialogs.confirm({ title: t('memoire.titre'), message: `${t('memoire.texte')}\n\n${cree}`, confirmLabel: t('memoire.bouton'), cancelLabel: t('garder.plusTard') });
-  if (accord) await app.enregistrerProjet(app.source);
+  if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(app.source);
 }
 
 let enCours = false;

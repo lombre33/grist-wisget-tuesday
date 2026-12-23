@@ -399,7 +399,8 @@ async function essai(nom, fn) {
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
-    assert.match(await p.textContent('#pp-dialog-message'), /Tuesday_Projects/);
+    assert.match(await p.textContent('#pp-dialog-message'), /même si le navigateur est vidé/);
+    assert.match(await p.textContent('#pp-dialog-modal .tu-details'), /Tuesday_Projects/);
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForFunction(() => window.__tuesday.projets.length === 1);
     await p.waitForSelector('[data-geste="garder"]', { state: 'detached' });
@@ -1090,7 +1091,11 @@ async function essai(nom, fn) {
     await refus.click('[data-geste="mep-principal"]');
     await refus.waitForSelector('#pp-dialog-modal:not([hidden])');
     const texte = await refus.textContent('#pp-dialog-message');
-    assert.match(texte, /cache/); assert.match(texte, /Tuesday_Projects/); assert.match(texte, /Vos données ne sont pas modifiées/);
+    assert.ok(texte.split(' ').length <= 30, `trois phrases courtes : ${texte}`); assert.match(texte, /une table à ce document/); assert.match(texte, /Vos données ne changent pas/);
+    assert.equal(await refus.textContent('#pp-dialog-title'), 'Garder cette mise en place pour l\'équipe ?');
+    assert.equal(await refus.isVisible('#pp-dialog-modal .tu-details p'), false, 'le nom de la table attend derrière « Détails »');
+    await refus.click('#pp-dialog-modal .tu-details summary');
+    assert.match(await refus.textContent('#pp-dialog-modal .tu-details p'), /Tuesday_Projects/);
     await refus.keyboard.press('Escape');
     await refus.waitForFunction(() => window.__tuesday.pret);
     assert.equal(await refus.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projects)), false, 'rien n\'est créé sans accord');
@@ -1334,6 +1339,36 @@ async function essai(nom, fn) {
     assert.equal((await lire()).nom, null, 'la recherche ouverte prend la place');
     assert.equal((await lire()).deborde, 0);
     await p.context().close();
+  });
+
+  // ---- Audit de l'interface, lot 3 : des mots courts ----
+  await essai('colonnes : seul le titre est marqué obligatoire ; « Autres colonnes » ouvert, le schéma s\'efface et les champs passent sur quatre colonnes', async () => {
+    const p = await page({ ouvrir: false });
+    await p.click('[data-mep="verifier"]'); await p.waitForSelector('.tu-roles');
+    assert.equal(await p.locator('.tu-requis').count(), 1);
+    assert.equal(await p.locator('.tu-role[data-role="titre"] .tu-requis').count(), 1);
+    assert.equal(await p.textContent('.tu-mep-intro'), 'Tuesday a rempli ce qu\'il a reconnu. Seul le titre est nécessaire.');
+    const bascule = p.locator('.tu-mep-texte button.tu-lien');
+    assert.match(await bascule.textContent(), /reconnues : \d+ sur 11/);
+    const ouvert = await p.evaluate(() => !document.querySelector('.tu-roles-autres').hidden);
+    if (!ouvert) await bascule.click();
+    assert.equal(await p.isVisible('.tu-fig'), false);
+    assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.tu-roles-autres')).gridTemplateColumns.split(' ').length), 4);
+    await shot(p, 'lot3-colonnes');
+    await bascule.click();
+    assert.equal(await p.isVisible('.tu-fig'), true, 'refermé : le schéma revient');
+    await p.context().close();
+  });
+
+  await essai('en anglais, la table neuve est proposée sous le nom « Tasks » ; le résumé ne répète pas « Title : Title »', async () => {
+    const p = await page({ demo: 'vide', ouvrir: false, locale: 'en-GB' });
+    assert.equal(await p.inputValue('[data-mep="nom"]'), 'Tasks');
+    assert.match(await p.textContent('[data-geste="mep-principal"]'), /"Tasks"/);
+    await p.context().close();
+    const q = await page({ ouvrir: false });
+    const resume = await q.textContent('[data-carte="existante"]');
+    assert.doesNotMatch(resume, /(Titre|Statut|Échéance) : \1/);
+    await q.context().close();
   });
 
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {

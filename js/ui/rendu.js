@@ -24,8 +24,9 @@ import { icone } from './icones.js';
 import { TABLE_LIENS, COLONNES_LIENS } from '../core/liens.js';
 import { TABLE_COMMENTAIRES, COLONNES_COMMENTAIRES } from '../core/commentaires.js';
 import { FILTRES_VIDES } from '../core/regroupement.js';
-import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
+import { TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
+import { demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
 export const VERSION = '0.1.29';
@@ -167,8 +168,7 @@ export function monter(racine, app) {
   async function garder() {
     const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.projet?.nom ?? app.source, confirmLabel: t('demarrage.suivant') });
     if (!nom?.trim()) return;
-    const cree = app.modele.tables[TABLE_PROJETS] ? t('garder.ajout') : t('garder.creation', { table: TABLE_PROJETS, colonnes: COLONNES_PROJETS.length });
-    if (await Dialogs.confirm({ title: t('demarrage.accordTitre'), message: cree, confirmLabel: t('garder.bouton') })) await app.enregistrerProjet(nom.trim());
+    if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(nom.trim());
   }
   function menuProjet(ancre) {
     const raisonTravail = app.raisonTravail;
@@ -202,6 +202,7 @@ export function monter(racine, app) {
       : app.ecran === 'portefeuille' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('portefeuille.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'portefeuille' } }, vuePortefeuille(app, actions)), toast(app)]
       : app.ecran === 'route' ? [barreTravail(app, actions, [boutonImprimer(), ...roueEtLogo(actions)], { titre: t('route.titre'), pictogramme: 'jalon' }), h('main', { class: 'tu-vue', dataset: { vue: 'route' } }, vueRoute(app)), toast(app)]
       : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+    app.nomDefaut = t('mep.nomDefaut'); // le nom proposé pour une table neuve, dans la langue du moment
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     griser(racine);
