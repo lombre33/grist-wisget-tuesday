@@ -17,12 +17,13 @@ import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
 import { icone } from './icones.js';
 import { TABLE_LIENS, COLONNES_LIENS } from '../core/liens.js';
+import { TABLE_COMMENTAIRES, COLONNES_COMMENTAIRES } from '../core/commentaires.js';
 import { FILTRES_VIDES } from '../core/regroupement.js';
 import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.15';
+export const VERSION = '0.1.16';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -79,7 +80,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien,
+    nouvelleTache, supprimer, garder, menuProjet, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire,
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -93,6 +94,12 @@ export function monter(racine, app) {
     if (!app.liens.tableExiste && !(await Dialogs.confirm({ title: t('liens.accordTitre'), message: t('liens.accordMessage', { table: TABLE_LIENS, colonnes: COLONNES_LIENS.length }), confirmLabel: t('liens.creer') }))) return;
     await app.liens.lier(tacheId, choix, t('msg.lie'));
   }
+  // Publier un commentaire : la première fois, la table est créée après l'accord de la personne. Rend vrai si le commentaire est écrit.
+  async function publierCommentaire(tacheId, corps) {
+    if (!app.commentaires.tableExiste && !(await Dialogs.confirm({ title: t('commentaires.accordTitre'), message: t('commentaires.accordMessage', { table: TABLE_COMMENTAIRES, colonnes: COLONNES_COMMENTAIRES.length }), confirmLabel: t('commentaires.creer') }))) return false;
+    return app.commentaires.publier(tacheId, corps, t('msg.commentaire'));
+  }
+  function retirerCommentaire(id) { return app.commentaires.retirer(id, t('msg.commentaireRetire')); }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }
   function retirerLien(id) { return app.liens.retirer(id, t('msg.delie')); }
   async function supprimer(id) {
@@ -144,6 +151,7 @@ export function monter(racine, app) {
   document.addEventListener('pointerup', relacher);
   document.addEventListener('pointercancel', relacher);
   document.addEventListener('keydown', e => clavier(e, app, actions, racine));
+  setInterval(() => { if (!document.hidden) app.rafraichirCommentaires(); }, 20000);
   app.abonner(quoi => { if (quoi === 'message') { planifier(); armerToast(app); } else planifier(); });
   I18n.onChange(() => planifier());
   monterMiseEnPlace(app, { texteMessage });

@@ -13,7 +13,7 @@ Gestion de projet pour Grist, dans Grist Factory Suite (GFS). Version 0.3 du 02/
 - **Dans GFS.** Un **projet** est un fichier de l'explorateur de GFS (une ligne de la table `Tuesday_Projects`). Tuesday suit les contrats de GFS : manifeste `gfs.json`, kit commun en sous-module, langue et barre de GFS, stockage par le courtier, grisé jamais masqué.
 - **Livraison.** Pages statiques sur GitHub Pages, sans étape de construction, sans bibliothèque tierce en V1. Utilisé surtout sur l'instance Grist de la DINUM.
 - **Tests.** Exhaustifs dès la première ligne de code (section 10).
-- **Données.** Navigation libre entre les tables, **deux tables propres au plus**, tout en colonnes lisibles : une tâche se référence de partout dans le document comme une variable de Publipostage+ (section 5.7).
+- **Données.** Navigation libre entre les tables, **trois tables propres au plus** (`Tuesday_Projects`, `Tuesday_Links`, et depuis le 23/12/2026 `Tuesday_Comments`, décision du porteur), tout en colonnes lisibles : une tâche se référence de partout dans le document comme une variable de Publipostage+ (section 5.7).
 - **Intégration entre apps dès la V1.** Ouvrir un fichier de Publipostage+ (document, grille, présentation) depuis une carte ; ensuite, insérer une carte dans un document (V2, contrat posé dès maintenant).
 - **Trois versions.** V1 « Suivre » (tableau, kanban, chronologie, calendrier intégré, fiche, correspondance, fichiers liés), V2 « Piloter » (insertion de carte, dépendances, charge, synthèse, récurrence), V3 « Connecter » (commentaires, temps, portefeuille).
 
@@ -115,6 +115,7 @@ Document Grist
  ├─ Table des tâches (la leur, existante)   ← « source », jamais copiée
  ├─ Tuesday_Projects  un projet par ligne : source + correspondance + réglages des vues
  └─ Tuesday_Links    liens d'une tâche vers des fichiers d'autres apps (facultative)
+ └─ Tuesday_Comments commentaires d'une tâche : table, ligne, auteur, adresse, texte, instant (facultative, décision du 23/12/2026)
 
 Un projet montre sa source par des vues : Tableau · Kanban · Chronologie · Calendrier (intégré)
 ```
@@ -210,7 +211,7 @@ La source est la table de la **section** du widget (le choix naturel : « Sélec
 
 ### 5.5 Les tables `Tuesday_Projects` et `Tuesday_Links`, et le modèle de départ
 
-**Deux tables au plus**, créées avec l'accord de la personne : `Tuesday_Projects` (ci-dessous) et `Tuesday_Links` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
+**Trois tables au plus** (la troisième, `Tuesday_Comments`, décidée par le porteur le 23/12/2026 pour les commentaires : `Table`, `Row`, `Author`, `Email`, `Body`, `CreatedAt`), créées avec l'accord de la personne : `Tuesday_Projects` (ci-dessous) et `Tuesday_Links` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
 
 **Identité de la personne (décision du porteur, 03/11).** Tuesday doit vivre **seul et dans GFS**. Une seule forme côté app : `{ email, nom? }` (un module `identite` qui rend cette forme ou `null`). Deux sources : (1) **dans GFS**, c'est GFS qui la donne, avec les droits, pour toutes les apps de la suite (demande à GFS, `demandes-a-gfs.md`, section 8) ; (2) **seul**, Tuesday la lit lui-même par l'API de Grist : une petite table d'administration `Tuesday_Acces`, créée **avec l'accord de la personne**, dont une colonne `Email` se remplit à l'ajout d'une ligne par une formule de déclenchement Grist (`user.Email`, la formule la calcule, le widget ne calcule rien) ; Tuesday ajoute une ligne, relit l'email, la rattache à un responsable par l'email de la table des personnes. **À mesurer dans le Grist de test** (`test/grist/`) avant de coder : `user` est-il bien disponible dans une formule de déclenchement, quels droits faut-il pour ajouter la ligne, et la capacité `formules` du manifeste (création d'une colonne à formule, aujourd'hui exclue du noyau V1, 11.1) est-elle acceptée par GFS. Sans email ou sans accord, « Mes tâches » reste grisé avec sa raison, ou retombe sur « Je suis… » choisi une fois par navigateur. Rien n'est codé de cette partie avant la mesure.
 

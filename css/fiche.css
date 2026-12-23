@@ -42,3 +42,13 @@
 .tu-lien-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tu-lien.est-introuvable .tu-lien-nom { color: var(--text-muted); text-decoration: line-through; }
 .tu-fiche-section .tu-btn[aria-disabled="true"] { cursor: not-allowed; }
+
+/* ---------- Commentaires ---------- */
+.tu-commentaires { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tu-commentaire { display: grid; gap: 2px; padding: 6px 8px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); }
+.tu-commentaire-tete { display: flex; align-items: center; gap: 6px; }
+.tu-commentaire-auteur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tu-commentaire-date { margin-left: auto; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.tu-commentaire-corps { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tu-commentaire-champ { display: grid; gap: 6px; justify-items: end; }
+.tu-commentaire-champ .tu-saisie { width: 100%; }

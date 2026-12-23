@@ -1,6 +1,6 @@
 # GFS-ETAT : Tuesday
 
-Mis à jour le 2026-12-10 (consigne 021 faite), au commit `6c8e0cb`, au commit `f74a5b9`, au commit `2bcc386` (le dernier commit de code que cette page décrit).
+Mis à jour le 2026-12-23 (reprise du développement : kit 0.52.0, vues Synthèse et Charge, dépendances, commentaires dans `Tuesday_Comments`, aucune consigne nouvelle pour Tuesday après la 021 ; avant, le 2026-12-10, consigne 021 faite), au commit `6c8e0cb`, au commit `f74a5b9`, au commit `2bcc386` (le dernier commit de code que cette page décrit).
 
 ## Consignes
 - 001 · faite · `d958504` · guide lu ; aucun écart avec la 1.1 (tables préfixées `Tuesday_`, aucune table sans accord, identifiant relu après `AddTable`, aucun import d'une autre app, aucune lecture de `document.referrer`, `addEventListener` seul côté kit, stockage dans `try/catch` puis par GFS). Réserve : la règle 4 préfère une ligne réservée ; `Tuesday_Liens` sera une table de plus, justifiée en 5.5 du cahier (consigne 002)
@@ -35,12 +35,17 @@ Mis à jour le 2026-12-10 (consigne 021 faite), au commit `6c8e0cb`, au commit `
 - 2026-12-01 · `f74a5b9` · tables renommées : `Tuesday_Projets` → `Tuesday_Projects`, `Tuesday_Liens` → `Tuesday_Links`, et leurs colonnes (liste dans « Demandes à GFS ») ; `gfs.json` : `fichiers[0].table` et `colonnes` en anglais ; aucune migration, un seul jeu de noms par document ; version 0.1.11
 - 2026-11-19 · `2bcc386` · `kit/` à `ed0a575` (kit 0.27.0) ; relais S8 démarré ; politique de sécurité inchangée ; `.github/dependabot.yml` et `SECURITY.md` ajoutés ; version 0.1.10
 - 2026-11-06 · `6de3259` · `kit/` à `eaa2ae2` ; `fermer` répondu par Tuesday via `GfsLink.onClose` ; version 0.1.9
+- 2026-12-23 · version 0.1.16 · **troisième table, `Tuesday_Comments`** (décision d'Antoine du 23/12/2026, le cahier 5.7 disait « deux au plus ») : créée au seul accord de la personne, au premier commentaire, par une `AddTable` (colonnes de données : `Table` Texte, `Row` Entier, `Author` Texte, `Email` Texte, `Body` Texte, `CreatedAt` Date et heure UTC) ; une `AddRecord` par commentaire, une `RemoveRecord` au retrait (par son auteur seulement), chacune annulable ; `Author` et `Email` ne sont écrits que si l'app connaît la personne (adresse de `GfsLink.identity()` ou « Je suis… »), jamais inventés ; rien n'est écrit dans la table des tâches ; le préfixe `Tuesday_` est déjà déclaré dans `gfs.json` (`tables.prefixe`). Relue toutes les 20 s tant qu'une fiche est ouverte (les commentaires des autres ne signalent rien à la vue). **À rejouer dans GFS** : la création de la table par le courtier, la relecture.
+- 2026-12-23 · version 0.1.15 · **dépendances** : la colonne reliée « Prédécesseurs » (Liste de références vers la même table) s'écrit désormais depuis la fiche (`UpdateRecord` sur cette seule colonne, jamais vers une tâche qui en dépend : pas de boucle) ; flèches et conflits de dates dans la chronologie ; aucune table ni colonne nouvelle
+- 2026-12-23 · version 0.1.14 · vues **Synthèse** et **Charge** : lecture seule, des comptes de tâches, aucune écriture ; aucune table ni colonne nouvelle
+- 2026-12-23 · `99b0195` · `kit/` à `1eb83c1` (kit 0.52.0, commit à part) ; version 0.1.13 ; les composants communs du kit 0.52.0 ne sont pas encore repris (l'audit de l'interface en décide)
 - 2026-11-04 · `cbd3d7c` · `kit/` à `336baf4` ; calendrier du kit à la place de la grille ; réponse à `fermer` prête ; version 0.1.8
 - 2026-11-04 · `0b8bca7` · `permissions.identite` déclarée ; `kit/` à `8afa569` ; version 0.1.2 ; `Ambiance.start()`
 - 2026-11-03 · `1bc3a17` · `Tuesday_Liens` créée avec l'accord de la personne au premier lien : colonnes `Table`, `Ligne`, `App`, `Fichier`, `Type`, `Nom`, `Cree` ; `kit/` à `9d17844`
 - 2026-11-02 · `d958504` · V1 0.1.0 : app complète en démonstration hors de Grist ; clés de stockage `tuesday.<document>.<projet>` (au plus 64 caractères), `tuesday.<document>.src.<table>`, `tuesday_theme`, `tuesday_lang` ; table `Tuesday_Projets` créée seulement après l'accord de la personne ; `Tuesday_Liens` pas encore créée
 
 ## Questions pour GFS
+- **Calendrier+ lit `Tuesday_Projects`** (0.87.0 de son dépôt, Gantt) par `Name`, `Source`, `ColTitle`, `ColStatus`, `ColAssignee`, `ColStart`, `ColDue`, `ColGroup`, `ColDescription` : ces noms ne changent pas (essai `test/noms.test.mjs`) ; si GFS les rend à un autre nom, le dire aux deux apps
 - Réglées par la 007 (03/11) : le script d'API de Grist vient de `docs.getgrist.com` dans les deux modes ; le glisser-déposer marche dans le cadre de GFS (Chromium ; Firefox, tactile et clavier non mesurés)
 
 ## Demandes à GFS

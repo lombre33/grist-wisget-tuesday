@@ -514,6 +514,33 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('commentaires : le fil est dans la fiche, le premier demande l\'accord pour créer la table, Ctrl + Entrée publie, le texte tapé survit à un rendu, on retire le sien, Annuler le remet', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="3"]').click();
+    await p.waitForSelector('.tu-fiche [data-section="commentaires"]');
+    assert.equal(await p.locator('.tu-commentaire').count(), 0);
+    assert.equal(await p.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Comments)), false, 'rien n\'est créé avant le premier commentaire');
+    await p.fill('[data-ajout="commentaire:3"]', 'Maquettes relues,\nil reste l\'écran 4.');
+    await p.evaluate(() => window.__tuesday.emettre()); // un rendu pendant la frappe ne perd pas le texte
+    assert.match(await p.inputValue('[data-ajout="commentaire:3"]'), /écran 4/);
+    await p.press('[data-ajout="commentaire:3"]', 'Control+Enter');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
+    assert.match(await p.textContent('#pp-dialog-modal'), /Tuesday_Comments/);
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForSelector('.tu-commentaire');
+    assert.equal(await p.locator('.tu-commentaire-corps').first().textContent(), 'Maquettes relues,\nil reste l\'écran 4.');
+    assert.equal(await p.inputValue('[data-ajout="commentaire:3"]'), '');
+    await shot(p, 'commentaires-clair');
+    await p.fill('[data-ajout="commentaire:3"]', 'Deuxième');
+    await p.click('[data-geste="commentaire-publier"]');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-commentaire').length === 2);
+    await p.locator('.tu-commentaire').first().locator('[data-geste="commentaire-retirer"]').click();
+    await p.waitForFunction(() => document.querySelectorAll('.tu-commentaire').length === 1);
+    await p.keyboard.press('Control+z');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-commentaire').length === 2);
+    await p.context().close();
+  });
+
   await essai('synthèse : cinq tuiles et des comptes, « En retard » mène au tableau filtré, une tâche à rattraper ouvre sa fiche', async () => {
     const p = await page();
     await p.click('[data-vue="synthese"]');

@@ -2,6 +2,8 @@
 import { GfsLink } from '../kit/js/gfs-link.js';
 import { aujourdhui } from './core/dates.js';
 import { TABLE_LIENS } from './core/liens.js';
+import { TABLE_COMMENTAIRES } from './core/commentaires.js';
+import { Commentaires } from './commentaires.js';
 import { LiensFichiers } from './liens-fichiers.js';
 import { construire, arbre as faireArbre } from './core/taches.js';
 import { reconnaitre, verifier, capacites } from './core/mapping.js';
@@ -21,6 +23,7 @@ export class App {
   constructor(port, { document: doc = 'seul', maintenant = () => new Date(), lien = GfsLink } = {}) {
     this.lien = lien;
     this.liens = new LiensFichiers(this, lien);
+    this.commentaires = new Commentaires(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
@@ -164,6 +167,7 @@ export class App {
     this.refs = etiquettesRefs(this.modele, this.source, liees);
     this.courriels = courrielsRefs(this.modele, this.source, liees);
     await this.liens.lire();
+    await this.commentaires.lire();
     this.recalculer();
   }
 
@@ -201,7 +205,7 @@ export class App {
   get reglagesVue() { return { ...this.reglages, moi: this.moi }; }
 
   tache(id) { return this.arbre.parId.get(id) ?? null; }
-  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : this.port.lire?.(table, id); }
+  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : this.port.lire?.(table, id); }
 
   async surChangementExterieur() {
     if (this.ecran !== 'projet' || this.occupe || this.estApercu) return;
@@ -210,6 +214,16 @@ export class App {
     this.emettre();
   }
 
+  // Les commentaires que d'autres écrivent ne signalent rien à Tuesday (leur table n'est pas celle de la vue) : on les relit de temps en temps tant qu'une fiche est ouverte, sans déranger une saisie ou une écriture.
+  async rafraichirCommentaires({ force = false } = {}) {
+    if (!force && (this.selection === null || this.occupe || this.enSaisie?.() || !this.commentaires.tableExiste)) return false;
+    const signe = () => this.commentaires.liste.map(c => `${c.id}:${c.corps}`).join('\n');
+    const avant = signe();
+    await this.commentaires.lire();
+    if (signe() === avant) return false;
+    this.emettre();
+    return true;
+  }
   async rafraichir() { this.enAttente = false; await this.lire(); this.emettre(); }
 
   // ---------- réglages d'affichage (par projet, jamais dans le document sans geste) ----------

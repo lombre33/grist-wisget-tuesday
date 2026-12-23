@@ -6,6 +6,7 @@ import { ouvrirMenu } from './menu.js';
 import { barreAvancement } from './pastille.js';
 import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, cellulePredecesseurs, caseTermine } from './champs.js';
 import { enConflit } from '../core/dependances.js';
+import { sectionCommentaires } from './commentaires.js';
 import { baseType, estReference } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
 import { descendants } from '../core/taches.js';
@@ -122,6 +123,7 @@ export function vueFiche(app, actions) {
       m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', null, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
       m.parent ? sousTaches(app, tache, actions) : null,
       fichiersLies(app, tache, actions),
+      sectionCommentaires(app, actions, tache),
       autresChamps(app, tache)),
     app.lectureSeule ? null : h('footer', { class: 'tu-fiche-pied' }, h('button', { type: 'button', class: 'tu-btn est-danger', on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille'), t('fiche.supprimer'))));
 }

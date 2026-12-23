@@ -41,6 +41,13 @@ export const TEXTES = {
   'champ.aucune': { fr: 'Aucune', en: 'None' }, 'champ.autres': { fr: 'Autres champs', en: 'Other fields' }, 'champ.statut': { fr: 'Statut', en: 'Status' },
   'champ.terminer': { fr: 'Marquer comme terminée', en: 'Mark as done' }, 'champ.rouvrir': { fr: 'Rouvrir la tâche', en: 'Reopen the task' }, 'champ.replier': { fr: 'Replier', en: 'Collapse' }, 'champ.deplier': { fr: 'Déplier', en: 'Expand' },
   'champ.sousTaches': { fr: '{n} {n|sous-tâche|sous-tâches}', en: '{n} {n|subtask|subtasks}' }, 'champ.sousTachesTitre': { fr: 'Sous-tâches', en: 'Subtasks' },
+  'commentaires.titre': { fr: 'Commentaires', en: 'Comments' }, 'commentaires.vide': { fr: 'Aucun commentaire pour le moment.', en: 'No comments yet.' }, 'commentaires.placeholder': { fr: 'Écrire un commentaire…', en: 'Write a comment…' },
+  'commentaires.publier': { fr: 'Publier', en: 'Post' }, 'commentaires.publierAide': { fr: 'Publier (Ctrl + Entrée)', en: 'Post (Ctrl + Enter)' }, 'commentaires.retirer': { fr: 'Retirer ce commentaire', en: 'Remove this comment' },
+  'commentaires.anonyme': { fr: 'Quelqu\'un', en: 'Someone' }, 'commentaires.pasLesVotres': { fr: 'Seule la personne qui a écrit un commentaire peut le retirer.', en: 'Only the person who wrote a comment can remove it.' },
+  'commentaires.invalide': { fr: 'Ce commentaire est vide ou trop long (5 000 signes au plus).', en: 'This comment is empty or too long (5,000 characters at most).' },
+  'commentaires.accordTitre': { fr: 'Créer la table des commentaires ?', en: 'Create the comments table?' },
+  'commentaires.accordMessage': { fr: 'Pour garder ce commentaire, Tuesday crée dans votre document la table « {table} » ({colonnes} colonnes lisibles : tâche, auteur, adresse, texte, date). Rien d\'autre n\'est touché.', en: 'To keep this comment, Tuesday creates the table "{table}" in your document ({colonnes} readable columns: task, author, address, text, date). Nothing else is touched.' },
+  'commentaires.creer': { fr: 'Créer et publier', en: 'Create and post' }, 'msg.commentaire': { fr: 'Commentaire publié', en: 'Comment posted' }, 'msg.commentaireRetire': { fr: 'Commentaire retiré', en: 'Comment removed' },
   'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'dep.conflit': { fr: 'Cette tâche commence avant la fin d\'un de ses prédécesseurs.', en: 'This task starts before one of its predecessors ends.' }, 'msg.predecesseurs': { fr: 'Prédécesseurs changés', en: 'Predecessors changed' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
 
   'liens.titre': { fr: 'Fichiers liés', en: 'Linked files' },

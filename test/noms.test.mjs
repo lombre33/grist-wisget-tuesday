@@ -59,3 +59,11 @@ test('contrat avec Calendrier+ : les noms de Tuesday_Projects qu\'il lit ne chan
   const ligne = versLigne({ nom: 'P', source: 'Taches', mapping: { titre: 'Titre', echeance: 'Echeance' } });
   assert.equal(ligne.Source, 'Taches'); assert.equal(ligne.ColDue, 'Echeance'); assert.equal(ligne.ColTitle, 'Titre');
 });
+
+test('gfs.json : la version est celle de package.json, et le préfixe couvre Tuesday_Comments', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { TABLE_COMMENTAIRES } = await import('../js/core/commentaires.js');
+  const lire = nom => JSON.parse(readFileSync(new URL(`../${nom}`, import.meta.url), 'utf8'));
+  assert.equal(lire('gfs.json').version, lire('package.json').version);
+  assert.ok(TABLE_COMMENTAIRES.startsWith(lire('gfs.json').tables.prefixe));
+});
