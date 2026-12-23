@@ -91,7 +91,7 @@ button.tu-pastille.est-grisee, .tu-cellule-bouton.est-grisee { cursor: help; }
 .tu-ligne .tu-retard-texte { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tu-retard-texte { font-size: 11px; background: var(--danger-soft); border-radius: var(--radius-pill, 999px); padding: 0 6px; }
 .tu-champ-date { height: 26px; border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); padding: 0 4px; }
-.tu-case { width: 24px; height: 24px; border: 0; border-radius: var(--radius-xs, 5px); background: transparent; display: inline-grid; place-items: center; padding: 0; color: var(--on-accent); flex: none; }
+.tu-case { width: 24px; height: 24px; border: 0; border-radius: var(--radius-xs, 5px); background: transparent; display: inline-grid; place-items: center; padding: 0; color: var(--surface); flex: none; } /* la coche est posée sur du vert, pas sur l'accent : elle prend la couleur du fond */
 .tu-case::before { content: ''; grid-area: 1 / 1; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-xs, 5px); background: var(--surface); }
 .tu-case > * { grid-area: 1 / 1; position: relative; }
 .tu-case.est-cochee::before { background: var(--good); border-color: var(--good); }
@@ -155,3 +155,12 @@ button.tu-pastille.est-grisee, .tu-cellule-bouton.est-grisee { cursor: help; }
 .tu-type { display: inline-flex; flex: none; align-items: center; gap: 3px; margin-right: 4px; font-size: 11px; color: var(--text-muted); }
 .tu-type.est-risque { color: var(--danger-ink); }
 .tu-type.est-jalon, .tu-type.est-decision { color: var(--accent-ink, var(--text-muted)); }
+.tu-effacer-tout { min-height: 24px; font-size: 12px; }
+/* Des transitions courtes, seulement si la personne n'a pas demandé moins de mouvement. « est-nouvelle » : posée une fois, à l'ouverture, pas à chaque rendu. */
+@media (prefers-reduced-motion: no-preference) {
+  .tu-carte, .tu-ligne, .tu-menu-item, .gf-tab { transition: background-color .12s, border-color .12s, box-shadow .12s, opacity .12s; }
+  .tu-menu, .tu-etat.est-nouvelle { animation: tu-apparait .14s ease-out; }
+  .tu-fiche.est-nouvelle { animation: tu-glisse .18s ease-out; }
+}
+@keyframes tu-apparait { from { opacity: 0; } }
+@keyframes tu-glisse { from { opacity: .4; transform: translateX(24px); } }

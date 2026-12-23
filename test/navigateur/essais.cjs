@@ -1025,6 +1025,13 @@ async function essai(nom, fn) {
     assert.deepEqual(await lireAmbiance(p), avant, 'GFS dit null : la page reprend ses couleurs et sa forme');
     await p.context().close();
   });
+  await essai('ambiance de GFS : la coche d\'une tâche terminée se lit sur son vert, même quand l\'encre de l\'accent est noire (Brut)', async () => {
+    const p = await page();
+    await poserAmbiance(p, { ...exemple, clair: { ...exemple.clair, '--accent-solid': '#f7d000', '--on-accent': '#000000' } });
+    const [coche, fond] = await p.evaluate(() => [getComputedStyle(document.querySelector('.tu-case.est-cochee')).color, getComputedStyle(document.querySelector('.tu-barre')).backgroundColor]);
+    assert.equal(coche, fond);
+    await p.context().close();
+  });
   await essai('ambiance de GFS, sombre : les jetons du mode sombre ; le texte reste lisible (contraste 4,5 au moins) sur le fond et sur la barre', async () => {
     const p = await page({ sombre: true });
     await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
@@ -1482,6 +1489,59 @@ async function essai(nom, fn) {
     await p.click('.tu-roue'); await p.waitForSelector('.tu-menu');
     assert.equal(await p.locator('.tu-menu [data-repli="moi"]').count(), 0);
     await p.context().close();
+  });
+
+  // ---- Passe d'agrément (recherche PM/PO : S12, S13, filtres à effacer d'un coup) ----
+  await essai('kanban : changer de colonne sans glisser, au simple clic et au clavier, sans ouvrir la fiche', async () => {
+    const p = await page();
+    await p.click('.tu-onglet[data-vue="kanban"]'); await p.waitForSelector('.tu-carte');
+    const carte = '.tu-carte[data-id="10"]';
+    await p.hover(carte); await p.click(`${carte} [data-geste="deplacer"]`);
+    await p.locator('.tu-menu-item', { hasText: 'En cours' }).click();
+    await p.waitForFunction(() => window.__tuesday.tache(10).statut === 'En cours');
+    assert.equal(await p.locator('.tu-fiche').count(), 0);
+    await p.locator(`${carte} [data-geste="deplacer"]`).focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-menu');
+    await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.__tuesday.tache(10).statut !== 'En cours');
+    assert.equal(await p.locator('.tu-fiche').count(), 0, 'Entrée sur le bouton n\'ouvre pas la fiche');
+    await p.context().close();
+  });
+
+  await essai('filtres : « Tout effacer » apparaît dès deux filtres et les retire tous, la recherche comprise', async () => {
+    const p = await page();
+    await p.evaluate(() => window.__tuesday.regler({ filtres: { ...window.__tuesday.reglages.filtres, retard: true } }));
+    await p.waitForSelector('.tu-etiquette-filtre');
+    assert.equal(await p.locator('.tu-effacer-tout').count(), 0, 'un seul filtre : sa croix suffit');
+    await p.click('.tu-recherche'); await p.keyboard.type('er');
+    await p.click('.tu-effacer-tout');
+    await p.waitForSelector('.tu-etiquette-filtre', { state: 'detached' });
+    await p.context().close();
+  });
+
+  await essai('la fiche s\'anime à son ouverture, pas à chaque changement qu\'on y fait', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche.est-nouvelle');
+    await p.evaluate(() => window.__tuesday.emettre()); await p.waitForFunction(() => document.querySelector('.tu-fiche') && !document.querySelector('.tu-fiche.est-nouvelle'));
+    await p.context().close();
+  });
+
+  await essai('300 tâches à 700 × 400 : chaque vue s\'affiche en moins de 1,5 s, la recherche trouve en deux frappes, rien ne déborde à 560 ni à 700 px', async () => {
+    for (const largeur of [560, 700]) {
+      const p = await page({ largeur });
+      await p.evaluate(async () => { const a = window.__tuesday; const n = 300; const statuts = a.choix('statut').map(c => c.valeur);
+        await a.port.appliquer([['BulkAddRecord', 'Taches', Array.from({ length: n }, (_, i) => 1000 + i), { Titre: Array.from({ length: n }, (_, i) => `Dossier ${String(i).padStart(3, '0')}${i === 217 ? ' zèbre' : ''}`), Statut: Array.from({ length: n }, (_, i) => statuts[i % statuts.length]) }]]); await a.lire(); a.emettre(); });
+      for (const vue of ['kanban', 'chronologie', 'synthese', 'charge', 'tableau']) {
+        const debut = Date.now();
+        await p.click(`.tu-onglet[data-vue="${vue}"]`); await p.waitForSelector(`.tu-vue[data-vue="${vue}"]`);
+        await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        assert.ok(Date.now() - debut < 1500, `${vue} à ${largeur} px : ${Date.now() - debut} ms`);
+        assert.equal(await p.evaluate(() => { const b = document.querySelector('.tu-barre'); return b.scrollWidth - b.clientWidth; }), 0, `${vue} à ${largeur} px : la barre déborde`);
+      }
+      await p.click('.tu-recherche'); await p.keyboard.type('zè');
+      await p.waitForFunction(() => document.querySelectorAll('.tu-ligne[data-id]').length === 1);
+      await shot(p, `agrement-volume-${largeur}`);
+      await p.context().close();
+    }
   });
 
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {

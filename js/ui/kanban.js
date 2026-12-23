@@ -8,6 +8,7 @@ import { colonnesKanban } from '../core/vue.js';
 import { planDeplacement } from '../core/rang.js';
 import { etiquette } from '../core/dates.js';
 import { lierAjout } from './ajout.js';
+import { menuStatut } from './champs.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 let enCours = null; // la carte glissée : { id }
@@ -34,7 +35,16 @@ function carte(app, tache, actions) {
   },
   parent ? h('div', { class: 'tu-carte-parent' }, icone('sous', 12), parent.titre || t('champ.sansTitre')) : null,
   h('div', { class: 'tu-carte-haut' }, h('div', { class: 'tu-carte-titre' }, tache.titre || t('champ.sansTitre'), repereSuivi(app, tache.id)), tache.responsables.length ? h('span', { class: 'tu-carte-resp' }, avatars(tache.responsables, 2)) : null),
-  meta.some(Boolean) ? h('div', { class: 'tu-carte-meta' }, meta) : null);
+  meta.some(Boolean) ? h('div', { class: 'tu-carte-meta' }, meta) : null,
+  boutonDeplacer(app, tache));
+}
+
+// Changer de colonne sans glisser (WCAG 2.5.7) : le même menu que la pastille de statut, au clic et au clavier.
+function boutonDeplacer(app, tache) {
+  if (app.lectureSeule) return null;
+  const nom = t('champ.deplacer', { titre: tache.titre || t('champ.sansTitre') });
+  return h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn tu-btn-icone tu-carte-deplacer', 'aria-haspopup': 'menu', 'aria-label': nom, title: nom, dataset: { geste: 'deplacer' },
+    on: { click: e => { e.stopPropagation(); menuStatut(app, tache, e.currentTarget); }, keydown: e => e.stopPropagation() } }, icone('deplacer', 14));
 }
 
 function indiceDepose(corps, y) {

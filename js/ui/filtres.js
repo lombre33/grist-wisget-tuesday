@@ -59,5 +59,6 @@ export function etiquettesFiltres(app) {
   for (const v of f.types) ajout(v, () => appliquer(app, ['types', v]));
   for (const id of f.responsables) ajout(personnes(app).find(g => g.id === id)?.label ?? String(id), () => appliquer(app, ['responsables', id]));
   if (f.recherche) ajout(`« ${f.recherche} »`, () => app.regler({ filtres: { ...f, recherche: '' } }));
+  if (liste.length > 1) liste.push(h('button', { type: 'button', class: 'tu-lien tu-effacer-tout', on: { click: () => app.regler({ filtres: { ...FILTRES_VIDES } }) } }, t('filtre.toutEffacer')));
   return liste.length ? h('div', { class: 'tu-filtres-actifs', role: 'list', 'aria-label': t('filtre.actifs') }, liste) : null;
 }

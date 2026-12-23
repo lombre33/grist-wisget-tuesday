@@ -29,17 +29,19 @@ export function couleurStatut(app, valeur) {
   return { fond: c?.fond ?? null, couleur: c?.texte ?? null, inconnu: Boolean(valeur) && !c };
 }
 
+export function menuStatut(app, tache, ancre) {
+  const raison = grise(app, 'statut');
+  if (raison) return app.notifier({ texte: raison, type: 'info' });
+  ouvrirMenu(ancre, app.choix('statut').map(x => ({ label: x.valeur, valeur: x.valeur, actif: x.valeur === tache.statut, pastille: x.fond ? { '--st-fond': x.fond } : null })),
+    it => it.valeur !== tache.statut && app.modifier(tache.id, { statut: it.valeur }, t('msg.statut')), { etiquette: t('role.statut') });
+  return null;
+}
+
 export function celluleStatut(app, tache) {
   const raison = grise(app, 'statut');
   const texte = tache.statut || t('statut.sans');
   const c = couleurStatut(app, tache.statut);
-  const ouvrir = e => {
-    e.stopPropagation();
-    if (raison) return app.notifier({ texte: raison, type: 'info' });
-    ouvrirMenu(e.currentTarget, app.choix('statut').map(x => ({ label: x.valeur, valeur: x.valeur, actif: x.valeur === tache.statut, pastille: x.fond ? { '--st-fond': x.fond } : null })),
-      it => it.valeur !== tache.statut && app.modifier(tache.id, { statut: it.valeur }, t('msg.statut')), { etiquette: t('role.statut') });
-    return null;
-  };
+  const ouvrir = e => { e.stopPropagation(); menuStatut(app, tache, e.currentTarget); };
   return pastille(texte, { ...c, bouton: true, classe: raison ? 'est-grisee' : '' }, { 'aria-haspopup': 'menu', 'aria-disabled': raison ? 'true' : null, title: raison ?? t('role.statut'), dataset: { champ: 'statut' }, on: { click: ouvrir } });
 }
 

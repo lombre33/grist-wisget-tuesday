@@ -30,7 +30,7 @@ import { valeursParDefaut } from './ajout.js';
 import { demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.31';
+export const VERSION = '0.1.32';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -57,6 +57,13 @@ function nommerOnglet(racine) {
   actif.classList.add('est-nomme');
   const barre = actif.closest('.tu-barre'), projet = barre.querySelector('.tu-projet-nom');
   if (barre.scrollWidth > barre.clientWidth || (projet && projet.scrollWidth > projet.clientWidth)) actif.classList.remove('est-nomme');
+}
+
+// Ce qui arrive à l'écran (la fiche qu'on ouvre, un nouveau message) se signale une fois : un rendu suivant ne rejoue pas le mouvement.
+function signalerArrivees(app, racine, montres) {
+  if (app.selection !== null && montres.fiche === null) racine.querySelector('.tu-fiche')?.classList.add('est-nouvelle');
+  if (app.message && app.message.id !== montres.message) racine.querySelector('.tu-etat')?.classList.add('est-nouvelle');
+  montres.fiche = app.selection; montres.message = app.message?.id ?? null;
 }
 
 function toast(app) {
@@ -199,6 +206,7 @@ export function monter(racine, app) {
   }
   const menuReglagesVers = ancre => menuReglages(ancre, app, VERSION);
 
+  const montres = { fiche: null, message: null };
   function rendre() {
     planifie = false;
     const etat = sauverEtat(racine);
@@ -210,6 +218,7 @@ export function monter(racine, app) {
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     griser(racine);
+    signalerArrivees(app, racine, montres);
     racine.dataset.vue = app.reglages.vue;
     racine.classList.toggle('a-fiche', app.selection !== null && Boolean(app.tache(app.selection)));
     const pending = focusPending; focusPending = null;

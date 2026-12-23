@@ -20,7 +20,7 @@ export const TEXTES = {
   'charge.caseAria': { fr: '{n} tâches, {nom}, semaine du {debut}', en: '{n} tasks, {nom}, week of {debut}' }, 'charge.vide': { fr: 'Aucune tâche ouverte à répartir.', en: 'No open task to spread.' }, 'charge.videPhrase': { fr: 'La charge compte les tâches non terminées, par personne et par semaine.', en: 'Workload counts unfinished tasks, per person and per week.' },
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
-  'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.responsableCourt': { fr: 'Resp.', en: 'Owner' }, 'champ.echeanceRetard': { fr: 'Échéance : en retard', en: 'Due date: overdue' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
+  'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.responsableCourt': { fr: 'Resp.', en: 'Owner' }, 'champ.deplacer': { fr: 'Changer le statut de « {titre} »', en: 'Change the status of "{titre}"' }, 'champ.echeanceRetard': { fr: 'Échéance : en retard', en: 'Due date: overdue' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
   'role.type': { fr: 'Type', en: 'Type' },
   'role.debut': { fr: 'Début', en: 'Start' }, 'role.echeance': { fr: 'Échéance', en: 'Due date' }, 'role.priorite': { fr: 'Priorité', en: 'Priority' }, 'role.etiquettes': { fr: 'Étiquettes', en: 'Labels' },
   'role.parent': { fr: 'Tâche parente', en: 'Parent task' }, 'role.groupe': { fr: 'Groupe', en: 'Group' }, 'role.avancement': { fr: 'Avancement', en: 'Progress' }, 'role.ordre': { fr: 'Ordre', en: 'Order' },
@@ -34,7 +34,7 @@ export const TEXTES = {
   'filtre.mes': { fr: 'Mes tâches', en: 'My tasks' }, 'filtre.mesRaison': { fr: 'Dites qui vous êtes dans les réglages (la roue dentée).', en: 'Say who you are in the settings (the cog).' }, 'filtre.jeSuis': { fr: 'Qui êtes-vous ?', en: 'Who are you?' },
   'filtre.types': { fr: 'Types', en: 'Types' },
   'filtre.retard': { fr: 'En retard', en: 'Overdue' }, 'filtre.statuts': { fr: 'Statuts', en: 'Statuses' }, 'filtre.responsables': { fr: 'Responsables', en: 'Owners' }, 'filtre.priorites': { fr: 'Priorités', en: 'Priorities' },
-  'filtre.effacer': { fr: 'Effacer les filtres', en: 'Clear filters' }, 'filtre.retirer': { fr: 'Retirer ce filtre', en: 'Remove this filter' }, 'filtre.actifs': { fr: 'Filtres actifs', en: 'Active filters' },
+  'filtre.toutEffacer': { fr: 'Tout effacer', en: 'Clear all' }, 'filtre.effacer': { fr: 'Effacer les filtres', en: 'Clear filters' }, 'filtre.retirer': { fr: 'Retirer ce filtre', en: 'Remove this filter' }, 'filtre.actifs': { fr: 'Filtres actifs', en: 'Active filters' },
 
   'statut.sans': { fr: 'Sans statut', en: 'No status' }, 'statut.retard': { fr: 'En retard', en: 'Overdue' }, 'priorite.sans': { fr: 'Sans priorité', en: 'No priority' }, 'responsable.sans': { fr: 'Sans responsable', en: 'Unassigned' },
   'groupe.sans': { fr: 'Sans groupe', en: 'No group' }, 'groupe.toutes': { fr: 'Toutes les tâches', en: 'All tasks' },

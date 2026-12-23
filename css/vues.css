@@ -16,6 +16,11 @@
 .tu-carte:hover { border-color: var(--border-strong); border-left-color: var(--c-fond, var(--border-strong)); }
 .tu-carte.est-selectionnee { outline: 2px solid var(--accent); }
 .tu-carte.est-glissee { opacity: .45; }
+.tu-carte { position: relative; }
+.tu-carte:hover { box-shadow: var(--shadow-float); }
+.tu-carte-deplacer { position: absolute; right: 4px; bottom: 4px; background: var(--surface); opacity: 0; }
+.tu-carte:hover .tu-carte-deplacer, .tu-carte:focus-within .tu-carte-deplacer { opacity: 1; }
+@media (hover: none) { .tu-carte-deplacer { opacity: 1; } .tu-carte-meta { padding-right: 28px; } }
 .tu-carte.est-terminee .tu-carte-titre { color: var(--text-muted); text-decoration: line-through; }
 .tu-carte-titre { font-weight: 600; overflow-wrap: anywhere; }
 .tu-carte-parent { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
