@@ -157,6 +157,11 @@ export const TEXTES = {
   'options.liste': { fr: 'Ajoutées à la table « {table} » : {colonnes}.', en: 'Added to table "{table}": {colonnes}.' }, 'options.rien': { fr: 'Rien à ajouter.', en: 'Nothing to add.' },
   'options.prevu': { fr: 'Dates prévues', en: 'Planned dates' }, 'options.prevuAide': { fr: 'Comparer ce qui était annoncé aux dates d\'aujourd\'hui.', en: 'Compare what was announced with today\'s dates.' },
   'options.temps': { fr: 'Temps passé', en: 'Time spent' }, 'options.tempsAide': { fr: 'Noter les heures passées sur chaque tâche.', en: 'Record the hours spent on each task.' },
+  'structure.perdue': { fr: 'Une colonne a disparu de la table : {roles}.', en: 'A column is gone from the table: {roles}.' }, 'structure.relier': { fr: 'Relier une colonne', en: 'Link a column' },
+  'structure.renommee': { fr: 'Une colonne ou la table a été renommée : Tuesday la suit.', en: 'A column or the table was renamed: Tuesday follows it.' }, 'structure.majProjet': { fr: 'Mettre à jour le projet', en: 'Update the project' },
+  'msg.projetMaj': { fr: 'Projet mis à jour', en: 'Project updated' },
+  'structure.tablePerdue': { fr: 'La table du projet n\'existe plus.', en: 'The project\'s table no longer exists.' },
+  'fiche.dupliquer': { fr: 'Dupliquer la tâche', en: 'Duplicate the task' }, 'fiche.copie': { fr: '(copie)', en: '(copy)' }, 'msg.dupliquee': { fr: 'Tâche dupliquée', en: 'Task duplicated' },
   'raison.relierBouton': { fr: 'Relier une colonne', en: 'Link a column' },
   'raison.statutDansGrist': { fr: 'Les statuts se nomment dans Grist (menu de la colonne). Ils apparaissent ici aussitôt.', en: 'Statuses are named in Grist (column menu). They appear here right away.' },
 

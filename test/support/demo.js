@@ -133,6 +133,13 @@ function construirePort(etat) {
     },
     async lignes(table) { return structuredClone(lignesDe(table)); },
     async tableSection() { return etat.section; },
+    // Comme Grist quand on renomme une colonne : même numéro, nouvel identifiant.
+    renommerColonne(table, ancien, nouveau) {
+      const ref = etat.tablesMeta.find(t => t.tableId === table).id;
+      etat.colonnesMeta = etat.colonnesMeta.map(c => (c.parentId === ref && c.colId === ancien ? { ...c, colId: nouveau, label: nouveau } : c));
+      for (const l of etat.donnees[table]) { l[nouveau] = l[ancien]; delete l[ancien]; }
+      notifier(table);
+    },
     lire(table, id) { return lignesDe(table).find(l => l.id === id); },
     async appliquer(actions) {
       const copie = structuredClone({ donnees: etat.donnees, projets: etat.projets, derniere: etat.derniere });

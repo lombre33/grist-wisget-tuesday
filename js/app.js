@@ -8,9 +8,11 @@ import { Journal } from './journal.js';
 import { VuesPartagees } from './vues-partagees.js';
 import { Travail } from './travail.js';
 import { ECRANS } from './ecrans.js';
+import { GESTES } from './gestes.js';
 import { colonneType } from './core/type-ligne.js';
 import { detecterOptions } from './core/options.js';
 import { ColonnesOption } from './colonnes-option.js';
+import { Structure } from './structure.js';
 import { Suivi } from './suivi.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
@@ -38,6 +40,7 @@ export class App {
     this.vues = new VuesPartagees(this);
     this.travail = new Travail(this);
     this.options = new ColonnesOption(this);
+    this.structure = new Structure(this);
     this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();
@@ -163,6 +166,7 @@ export class App {
     const v = verifier(mapping, colonnes, tableId);
     if (!v.ok) { this.demanderMiseEnPlace({ etape: 'colonnes', choix: 'existante', table: tableId, mapping: { ...reconnaitre(colonnes, tableId).mapping, ...mapping }, erreurs: v.erreurs }); return; }
     this.suivi.sauver();
+    this.structure.oublier();
     this.source = tableId; this.mapping = mapping; this.projet = projet; this.historique = new Historique(); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.confirme = confirme;
     if (confirme) this.memoriser(tableId, mapping, { avertir: !projet });
     this.reglages = lireReglages(lireChoix(this.cleReglages()) ?? projet?.reglages ?? '');
@@ -266,6 +270,8 @@ export class App {
     if (this.ecran === 'point' || this.ecran === 'route') { await this.lire(); this.emettre(); return; }
     if (this.ecran !== 'projet') return;
     if (this.enSaisie?.()) { this.enAttente = true; return; }
+    await this.structure.suivre();
+    if (this.estApercu) return;
     await this.lire();
     this.emettre();
   }
@@ -283,7 +289,7 @@ export class App {
     if (!ok) this.notifier({ cle: 'voir.echec', type: 'info' });
     return ok;
   }
-  async rafraichir() { this.enAttente = false; await this.lire(); this.emettre(); }
+  async rafraichir() { this.enAttente = false; await this.structure.suivre(); await this.lire(); this.emettre(); }
 
   // ---------- réglages d'affichage (par projet, jamais dans le document sans geste) ----------
   regler(partiel) {
@@ -562,3 +568,4 @@ export class App {
 
 // Les écrans de lecture (Mon travail, Portefeuille, Point d'équipe, Feuille de route) sont des gestes de l'app, rangés à part.
 Object.defineProperties(App.prototype, Object.getOwnPropertyDescriptors(ECRANS));
+Object.defineProperties(App.prototype, Object.getOwnPropertyDescriptors(GESTES));

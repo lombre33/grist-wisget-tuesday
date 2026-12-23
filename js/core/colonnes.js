@@ -50,7 +50,7 @@ export function modeleDocument(tablesMeta, colonnesMeta) {
     const voir = c.visibleCol ? parId.get(c.visibleCol) : null;
     const formule = Boolean(c.isFormula) && Boolean(c.formula);
     tables[tableId].colonnes.push({
-      id: c.colId, libelle: c.label || c.colId, type: c.type || 'Any', formule,
+      id: c.colId, ref: c.id, libelle: c.label || c.colId, type: c.type || 'Any', formule,
       choix: ['Choice', 'ChoiceList'].includes(baseType(c.type)) ? choixDe(options) : [],
       table: tableVisee(c.type), voir: voir ? voir.colId : null, ordre: c.parentPos ?? 0,
     });

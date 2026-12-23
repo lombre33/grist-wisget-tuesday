@@ -18,7 +18,7 @@ import { vueTravail, barreTravail } from './travail.js';
 import { vuePortefeuille } from './portefeuille.js';
 import { vueRoute } from './route.js';
 import { vuePoint, texteDuPoint } from './point.js';
-import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
+import { bandeauGarder, bandeauMiseEnPlace, bandeauStructure } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
 import { icone } from './icones.js';
@@ -218,7 +218,7 @@ export function monter(racine, app) {
     const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)]
       : app.ecran === 'portefeuille' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('portefeuille.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'portefeuille' } }, vuePortefeuille(app, actions)), toast(app)]
       : app.ecran === 'route' ? [barreTravail(app, actions, [boutonImprimer(), ...roueEtLogo(actions)], { titre: t('route.titre'), pictogramme: 'jalon' }), h('main', { class: 'tu-vue', dataset: { vue: 'route' } }, vueRoute(app)), toast(app)]
-      : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+      : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauStructure(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.nomDefaut = t('mep.nomDefaut'); // le nom proposé pour une table neuve, dans la langue du moment
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
