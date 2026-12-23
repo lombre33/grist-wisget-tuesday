@@ -9,6 +9,8 @@ import { vueTableau } from './tableau.js';
 import { vueKanban } from './kanban.js';
 import { vueChronologie } from './chronologie.js';
 import { vueCalendrier } from './calendrier.js';
+import { vueSynthese } from './synthese.js';
+import { vueCharge } from './charge.js';
 import { vueFiche } from './fiche.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
@@ -20,9 +22,9 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.12';
+export const VERSION = '0.1.14';
 const t = (cle, vars) => I18n.t(cle, vars);
-const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier };
+const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
 export function texteMessage(m) {
   const base = m.texte ?? t(m.cle, m.vars);

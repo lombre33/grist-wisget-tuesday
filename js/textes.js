@@ -9,7 +9,15 @@ export const TEXTES = {
   'barre.vues': { fr: 'Vues', en: 'Views' }, 'barre.projet': { fr: 'Projet', en: 'Project' }, 'barre.rechercher': { fr: 'Rechercher', en: 'Search' }, 'barre.filtres': { fr: 'Filtres', en: 'Filters' },
   'barre.affichage': { fr: 'Affichage', en: 'View options' }, 'barre.annuler': { fr: 'Annuler', en: 'Undo' }, 'barre.retablir': { fr: 'Rétablir', en: 'Redo' }, 'barre.nouvelle': { fr: 'Nouvelle tâche', en: 'New task' },
 
-  'vue.tableau': { fr: 'Tableau', en: 'Table' }, 'vue.kanban': { fr: 'Kanban', en: 'Kanban' }, 'vue.chronologie': { fr: 'Chronologie', en: 'Timeline' }, 'vue.calendrier': { fr: 'Calendrier', en: 'Calendar' },
+  'vue.tableau': { fr: 'Tableau', en: 'Table' }, 'vue.kanban': { fr: 'Kanban', en: 'Kanban' }, 'vue.chronologie': { fr: 'Chronologie', en: 'Timeline' }, 'vue.calendrier': { fr: 'Calendrier', en: 'Calendar' }, 'vue.synthese': { fr: 'Synthèse', en: 'Summary' }, 'vue.charge': { fr: 'Charge', en: 'Workload' },
+  'synth.faites': { fr: 'Terminées', en: 'Done' }, 'synth.faitesSur': { fr: '{faites} sur {total}', en: '{faites} of {total}' }, 'synth.enRetard': { fr: 'En retard', en: 'Overdue' }, 'synth.cetteSemaine': { fr: 'Cette semaine', en: 'This week' },
+  'synth.sansResponsable': { fr: 'Sans responsable', en: 'Unassigned' }, 'synth.sansDate': { fr: 'Sans date', en: 'No date' }, 'synth.parStatut': { fr: 'Par statut', en: 'By status' }, 'synth.parPersonne': { fr: 'Par personne', en: 'By person' },
+  'synth.nEnRetard': { fr: '{n} en retard', en: '{n} overdue' }, 'synth.enRetardListe': { fr: 'À rattraper', en: 'To catch up' }, 'synth.aVenir': { fr: 'À venir cette semaine', en: 'Coming up this week' },
+  'synth.enRetardListeVide': { fr: 'Rien n\'est en retard.', en: 'Nothing is overdue.' }, 'synth.aVenirVide': { fr: 'Aucune échéance cette semaine.', en: 'Nothing due this week.' }, 'synth.etAutres': { fr: 'et {n} autres, dans le tableau', en: 'and {n} more, in the table' },
+  'synth.vide': { fr: 'Aucune tâche à compter pour le moment.', en: 'No tasks to count yet.' },
+  'charge.avant': { fr: 'Semaines précédentes', en: 'Previous weeks' }, 'charge.apres': { fr: 'Semaines suivantes', en: 'Next weeks' }, 'charge.aujourdhui': { fr: 'Aujourd\'hui', en: 'Today' }, 'charge.semaine': { fr: 'S{n}', en: 'W{n}' },
+  'charge.sansDate': { fr: 'Sans date', en: 'No date' }, 'charge.note': { fr: 'Tâches ouvertes par semaine (une tâche mère n\'est pas comptée avec ses sous-tâches).', en: 'Open tasks per week (a parent task is not counted with its subtasks).' },
+  'charge.caseAria': { fr: '{n} tâches, {nom}, semaine du {debut}', en: '{n} tasks, {nom}, week of {debut}' }, 'charge.vide': { fr: 'Aucune tâche ouverte à répartir.', en: 'No open task to spread.' },
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
   'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },

@@ -121,6 +121,9 @@ test('capacités et grisé : ce qui manque dit quoi relier', () => {
   assert.equal(raisonGrise('chronologie', { titre: 'T' }), 'raison.dates');
   assert.equal(raisonGrise('calendrier', { titre: 'T', debut: 'D' }), null);
   assert.equal(raisonGrise('reordonner', { titre: 'T' }), 'raison.ordre');
+  assert.equal(raisonGrise('charge', { titre: 'T' }), 'raison.dates');
+  assert.equal(raisonGrise('charge', { titre: 'T', echeance: 'E' }), null);
+  assert.equal(raisonGrise('synthese', { titre: 'T' }), null);
   assert.equal(raisonGrise('tableau', { titre: 'T' }), null);
   assert.equal(capacites(null).tableau, false);
   assert.equal(ROLES.length, 13);

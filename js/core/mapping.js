@@ -100,7 +100,7 @@ export function capacites(mapping) {
 // Raison du grisé, clé de traduction.
 export function raisonGrise(vue, mapping) {
   if (vue === 'kanban' && !mapping?.statut) return 'raison.statut';
-  if ((vue === 'chronologie' || vue === 'calendrier') && !(mapping?.debut || mapping?.echeance)) return 'raison.dates';
+  if ((vue === 'chronologie' || vue === 'calendrier' || vue === 'charge') && !(mapping?.debut || mapping?.echeance)) return 'raison.dates';
   if (vue === 'reordonner' && !mapping?.ordre) return 'raison.ordre';
   return null;
 }

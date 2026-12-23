@@ -1,7 +1,7 @@
 // Les choix de la personne pour un projet (vue, regroupement, tri, zoom, filtres) : une clé par document et projet, lecture tolérante, inconnu préservé. Rien n'est écrit dans le document.
 import { FILTRES_VIDES } from './regroupement.js';
 
-export const VUES = ['tableau', 'kanban', 'chronologie', 'calendrier'];
+export const VUES = ['tableau', 'kanban', 'chronologie', 'calendrier', 'synthese', 'charge'];
 export const REGROUPEMENTS = ['aucun', 'statut', 'responsable', 'priorite', 'groupe'];
 export const TRIS = ['manuel', 'echeance', 'priorite'];
 export const COLORIER = ['statut', 'priorite', 'groupe', 'responsable'];

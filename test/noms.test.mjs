@@ -46,3 +46,16 @@ test('aucun ancien nom français de table ou de colonne ne reste dans le code ni
   const sources = ['js/core/projet.js', 'js/core/liens.js', 'js/liens-fichiers.js', 'js/app.js', 'js/data/grist.js', 'gfs.json'];
   for (const f of sources) assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /Tuesday_(Projets|Liens)|TypeProjet|DateModif|\bCol(Titre|Statut|Debut|Echeance|Priorite|Ordre)\b/, f);
 });
+
+// Calendrier+ (0.87.0, GFS-ETAT.md de son dépôt) lit `Tuesday_Projects` par ces noms pour déplacer les tâches dans son Gantt ; les renommer fait repasser ses tâches en lecture seule, sans erreur.
+test('contrat avec Calendrier+ : les noms de Tuesday_Projects qu\'il lit ne changent pas', () => {
+  assert.equal(TABLE_PROJETS, 'Tuesday_Projects');
+  const attendus = { titre: 'ColTitle', statut: 'ColStatus', responsable: 'ColAssignee', debut: 'ColStart', echeance: 'ColDue', groupe: 'ColGroup', description: 'ColDescription' };
+  for (const [role, nom] of Object.entries(attendus)) {
+    assert.equal(colonneDuRole(role), nom, `rôle ${role}`);
+    assert.ok(COLONNES_PROJETS.some(([id]) => id === nom), `${nom} fait partie des colonnes de la table`);
+  }
+  assert.ok(['Name', 'Source'].every(nom => COLONNES_PROJETS.some(([id]) => id === nom)));
+  const ligne = versLigne({ nom: 'P', source: 'Taches', mapping: { titre: 'Titre', echeance: 'Echeance' } });
+  assert.equal(ligne.Source, 'Taches'); assert.equal(ligne.ColDue, 'Echeance'); assert.equal(ligne.ColTitle, 'Titre');
+});

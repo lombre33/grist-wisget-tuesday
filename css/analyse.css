@@ -1,0 +1,49 @@
+/* Tuesday : Synthèse et Charge. Comptes de tâches seulement ; couleurs = jetons du kit et couleurs des choix du document (variables posées par le CSSOM). */
+.tu-synth, .tu-charge { flex: 1; min-height: 0; overflow: auto; background: var(--bg); padding: 10px; display: grid; gap: 10px; align-content: start; }
+.tu-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.tu-tuile { display: grid; gap: 2px; padding: 8px 10px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); color: var(--text); font: inherit; }
+button.tu-tuile { cursor: pointer; }
+button.tu-tuile:hover { border-color: var(--border-strong); }
+.tu-tuile.est-alerte { border-color: var(--danger); }
+.tu-tuile.est-alerte .tu-tuile-valeur { color: var(--danger-ink); }
+.tu-tuile-valeur { font-size: 24px; font-weight: 700; line-height: 1.1; }
+.tu-tuile-nom { font-size: 12px; color: var(--text-muted); }
+.tu-tuile-sous { font-size: 11px; color: var(--text-muted); }
+.tu-synth-bloc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); padding: 10px 12px; display: grid; gap: 8px; }
+.tu-synth-bloc h3 { margin: 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tu-synth-pile { display: flex; height: 14px; border-radius: var(--radius-pill, 999px); overflow: hidden; background: var(--surface-sunken); }
+.tu-synth-seg { flex: var(--n) 1 0; min-width: 4px; background: var(--c-fond, var(--border-strong)); }
+.tu-synth-seg + .tu-synth-seg { border-left: 2px solid var(--surface); }
+.tu-synth-legende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tu-synth-legende li { display: inline-flex; align-items: center; gap: 6px; }
+.tu-synth-pastille { width: 10px; height: 10px; border-radius: var(--radius-xs, 3px); background: var(--c-fond, var(--border-strong)); border: 1px solid var(--border-strong); }
+.tu-synth-libelle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tu-synth-lignes, .tu-synth-taches { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tu-synth-ligne { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(80px, 2fr) auto; align-items: center; gap: 10px; }
+.tu-synth-qui { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.tu-synth-jauge { display: block; height: 8px; width: calc(var(--l) / var(--max) * 100%); min-width: 8px; background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-pill, 999px); overflow: hidden; }
+.tu-synth-fait { display: block; height: 100%; width: calc(var(--n) / var(--l) * 100%); background: var(--good); }
+.tu-synth-nombres { display: inline-flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.tu-synth-retard { color: var(--danger-ink); font-weight: 600; }
+.tu-synth-tache { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; border-radius: var(--radius-sm, 7px); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tu-synth-tache:hover, .tu-synth-tache.est-selectionnee { background: var(--surface-sunken); }
+.tu-synth-tache .tu-synth-libelle { flex: 1; }
+.tu-synth-date { font-size: 12px; color: var(--text-muted); }
+.tu-synth-date.est-retard { color: var(--danger-ink); font-weight: 600; }
+
+.tu-charge-tete { display: flex; align-items: center; gap: 6px; }
+.tu-charge-note { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+.tu-charge-grille { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); overflow: auto; min-width: 0; }
+.tu-charge-ligne { display: grid; grid-template-columns: minmax(120px, 160px) repeat(var(--semaines), minmax(52px, 1fr)) minmax(64px, 80px); align-items: center; border-bottom: 1px solid var(--border); }
+.tu-charge-ligne:last-child { border-bottom: 0; }
+.tu-charge-ligne.est-entete { background: var(--surface-sunken); position: sticky; top: 0; }
+.tu-charge-qui { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: inherit; min-width: 0; }
+.tu-charge-ligne:not(.est-entete) .tu-charge-qui { background: var(--surface); }
+.tu-charge-sem, .tu-charge-sans { display: grid; justify-items: center; padding: 4px 2px; font-size: 12px; color: var(--text-muted); }
+.tu-charge-sem b { color: var(--text); }
+.tu-charge-sem.est-courante b { color: var(--accent-ink); }
+.tu-charge-case { display: grid; place-items: center; height: 30px; margin: 3px; border: 1px solid transparent; border-radius: var(--radius-sm, 7px); background: color-mix(in srgb, var(--accent) var(--chaleur, 0%), var(--surface)); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.tu-charge-case.est-vide { background: transparent; cursor: default; }
+.tu-charge-case.est-sans { background: var(--surface-sunken); border: 1px dashed var(--border-strong); }
+button.tu-charge-case:hover { border-color: var(--accent); }
+.tu-charge-vide { padding: 18px; text-align: center; }

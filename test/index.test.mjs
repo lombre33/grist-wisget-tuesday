@@ -37,3 +37,10 @@ test('le fichier .nojekyll existe et le site ne dépend d\'aucune adresse extern
   const externes = [...html.matchAll(/https?:\/\/[^\s"')]+/g)].map(x => x[0]).filter(u => !u.includes('docs.getgrist.com'));
   assert.deepEqual(externes, []);
 });
+
+test('la version affichée dans la roue (rendu.js) est celle de package.json', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const source = readFileSync(new URL('../js/ui/rendu.js', import.meta.url), 'utf8');
+  assert.equal(/export const VERSION = '([^']+)'/.exec(source)?.[1], pkg.version);
+});

@@ -57,7 +57,7 @@ async function essai(nom, fn) {
 
   await essai('Grist vide : l\'outil est là, complet et vide ; le pop-up propose de créer une table ; « Plus tard » ne bloque rien', async () => {
     const p = await page({ demo: 'vide', ouvrir: false });
-    assert.equal(await p.locator('.tu-onglet').count(), 4);
+    assert.equal(await p.locator('.tu-onglet').count(), 6);
     assert.equal(await p.locator('.tu-onglet[aria-disabled="true"]').count(), 0); // les quatre vues sont là, rien de grisé
     assert.equal(await p.isChecked('[data-mep="choix-creer"]'), true); // la recommandation : créer, la table du document est vide
     assert.equal(await p.locator('.tu-mep-etapes li').count(), 1);
@@ -481,6 +481,47 @@ async function essai(nom, fn) {
     assert.match(await p.textContent('.tu-fiche-section:has([data-geste="lier"])'), /Aucun fichier lié/);
     assert.equal(await p.getAttribute('[data-geste="lier"]', 'aria-disabled'), 'true');
     assert.match(await p.getAttribute('[data-geste="lier"]', 'title'), /Grist Factory Suite/);
+    await p.context().close();
+  });
+
+  await essai('synthèse : cinq tuiles et des comptes, « En retard » mène au tableau filtré, une tâche à rattraper ouvre sa fiche', async () => {
+    const p = await page();
+    await p.click('[data-vue="synthese"]');
+    await p.waitForSelector('.tu-synth .tu-tuile');
+    assert.equal(await p.locator('.tu-tuile').count(), 5);
+    assert.equal(await p.textContent('[data-tuile="enRetard"] .tu-tuile-valeur'), '1');
+    assert.ok(Number(await p.textContent('[data-tuile="faites"] .tu-tuile-valeur')) >= 1);
+    assert.ok((await p.locator('[data-bloc="statuts"] .tu-synth-seg').count()) >= 3);
+    assert.ok((await p.locator('[data-bloc="personnes"] .tu-synth-ligne').count()) >= 2);
+    await shot(p, 'synthese-clair');
+    await p.click('[data-bloc="enRetardListe"] .tu-synth-tache');
+    await p.waitForSelector('.tu-fiche');
+    await p.keyboard.press('Escape');
+    await p.click('[data-tuile="enRetard"]');
+    await p.waitForSelector('.tu-vue[data-vue="tableau"]');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-ligne[data-id]').length === 1);
+    await p.context().close();
+  });
+
+  await essai('charge : une ligne par personne, une case par semaine ; une case liste ses tâches et ouvre la fiche ; les flèches changent de semaines', async () => {
+    const p = await page();
+    await p.click('[data-vue="charge"]');
+    await p.waitForSelector('.tu-charge-grille');
+    assert.equal(await p.locator('.tu-charge-sem').count(), 6);
+    assert.ok((await p.locator('.tu-charge-ligne[data-personne]').count()) >= 3);
+    assert.equal(await p.locator('.tu-charge-sem.est-courante').count(), 1);
+    await shot(p, 'charge-clair');
+    await p.locator('button.tu-charge-case[data-n]').first().click();
+    await p.waitForSelector('.tu-menu [role^="menuitem"]');
+    await p.locator('.tu-menu [role^="menuitem"]').first().click();
+    await p.waitForSelector('.tu-fiche');
+    await p.keyboard.press('Escape');
+    const avant = await p.locator('.tu-charge-sem').first().getAttribute('data-debut');
+    await p.click('[data-geste="charge-apres"]');
+    await p.waitForFunction(a => document.querySelector('.tu-charge-sem').dataset.debut !== a, avant);
+    assert.equal(await p.locator('.tu-charge-sem.est-courante').count(), 0);
+    await p.click('[data-geste="charge-aujourdhui"]');
+    await p.waitForFunction(a => document.querySelector('.tu-charge-sem').dataset.debut === a, avant);
     await p.context().close();
   });
 
