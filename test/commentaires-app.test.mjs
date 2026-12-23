@@ -97,7 +97,7 @@ test('un commentaire écrit ailleurs dans Grist apparaît à la relecture', asyn
   const app = await ouverte();
   await app.commentaires.publier(3, 'Un', 'Commentaire publié');
   app.port._etat.donnees[TABLE_COMMENTAIRES].push({ id: 99, Table: 'Taches', Row: 3, Author: 'Collègue', Email: 'c@x.test', Body: 'Deux', CreatedAt: Math.floor(MAINT().getTime() / 1000) + 60 });
-  await app.rafraichirCommentaires({ force: true });
+  await app.lire(); // le port de Grist relit tout toutes les 20 s (la sonde) : les commentaires des autres arrivent avec
   assert.deepEqual(app.commentaires.de(3).map(c => c.corps), ['Un', 'Deux']);
 });
 

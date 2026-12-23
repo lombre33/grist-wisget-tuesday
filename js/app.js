@@ -11,6 +11,7 @@ import { actionMiseAJour, actionAjout, actionSuppression, raisonRefus } from './
 import { Historique } from './core/historique.js';
 import { lire as lireReglages, ecrire as ecrireReglages, cle as cleReglages } from './core/reglages.js';
 import { rangFin } from './core/rang.js';
+import { basculer as basculerCoche, plage as plageCoches, encore } from './core/lot.js';
 import { depuisLigne, versLigne, idProjet, TABLE_PROJETS, COLONNES_PROJETS } from './core/projet.js';
 import { etiquettesRefs, courrielsRefs } from './data/refs.js';
 import { reconnaitre as reconnaitrePersonne, moiEffectif } from './core/identite.js';
@@ -28,7 +29,7 @@ export class App {
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
     this.rows = []; this.rowsParId = new Map(); this.refs = {}; this.courriels = {}; this.identite = null; this.taches = []; this.arbre = faireArbre([]);
-    this.reglages = lireReglages(''); this.selection = null; this.ecran = 'projet'; this.attenteAcces = false; this.sectionTable = null;
+    this.reglages = lireReglages(''); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'projet'; this.attenteAcces = false; this.sectionTable = null;
     this.message = null; this.occupe = 0;
     // L'outil est complet dès le premier affichage : vide, sur l'aperçu du modèle, tant que la mise en place n'est pas faite (cahier de l'onboarding, 3).
     this.confirme = false; this.initTermine = false; this.tacheEnAttente = null; this.miseEnPlace = { ouverte: false, etape: 'table' };
@@ -147,7 +148,7 @@ export class App {
     const colonnes = this.modele.tables[tableId]?.colonnes ?? [];
     const v = verifier(mapping, colonnes, tableId);
     if (!v.ok) { this.demanderMiseEnPlace({ etape: 'colonnes', choix: 'existante', table: tableId, mapping: { ...reconnaitre(colonnes, tableId).mapping, ...mapping }, erreurs: v.erreurs }); return; }
-    this.source = tableId; this.mapping = mapping; this.projet = projet; this.historique = new Historique(); this.selection = null; this.confirme = confirme;
+    this.source = tableId; this.mapping = mapping; this.projet = projet; this.historique = new Historique(); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.confirme = confirme;
     if (confirme) this.memoriser(tableId, mapping, { avertir: !projet });
     this.reglages = lireReglages(lireChoix(this.cleReglages()) ?? projet?.reglages ?? '');
     await this.lire();
@@ -174,6 +175,38 @@ export class App {
   recalculer() {
     this.taches = construire(this.rows, { mapping: this.mapping, colonnes: this.colonnes, refs: this.refs, aujourdhui: this.aujourdhui });
     this.arbre = faireArbre(this.taches);
+    if (this.coches?.size) this.coches = encore(this.coches, this.taches);
+  }
+
+  // ---------- tâches cochées (actions groupées du tableau) ; rien n'est écrit tant qu'aucune action n'est choisie ----------
+  // `ordre` : les identifiants dans l'ordre montré (Maj + clic coche la plage depuis la dernière tâche cochée).
+  cocher(id, { plage = false, ordre = [] } = {}) {
+    this.coches = plage ? new Set([...this.coches, ...plageCoches(ordre, this.ancreCoche, id)]) : basculerCoche(this.coches, id);
+    this.ancreCoche = id;
+    this.emettre();
+  }
+  cocherTout(ids) { this.coches = new Set(ids); this.ancreCoche = null; this.emettre(); }
+  decocher() { this.coches = new Set(); this.ancreCoche = null; this.emettre(); }
+
+  // Supprime les tâches cochées d'un coup : une demande à Grist, un seul pas d'historique (Annuler les rend toutes).
+  async supprimerLot(ids, libelle) {
+    if (this.verrou()) return false;
+    const lignes = ids.map(id => this.rowsParId.get(id)).filter(Boolean);
+    if (!lignes.length) return false;
+    const ops = lignes.map(ligne => ({ type: 'suppr', table: this.source, id: ligne.id, valeurs: Object.fromEntries(this.colonnes.filter(c => !c.formule && c.id in ligne).map(c => [c.id, ligne[c.id]])) }));
+    this.occupe++;
+    try {
+      await this.port.appliquer(lignes.map(l => actionSuppression(this.source, l.id)));
+      this.historique.pousser({ libelle, ops });
+      if (lignes.some(l => l.id === this.selection)) this.selection = null;
+      this.coches = new Set();
+      await this.lire();
+      this.notifier({ texte: libelle, type: 'ok', annulable: true });
+      return true;
+    } catch (e) {
+      this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
+      return false;
+    } finally { this.occupe--; this.emettre(); }
   }
 
   // L'adresse que GFS donne (ou null) ; la changer refait les vues qui en dépendent (« Mes tâches »).
@@ -214,15 +247,18 @@ export class App {
     this.emettre();
   }
 
-  // Les commentaires que d'autres écrivent ne signalent rien à Tuesday (leur table n'est pas celle de la vue) : on les relit de temps en temps tant qu'une fiche est ouverte, sans déranger une saisie ou une écriture.
-  async rafraichirCommentaires({ force = false } = {}) {
-    if (!force && (this.selection === null || this.occupe || this.enSaisie?.() || !this.commentaires.tableExiste)) return false;
-    const signe = () => this.commentaires.liste.map(c => `${c.id}:${c.corps}`).join('\n');
-    const avant = signe();
-    await this.commentaires.lire();
-    if (signe() === avant) return false;
-    this.emettre();
-    return true;
+  // « Voir dans Grist » : le curseur de Grist va sur la ligne de la tâche. L'API des widgets ne le permet que dans la table de la vue : sinon le geste est grisé, avec sa raison.
+  get raisonVoirDansGrist() {
+    if (typeof this.port.allerA !== 'function') return 'voir.indisponible';
+    if (this.sectionTable && this.sectionTable !== this.source) return 'voir.autreTable';
+    return null;
+  }
+  async voirDansGrist(id) {
+    const raison = this.raisonVoirDansGrist;
+    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
+    const ok = await this.port.allerA(this.source, id);
+    if (!ok) this.notifier({ cle: 'voir.echec', type: 'info' });
+    return ok;
   }
   async rafraichir() { this.enAttente = false; await this.lire(); this.emettre(); }
 

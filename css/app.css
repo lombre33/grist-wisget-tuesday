@@ -137,3 +137,13 @@ button.tu-pastille.est-grisee { opacity: .75; cursor: not-allowed; }
 .tu-etat .tu-btn { color: inherit; border-color: currentColor; height: 24px; }
 .tu-etat .tu-btn:hover { background: var(--surface-sunken); color: var(--text); }
 .tu-etat small { opacity: .8; }
+
+/* ---------- Actions groupées ---------- */
+.tu-col-sel { flex: none; width: 20px; display: flex; align-items: center; justify-content: center; }
+.tu-coche { margin: 0; opacity: 0; cursor: pointer; }
+.tu-ligne:hover .tu-coche, .tu-coche:focus-visible, .tu-coche:checked, .tu-tableau.a-lot .tu-coche { opacity: 1; }
+.tu-ligne.est-cochee { background: var(--accent-soft); }
+.tu-lot { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 10px; background: var(--accent-soft); border-bottom: 1px solid var(--accent-soft-border); }
+.tu-lot-compte { font-weight: 600; color: var(--accent-ink); margin-right: 4px; }
+.tu-lot .tu-lot-date { height: 26px; width: auto; }
+.tu-lot .tu-btn[aria-disabled="true"] { cursor: not-allowed; }

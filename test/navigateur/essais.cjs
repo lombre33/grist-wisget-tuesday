@@ -341,7 +341,7 @@ async function essai(nom, fn) {
     await p.waitForFunction(() => window.__tuesday.tache(9).titre === 'Former toute l\'équipe');
     await p.fill('[data-ajout="sous:9"]', 'Réserver la salle'); await p.keyboard.press('Enter');
     await p.waitForFunction(() => window.__tuesday.taches.some(t => t.titre === 'Réserver la salle' && t.parentId === 9));
-    await p.click('.tu-fiche-pied .tu-btn');
+    await p.click('.tu-fiche-pied .est-danger');
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary');
     await p.waitForFunction(() => window.__tuesday.tache(9) === null);
@@ -538,6 +538,62 @@ async function essai(nom, fn) {
     await p.waitForFunction(() => document.querySelectorAll('.tu-commentaire').length === 1);
     await p.keyboard.press('Control+z');
     await p.waitForFunction(() => document.querySelectorAll('.tu-commentaire').length === 2);
+    await p.context().close();
+  });
+
+  await essai('actions groupées : cocher (Maj + clic pour une plage), la barre apparaît, un statut pour toutes d\'un coup, un seul Annuler, supprimer avec accord, Échap décoche', async () => {
+    const p = await page();
+    assert.equal(await p.locator('.tu-lot').count(), 0, 'la barre n\'existe pas tant que rien n\'est coché');
+    await p.locator('[data-coche="8"]').click();
+    await p.waitForSelector('.tu-lot');
+    assert.equal(await p.getAttribute('.tu-lot', 'data-lot'), '1');
+    await p.locator('[data-coche="10"]').click({ modifiers: ['Shift'] });
+    await p.waitForFunction(() => document.querySelector('.tu-lot')?.dataset.lot === '3'); // 8, 9, 10 : la plage dans l'ordre montré
+    await shot(p, 'lot-clair');
+    await p.click('[data-geste="lot-statut"]');
+    await p.locator('.tu-menu-item', { hasText: 'En cours' }).click();
+    await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i).statut === 'En cours'));
+    await p.waitForFunction(() => document.querySelector('.tu-lot')?.dataset.lot === '3'); // les tâches restent cochées pour enchaîner
+    await p.keyboard.press('Control+z');
+    await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i).statut === 'À faire'));
+    await p.click('[data-geste="lot-responsable"]');
+    await p.locator('.tu-menu [role^="menuitemcheckbox"]', { hasText: 'A. Petit' }).click();
+    await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i).responsables.some(r => r.label === 'A. Petit')));
+    await p.keyboard.press('Escape');
+    await p.click('[data-geste="lot-supprimer"]');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i) === null) && !document.querySelector('.tu-lot')); // la barre part avec les tâches supprimées
+    await p.keyboard.press('Control+z');
+    await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i) !== null));
+    await p.locator('[data-coche="1"]').click();
+    await p.waitForSelector('.tu-lot');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.querySelector('.tu-lot'));
+    await p.context().close();
+  });
+
+  await essai('actions groupées : en lecture seule, la case est là mais grisée avec sa raison, rien n\'est coché', async () => {
+    const p = await page();
+    await p.evaluate(() => { window.__tuesday.port.lectureSeule = true; window.__tuesday.emettre(); });
+    await p.waitForSelector('.tu-btn-principal[aria-disabled="true"]');
+    assert.equal(await p.getAttribute('[data-coche="8"]', 'aria-disabled'), 'true');
+    assert.match(await p.getAttribute('[data-coche="8"]', 'title'), /lecture seule/i);
+    await p.locator('[data-coche="8"]').click({ force: true });
+    await p.waitForFunction(() => /lecture seule/i.test(document.querySelector('.tu-etat')?.textContent ?? ''));
+    assert.equal(await p.locator('.tu-lot').count(), 0);
+    assert.equal(await p.evaluate(() => window.__tuesday.coches.size), 0);
+    await p.context().close();
+  });
+
+  await essai('fiche : « Voir dans Grist » place le curseur de Grist sur la ligne ; la fiche garde « Supprimer »', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="3"]').click();
+    await p.waitForSelector('.tu-fiche');
+    assert.equal(await p.getAttribute('[data-geste="voir-dans-grist"]', 'aria-disabled'), null);
+    await p.click('[data-geste="voir-dans-grist"]');
+    await p.waitForFunction(() => window.__tuesday.port._etat.curseur?.id === 3);
+    assert.equal(await p.locator('.tu-fiche-pied .est-danger').count(), 1);
     await p.context().close();
   });
 

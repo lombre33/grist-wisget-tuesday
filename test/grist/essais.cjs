@@ -127,7 +127,7 @@ const taches = {
     await cadre.waitForSelector(`.tu-ligne[data-id="${id}"]`);
     await cadre.locator(`.tu-ligne[data-id="${id}"]`).click();
     await cadre.waitForSelector('.tu-fiche');
-    await cadre.click('.tu-fiche-pied .tu-btn');
+    await cadre.click('.tu-fiche-pied .est-danger');
     await page.waitForSelector('#pp-dialog-modal:not([hidden])', { state: 'attached' }).catch(() => {});
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
@@ -267,6 +267,38 @@ const taches = {
     await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 0);
     await page.keyboard.press('Control+z');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 1);
+  });
+
+  await essai('actions groupées : cocher deux tâches, un statut pour les deux écrit une seule demande dans Grist, Annuler les défait ; supprimer les deux d\'un coup, Annuler les rend', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.locator('[data-coche="3"]').click();
+    await cadre.locator('[data-coche="4"]').click();
+    await cadre.waitForSelector('.tu-lot[data-lot="2"]');
+    await cadre.click('[data-geste="lot-statut"]');
+    await cadre.locator('.tu-menu-item', { hasText: 'En cours' }).click();
+    const statuts = async () => (await doc.api.table(doc.id, 'Taches')).filter(r => [3, 4].includes(r.id)).map(r => r.fields.Statut);
+    await pollEgal(async () => JSON.stringify(await statuts()), '["En cours","En cours"]');
+    await page.keyboard.press('Control+z');
+    await pollEgal(async () => JSON.stringify(await statuts()), '["À faire","À faire"]');
+    await cadre.click('[data-geste="lot-supprimer"]');
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).length, 2);
+    await page.keyboard.press('Control+z');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).length, 4);
+    assert.deepEqual((await doc.api.table(doc.id, 'Taches')).map(r => r.fields.Titre).sort(), ['Cadrer le projet', 'Développer', 'Maquettes', 'Tester']);
+  });
+
+  await essai('Voir dans Grist : le curseur de Grist va sur la ligne de la tâche (Grist le redit au widget par onRecord)', async () => {
+    const { cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.locator('.tu-ligne[data-id="3"]').click();
+    await cadre.waitForSelector('.tu-fiche');
+    assert.equal(await cadre.getAttribute('[data-geste="voir-dans-grist"]', 'aria-disabled'), null);
+    await cadre.evaluate(() => { window.grist.onRecord(r => { window.__curseur = r?.id ?? null; }, { keepEncoded: true }); }); // le curseur de la vue, tel que Grist le donne au widget
+    await cadre.click('[data-geste="voir-dans-grist"]');
+    await pollEgal(() => cadre.evaluate(() => window.__curseur), 3);
   });
 
   await essai('accès non accordé : l\'écran d\'attente dit quoi faire', async () => {

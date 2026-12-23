@@ -125,5 +125,7 @@ export function vueFiche(app, actions) {
       fichiersLies(app, tache, actions),
       sectionCommentaires(app, actions, tache),
       autresChamps(app, tache)),
-    app.lectureSeule ? null : h('footer', { class: 'tu-fiche-pied' }, h('button', { type: 'button', class: 'tu-btn est-danger', on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille'), t('fiche.supprimer'))));
+    h('footer', { class: 'tu-fiche-pied' },
+      h('button', { type: 'button', class: 'tu-btn', 'aria-disabled': app.raisonVoirDansGrist ? 'true' : null, title: app.raisonVoirDansGrist ? t(app.raisonVoirDansGrist) : t('voir.aide'), dataset: { geste: 'voir-dans-grist' }, on: { click: () => app.voirDansGrist(tache.id) } }, icone('lien', 14), t('voir.bouton')),
+      app.lectureSeule ? null : h('button', { type: 'button', class: 'tu-btn est-danger', on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille'), t('fiche.supprimer'))));
 }

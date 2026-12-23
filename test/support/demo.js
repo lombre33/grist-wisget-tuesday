@@ -105,6 +105,7 @@ function construirePort(etat) {
   }
   return {
     mode: 'demo', lectureSeule: false, document: 'demonstration',
+    async allerA(table, id) { etat.curseur = { table, id }; return true; },
     async modele() {
       const m = modele();
       if (etat.creee) m.tables[TABLE_PROJETS] = { id: TABLE_PROJETS, ref: 99, colonnes: COLONNES_PROJETS.map(([id, type]) => ({ id, libelle: id, type, formule: false, choix: [], table: null, voir: null, ordre: 0 })) };

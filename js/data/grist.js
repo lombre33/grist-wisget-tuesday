@@ -32,6 +32,8 @@ export function creerPortGrist(grist, { lectureSeule = false } = {}) {
       const reponse = await grist.docApi.applyUserActions(actions);
       return reponse?.retValues ?? [];
     },
+    // Place le curseur de Grist sur une ligne de la table de la vue (le seul endroit où l'API des widgets le permet).
+    async allerA(table, id) { try { await grist.setCursorPos({ rowId: id }); return true; } catch (e) { return false; } },
     abonner(fn) { abonnes.add(fn); sonder(); return () => abonnes.delete(fn); },
   };
   return port;

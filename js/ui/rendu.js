@@ -12,6 +12,7 @@ import { vueCalendrier } from './calendrier.js';
 import { vueSynthese } from './synthese.js';
 import { vueCharge } from './charge.js';
 import { vueFiche } from './fiche.js';
+import { barreLot } from './lot.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
@@ -23,7 +24,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.16';
+export const VERSION = '0.1.17';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -80,7 +81,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire,
+    nouvelleTache, supprimer, garder, menuProjet, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -107,6 +108,10 @@ export function monter(racine, app) {
     const ok = await Dialogs.confirm({ title: t('fiche.supprimerTitre', { nom: tache?.titre || t('champ.sansTitre') }), message: t('fiche.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimer(id, t('msg.supprimee'));
   }
+  async function supprimerLot(ids) {
+    const ok = await Dialogs.confirm({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
+    if (ok) await app.supprimerLot(ids, t('msg.lotSupprime', { n: ids.length }));
+  }
   async function garder() {
     const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.projet?.nom ?? app.source, confirmLabel: t('demarrage.suivant') });
     if (!nom?.trim()) return;
@@ -129,7 +134,7 @@ export function monter(racine, app) {
   function rendre() {
     planifie = false;
     const etat = sauverEtat(racine);
-    const enfants = [construireBarre(app, actions), etiquettesFiltres(app), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+    const enfants = [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     racine.dataset.vue = app.reglages.vue;
@@ -151,7 +156,6 @@ export function monter(racine, app) {
   document.addEventListener('pointerup', relacher);
   document.addEventListener('pointercancel', relacher);
   document.addEventListener('keydown', e => clavier(e, app, actions, racine));
-  setInterval(() => { if (!document.hidden) app.rafraichirCommentaires(); }, 20000);
   app.abonner(quoi => { if (quoi === 'message') { planifier(); armerToast(app); } else planifier(); });
   I18n.onChange(() => planifier());
   monterMiseEnPlace(app, { texteMessage });
@@ -177,11 +181,13 @@ function armerToast(app) {
 }
 
 function clavier(e, app, actions, racine) {
-  const champ = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
+  const actif = document.activeElement;
+  const champ = (/^(INPUT|TEXTAREA|SELECT)$/.test(actif?.tagName ?? '') && !/^(checkbox|radio)$/.test(actif?.type ?? '')) || actif?.isContentEditable; // une case à cocher n'est pas un champ de saisie : les raccourcis (Échap, Ctrl + Z…) y marchent
   const mod = e.ctrlKey || e.metaKey;
   if (mod && !champ && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); app.annuler(); }
   else if (mod && !champ && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); app.retablir(); }
   else if (!mod && !champ && e.key === 'n') { e.preventDefault(); actions.nouvelleTache(); }
   else if (!mod && !champ && e.key === '/') { e.preventDefault(); racine.querySelector('.tu-recherche-champ')?.focus(); }
+  else if (e.key === 'Escape' && !champ && app.coches?.size && app.reglages.vue === 'tableau') { fermerMenu(); app.decocher(); }
   else if (e.key === 'Escape' && !champ && app.selection !== null) { fermerMenu(); actions.fermerFiche(); }
 }
