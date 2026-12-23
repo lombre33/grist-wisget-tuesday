@@ -557,6 +557,23 @@ const taches = {
     await pollEgal(async () => (await options()).choices.join(), 'À faire,En cours,Terminé');
   });
 
+  await essai('page dans Grist : « Ouvrir cette page sur ce projet » pose un réglage de la vue, que Grist garde quand la page est enregistrée', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre, { souvenir: true });
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projects') && (await doc.api.table(doc.id, 'Tuesday_Projects')).length, 1);
+    await cadre.waitForSelector('.tu-etat:has-text("gardé")');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Ouvrir cette page sur ce projet' }).click();
+    await cadre.waitForSelector('.tu-etat:has-text("enregistrer la page")');
+    const options = async () => (await doc.api.appeler(`/docs/${doc.id}/sql?q=${encodeURIComponent('select options from _grist_Views_section')}`)).corps.records.map(r => r.fields.options).join(' ');
+    const avant = await options();
+    const bouton = page.locator('.test-section-menu-small-btn-save, .test-section-menu-btn-save').first();
+    const aEnregistrer = await bouton.isVisible({ timeout: 4000 }).catch(() => false);
+    if (aEnregistrer) await bouton.click();
+    await pollEgal(async () => (await options()).includes('tuesday_project'), true);
+    process.stdout.write(`     avant le bouton de Grist : ${avant.includes('tuesday_project') ? 'déjà écrit' : 'pas encore écrit'} ; bouton d'enregistrement de Grist : ${aEnregistrer ? 'oui' : 'non'}\n`);
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);

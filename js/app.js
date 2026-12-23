@@ -13,6 +13,7 @@ import { colonneType } from './core/type-ligne.js';
 import { detecterOptions } from './core/options.js';
 import { ColonnesOption } from './colonnes-option.js';
 import { Structure } from './structure.js';
+import { CLE_PROJET_PAGE } from './core/projet.js';
 import { Liees } from './liees.js';
 import { Suivi } from './suivi.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
@@ -97,7 +98,8 @@ export class App {
     this.sectionTable = await this.port.tableSection();
     this.projets = await this.lireProjets();
     const memo = this.tableMemorisee();
-    const enregistre = this.projets.find(p => p.source === this.sectionTable) ?? this.projets[0];
+    this.projetFixe = Number(await this.port.lireOption?.(CLE_PROJET_PAGE)) || null; // « cette page s'ouvre sur ce projet »
+    const enregistre = this.projets.find(p => p.id === this.projetFixe) ?? this.projets.find(p => p.source === this.sectionTable) ?? this.projets[0];
     if (enregistre && this.modele.tables[enregistre.source]) await this.ouvrirProjet(enregistre);
     else if (memo) await this.ouvrir(memo.table, memo.mapping, null);
     else await this.ouvrirEssai();

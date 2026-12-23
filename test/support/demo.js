@@ -137,6 +137,8 @@ function construirePort(etat) {
     },
     async lignes(table) { return structuredClone(lignesDe(table)); },
     async tableSection() { return etat.section; },
+    async lireOption(cle) { return etat.options?.[cle] ?? null; },
+    async ecrireOption(cle, valeur) { (etat.options ??= {})[cle] = valeur; },
     // Comme Grist quand on renomme une colonne : même numéro, nouvel identifiant.
     renommerColonne(table, ancien, nouveau) {
       const ref = etat.tablesMeta.find(t => t.tableId === table).id;

@@ -2,10 +2,28 @@
 import { raisonRefus } from './core/ecritures.js';
 import { valeursCopie } from './core/copie.js';
 import { avecNouveauChoix } from './core/statuts.js';
+import { CLE_PROJET_PAGE } from './core/projet.js';
 
 const META = '_grist_Tables_column';
 
 export const GESTES = {
+  // « Cette page s'ouvre sur ce projet » : un réglage de la vue, posé ou retiré sur ce seul geste.
+  get raisonFixer() { return this.lectureSeule ? 'refus.lectureSeule' : this.projet?.id ? null : 'page.gardezDAbord'; },
+  async fixerProjetSurPage() {
+    const raison = this.raisonFixer;
+    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
+    const valeur = this.projetFixe === this.projet.id ? null : this.projet.id;
+    try {
+      await this.port.ecrireOption(CLE_PROJET_PAGE, valeur);
+      this.projetFixe = valeur;
+      this.notifier({ cle: valeur ? 'page.fixee' : 'page.liberee', type: 'ok' });
+      return true;
+    } catch (e) {
+      this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
+      return false;
+    }
+  },
+
   // Un statut de plus dans la colonne (demandé à la personne avant) : la colonne devient la colonne du kanban. Annulable.
   async ajouterStatut(nom, libelle) {
     if (this.verrou()) return false;

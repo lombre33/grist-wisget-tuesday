@@ -2,6 +2,7 @@
 import { ROLES } from './mapping.js';
 
 export const TABLE_PROJETS = 'Tuesday_Projects';
+export const CLE_PROJET_PAGE = 'tuesday_project'; // réglage de la vue : le projet sur lequel cette page s'ouvre
 export const SCHEMA = 1;
 const PREFIXE = { titre: 'ColTitle', statut: 'ColStatus', responsable: 'ColAssignee', predecesseurs: 'ColPredecessors', debut: 'ColStart', echeance: 'ColDue', priorite: 'ColPriority', etiquettes: 'ColLabels', parent: 'ColParent', groupe: 'ColGroup', avancement: 'ColProgress', ordre: 'ColOrder', description: 'ColDescription' };
 

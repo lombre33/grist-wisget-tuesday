@@ -202,6 +202,7 @@ export function monter(racine, app) {
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets'), fixe: true }, ...listeProjets(app.projets).map(x => (x.projet ? { label: x.projet.nom || x.projet.source, valeur: ['projet', x.projet], actif: x.projet === app.projet || x.projet.id === app.projet?.id, cherche: x.cherche } : x))] : []),
       ...(app.projet ? [] : [{ label: t('garder.bouton'), valeur: ['garder'], grise: !app.pret || app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : app.pret ? null : t('mep.bandeau') }]),
+      { label: t('page.fixer'), valeur: ['fixer'], coche: Boolean(app.projet?.id) && app.projetFixe === app.projet.id, grise: Boolean(app.raisonFixer), raison: app.raisonFixer ? t(app.raisonFixer) : null },
       { label: t('projet.autreTable'), valeur: ['tables'] },
       { label: t('projet.depuisModele'), valeur: ['modele'], grise: app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : null },
     ];
@@ -209,6 +210,7 @@ export function monter(racine, app) {
       const [type, v] = it.valeur;
       if (type === 'projet') await app.ouvrirProjet(v);
       else if (type === 'garder') await garder();
+      else if (type === 'fixer') await app.fixerProjetSurPage();
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
       else if (type === 'modele') app.demanderMiseEnPlace({ etape: 'table', choix: 'creer', modele: 'comites', exemples: true });
       else if (type === 'travail') await app.ouvrirTravail();

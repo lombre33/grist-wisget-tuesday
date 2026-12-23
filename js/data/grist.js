@@ -34,6 +34,9 @@ export function creerPortGrist(grist, { lectureSeule = false } = {}) {
     },
     // Place le curseur de Grist sur une ligne de la table de la vue (le seul endroit où l'API des widgets le permet).
     async allerA(table, id) { try { await grist.setCursorPos({ rowId: id }); return true; } catch (e) { return false; } },
+    // Les réglages de la vue (la section) : Grist les garde avec la page quand la personne l'enregistre ; dans GFS, GFS les écrit lui-même.
+    async lireOption(cle) { try { return (await grist.getOption?.(cle)) ?? null; } catch (e) { return null; } },
+    async ecrireOption(cle, valeur) { await grist.setOption(cle, valeur); },
     abonner(fn) { abonnes.add(fn); sonder(); return () => abonnes.delete(fn); },
   };
   return port;

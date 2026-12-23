@@ -13,7 +13,7 @@
       { "valeur": "projet", "nom": { "fr": "Projet", "en": "Project" } }
     ]
   }],
-  "reglages": [],
+  "reglages": ["tuesday_project"],
   "permissions": {
     "acces": "full",
     "lit": ["*"],
