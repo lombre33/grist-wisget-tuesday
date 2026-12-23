@@ -5,6 +5,7 @@ import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Travail } from './travail.js';
+import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
 import { construire, arbre as faireArbre } from './core/taches.js';
 import { reconnaitre, verifier, capacites } from './core/mapping.js';
@@ -346,6 +347,22 @@ export class App {
       this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
       return false;
     } finally { this.occupe--; this.emettre(); }
+  }
+
+  // ---------- décaler les suivantes d'une tâche : un seul geste, une seule demande, un seul Annuler ----------
+  suivantesADecaler(id) { return this.mapping?.predecesseurs && (this.mapping.debut || this.mapping.echeance) ? decalerSuccesseurs(this.taches, id) : []; }
+  // La raison d'un grisé (clé de texte) ou null.
+  raisonDecaler(id) {
+    if (this.lectureSeule) return 'refus.lectureSeule';
+    if (!this.mapping?.debut && !this.mapping?.echeance) return 'dep.sansDates';
+    if (!successeurs(this.taches, id).size) return 'dep.aucuneSuivante';
+    return this.suivantesADecaler(id).length ? null : 'dep.dejaEnOrdre';
+  }
+  async decalerSuivantes(id, libelle) {
+    const raison = this.raisonDecaler(id);
+    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
+    const lot = this.suivantesADecaler(id).map(c => ({ id: c.id, parRole: { ...(c.debut && this.mapping.debut ? { debut: c.debut } : {}), ...(c.fin && this.mapping.echeance ? { echeance: c.fin } : {}) } })).filter(x => Object.keys(x.parRole).length);
+    return lot.length ? this.modifierLot(lot, libelle) : false;
   }
 
   modifier(id, parRole, libelle) { return this.modifierLot([{ id, parRole }], libelle); }

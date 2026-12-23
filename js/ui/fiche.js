@@ -98,6 +98,13 @@ function fichiersLies(app, tache, actions) {
     bouton('lier', t('liens.lier'), L.raison('lier'), () => actions.lierFichier(tache.id)));
 }
 
+function boutonDecaler(app, tache) {
+  const raison = app.raisonDecaler(tache.id);
+  const n = raison ? 0 : app.suivantesADecaler(tache.id).length;
+  return h('button', { type: 'button', class: `tu-btn${raison ? ' est-grise' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('dep.decalerAide'), dataset: { geste: 'decaler-suivantes' },
+    on: { click: () => app.decalerSuivantes(tache.id, t('msg.decalees')) } }, icone('droite', 14), t('dep.decaler', { n }));
+}
+
 export function vueFiche(app, actions) {
   const tache = app.selection !== null ? app.tache(app.selection) : null;
   if (!tache) return null;
@@ -118,6 +125,7 @@ export function vueFiche(app, actions) {
       m.parent ? champ(t('role.parent'), menuParent(app, tache), 'parent') : null,
       m.avancement && tache.avancement !== null ? champ(t('role.avancement'), barreAvancement(tache.avancement), 'avancement') : null,
       m.predecesseurs ? champ(t('role.predecesseurs'), cellulePredecesseurs(app, tache), 'predecesseurs') : null,
+      m.predecesseurs ? champ(t('champ.suivantes'), boutonDecaler(app, tache), 'suivantes') : null,
       bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
       m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
       m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', null, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,

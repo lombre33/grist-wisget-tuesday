@@ -597,6 +597,26 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('décaler les suivantes : la fiche de 7 le propose (8 attend sa fin), un clic décale, un Annuler remet ; grisé avec sa raison quand tout est en ordre', async () => {
+    const p = await page();
+    await p.click('[data-vue="chronologie"]');
+    await p.locator('.tu-ch-ligne[data-id="7"] .tu-ch-label').click();
+    await p.waitForSelector('.tu-fiche [data-geste="decaler-suivantes"]');
+    const avant = await p.evaluate(() => { const t = window.__tuesday.tache(8); return [t.debut, t.fin]; });
+    assert.match(await p.textContent('.tu-fiche [data-geste="decaler-suivantes"]'), /\(1\)/);
+    await shot(p, 'decaler-fiche');
+    await p.click('.tu-fiche [data-geste="decaler-suivantes"]');
+    await p.waitForFunction(() => window.__tuesday.raisonDecaler(7) === 'dep.dejaEnOrdre');
+    const apres = await p.evaluate(() => { const t = window.__tuesday.tache(8); return [t.debut, t.fin]; });
+    assert.notDeepEqual(apres, avant);
+    await p.waitForSelector('.tu-fiche [data-geste="decaler-suivantes"][aria-disabled="true"]');
+    assert.match(await p.getAttribute('.tu-fiche [data-geste="decaler-suivantes"]', 'title'), /déjà après/);
+    await p.keyboard.press('Control+z');
+    await p.waitForFunction(() => window.__tuesday.raisonDecaler(7) === null);
+    assert.deepEqual(await p.evaluate(() => { const t = window.__tuesday.tache(8); return [t.debut, t.fin]; }), avant);
+    await p.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

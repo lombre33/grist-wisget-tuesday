@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { construire } from '../js/core/taches.js';
 import { reconnaitre } from '../js/core/mapping.js';
-import { aretes, successeurs, candidats, enConflit } from '../js/core/dependances.js';
+import { aretes, successeurs, candidats, enConflit, decalerSuccesseurs } from '../js/core/dependances.js';
 import { colonnes } from './fixtures.mjs';
 
 const { mapping } = reconnaitre(colonnes, 'Taches');
@@ -51,4 +51,38 @@ test('candidats : ni la tâche ni ses successeurs ; ceux déjà choisis restent 
 test('candidats : une boucle déjà dans le document laisse décocher', () => {
   const t = faire([l(5, { Predecesseurs: ['L', 6] }), l(6, { Predecesseurs: ['L', 5] })]);
   assert.deepEqual(candidats(t, 5).map(x => x.id), [6]);
+});
+
+// ---------- décaler les suivantes ----------
+const dt = (id, debut, fin, pred = [], extra = {}) => ({ id, debut, fin, debutEff: debut ?? fin, finEff: fin ?? debut, termine: false, predecesseurs: pred, ...extra });
+
+test('décaler les suivantes : la suivante glisse jusqu\'au lendemain de la fin, durée gardée, la chaîne suit', () => {
+  const taches = [dt(1, '2026-11-02', '2026-11-10'), dt(2, '2026-11-05', '2026-11-07', [1]), dt(3, '2026-11-08', '2026-11-12', [2])];
+  assert.deepEqual(decalerSuccesseurs(taches, 1), [
+    { id: 2, jours: 6, debut: '2026-11-11', fin: '2026-11-13' },
+    { id: 3, jours: 6, debut: '2026-11-14', fin: '2026-11-18' },
+  ]);
+});
+
+test('décaler les suivantes : rien quand tout est en ordre ; une suivante ne recule jamais', () => {
+  const taches = [dt(1, '2026-11-02', '2026-11-04'), dt(2, '2026-11-10', '2026-11-12', [1])];
+  assert.deepEqual(decalerSuccesseurs(taches, 1), []);
+});
+
+test('décaler les suivantes : tous les prédécesseurs comptent, pas seulement la tâche choisie', () => {
+  const taches = [dt(1, '2026-11-02', '2026-11-04'), dt(9, '2026-11-02', '2026-11-20'), dt(2, '2026-11-05', '2026-11-06', [1, 9])];
+  assert.deepEqual(decalerSuccesseurs(taches, 1), [{ id: 2, jours: 16, debut: '2026-11-21', fin: '2026-11-22' }]);
+});
+
+test('décaler les suivantes : une tâche terminée ou sans date ne bouge pas et ne pousse personne ; un prédécesseur terminé ne pousse pas', () => {
+  const taches = [dt(1, '2026-11-02', '2026-11-10'), dt(2, '2026-11-05', '2026-11-07', [1], { termine: true }), dt(3, null, null, [1], { debutEff: null, finEff: null }), dt(4, '2026-11-06', '2026-11-08', [2])];
+  assert.deepEqual(decalerSuccesseurs(taches, 1), []);
+});
+
+test('décaler les suivantes : une tâche à une seule date garde l\'autre vide ; une tâche sans suivante ne produit rien ; une boucle de données ne bloque pas', () => {
+  const seule = [dt(1, '2026-11-02', '2026-11-10'), dt(2, null, '2026-11-08', [1])];
+  assert.deepEqual(decalerSuccesseurs(seule, 1), [{ id: 2, jours: 3, debut: null, fin: '2026-11-11' }]);
+  assert.deepEqual(decalerSuccesseurs(seule, 2), []);
+  const boucle = [dt(1, '2026-11-02', '2026-11-10', [3]), dt(2, '2026-11-03', '2026-11-04', [1]), dt(3, '2026-11-03', '2026-11-04', [2])];
+  assert.doesNotThrow(() => decalerSuccesseurs(boucle, 1));
 });
