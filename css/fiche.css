@@ -52,3 +52,9 @@
 .tu-commentaire-corps { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tu-commentaire-champ { display: grid; gap: 6px; justify-items: end; }
 .tu-commentaire-champ .tu-saisie { width: 100%; }
+
+/* Journal des changements : des lignes sobres, sans cadre. */
+.tu-journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tu-journal-entree { display: grid; gap: 1px; font-size: 12px; }
+.tu-journal-qui { color: var(--text-muted); font-size: 11px; }
+.tu-journal-quoi { overflow-wrap: anywhere; }

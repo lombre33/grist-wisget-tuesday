@@ -376,6 +376,35 @@ const taches = {
     await pollEgal(async () => (await lignes()).length, 0);
   });
 
+  await essai('journal des changements dans Grist : la colonne Kind s\'ajoute à Tuesday_Comments à l\'accord, un statut se note dans la même demande, Ctrl+Z l\'enlève', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.locator('.tu-ligne[data-id="2"]').click();
+    await cadre.waitForSelector('[data-section="commentaires"]');
+    await cadre.fill('[data-ajout="commentaire:2"]', 'Avant le journal');
+    await cadre.press('[data-ajout="commentaire:2"]', 'Control+Enter');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Comments'), true);
+    const colonnes = async () => (await doc.api.colonnes(doc.id, 'Tuesday_Comments')).map(c => c.id);
+    assert.equal((await colonnes()).includes('Kind'), false, 'pas de colonne avant l\'accord du journal');
+    await cadre.click('[data-geste="journal-activer"]');
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("journal")');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await pollEgal(async () => (await colonnes()).includes('Kind'), true);
+    await cadre.click('.tu-fiche [data-champ="statut"]');
+    await cadre.locator('.tu-menu-item', { hasText: 'Terminé' }).click();
+    const notes = async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).filter(r => r.fields.Kind === 'change');
+    await pollEgal(async () => (await notes()).length, 1);
+    const [n] = await notes();
+    assert.equal(n.fields.Table, 'Taches'); assert.equal(n.fields.Row, 2);
+    assert.deepEqual(JSON.parse(n.fields.Body), { field: 'status', from: 'En cours', to: 'Terminé' });
+    await cadre.waitForSelector('.tu-journal-entree');
+    await shot(null, 'journal');
+    await page.keyboard.press('Control+z');
+    await pollEgal(async () => (await notes()).length, 0);
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Statut, 'En cours');
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);

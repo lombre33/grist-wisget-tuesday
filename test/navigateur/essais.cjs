@@ -638,8 +638,8 @@ async function essai(nom, fn) {
     await p.click('[data-geste="point-copier"]');
     await p.waitForSelector('.tu-etat');
     await p.emulateMedia({ media: 'print' });
-    assert.equal(await p.locator('.tu-barre').first().evaluate(e => getComputedStyle(e).display), 'none');
-    assert.equal(await p.locator('.tu-point-actions').evaluate(e => getComputedStyle(e).display), 'none');
+    // Trouvé et mesuré dans le même appel : un rendu entre les deux donnerait le style vide d'un élément retiré.
+    assert.deepEqual(await p.evaluate(() => ['.tu-barre', '.tu-point-actions'].map(s => getComputedStyle(document.querySelector(s)).display)), ['none', 'none']);
     await p.emulateMedia({ media: 'screen' });
     await p.locator('[data-rubrique="aVenir"] .tu-travail-tache').first().click();
     await p.waitForSelector('.tu-fiche');
@@ -697,6 +697,30 @@ async function essai(nom, fn) {
     assert.notEqual(collees[1][1], 'Statut bizarre', 'le statut inconnu est laissé de côté');
     await p.click('[data-geste="annuler"]');
     await p.waitForFunction(n => window.__tuesday.taches.length === n, avant);
+    await p.context().close();
+  });
+
+  await essai('journal des changements : rien sans accord ; activé depuis la fiche, un changement de statut s\'y note avec avant et après, Annuler l\'enlève ; aperçu du dialogue', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="3"]').focus();
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('[data-section="journal"] [data-geste="journal-activer"]');
+    assert.equal(await p.evaluate(() => window.__tuesday.journal.actif), false);
+    await p.click('[data-geste="journal-activer"]');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("journal")');
+    await shot(p, 'journal-accord');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForFunction(() => window.__tuesday.journal.actif);
+    await p.waitForSelector('[data-section="journal"] .tu-vide');
+    await p.click('.tu-fiche [data-champ="statut"]');
+    await p.locator('.tu-menu-item', { hasText: 'Terminé' }).click();
+    await p.waitForSelector('.tu-journal-entree[data-role="statut"]');
+    assert.match(await p.textContent('.tu-journal-entree[data-role="statut"]'), /Statut : En revue → Terminé/);
+    await p.locator('[data-section="journal"]').scrollIntoViewIfNeeded();
+    await shot(p, 'journal-fiche');
+    await p.click('[data-geste="annuler"]');
+    await p.waitForFunction(() => window.__tuesday.tache(3).statut === 'En revue');
+    await p.waitForSelector('.tu-journal-entree', { state: 'detached' });
     await p.context().close();
   });
 

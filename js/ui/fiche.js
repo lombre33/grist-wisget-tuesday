@@ -7,6 +7,7 @@ import { barreAvancement } from './pastille.js';
 import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, cellulePredecesseurs, caseTermine } from './champs.js';
 import { enConflit } from '../core/dependances.js';
 import { sectionCommentaires } from './commentaires.js';
+import { sectionJournal } from './journal.js';
 import { baseType, estReference } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
 import { descendants } from '../core/taches.js';
@@ -134,5 +135,6 @@ export function vueFiche(app, actions) {
       m.parent ? sousTaches(app, tache, actions) : null,
       fichiersLies(app, tache, actions),
       sectionCommentaires(app, actions, tache),
+      sectionJournal(app, actions, tache),
       autresChamps(app, tache)));
 }

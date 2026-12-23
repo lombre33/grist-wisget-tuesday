@@ -3,6 +3,7 @@
 // et `'grist-wisget-tuesday': 'tuesday'` dans SITES de `lab-setup.mjs`).
 //   1. « Nouveau › Projet » : le tuto de départ, la table de tâches créée avec trois exemples ; les tâches s'affichent.
 //   2. Commentaires : à l'accord, `Tuesday_Comments` naît par le courtier (AddTable), le commentaire s'écrit, se retire, Annuler le remet.
+//   2 bis. Journal : la colonne `Kind` s'ajoute à l'accord, par le courtier ; un statut se note dans la même demande ; Annuler l'enlève.
 //   3. Actions groupées : cocher deux tâches, un statut pour les deux ; Annuler.
 //   4. « Voir dans Grist » : le curseur du document ; aucun refus du courtier, aucune erreur de l'app.
 import { startLab } from './lab-setup.mjs';
@@ -116,6 +117,22 @@ await page.waitForTimeout(800);
 await page.keyboard.press('Control+z');
 check('Annuler le rend', Boolean(await until(async () => (await rowsOf('Tuesday_Comments'))?.length === 1)), await rowsOf('Tuesday_Comments'));
 check('aucun refus du courtier jusqu\'ici', refused().length === refusAvant, refused());
+
+say('--- 2 bis. journal : la colonne Kind, à l\'accord, par le courtier ---');
+check('avant l\'accord, pas de colonne Kind', !('Kind' in await columnsOf('Tuesday_Comments')));
+await app.locator('[data-geste="journal-activer"]').scrollIntoViewIfNeeded();
+await app.locator('[data-geste="journal-activer"]').click();
+await app.locator('#pp-dialog-modal:not([hidden])').waitFor();
+await app.locator('#pp-dialog-modal .pp-modal-primary').click();
+check('la colonne Kind naît à l\'accord (AddColumn passe par le courtier)', Boolean(await until(async () => (await columnsOf('Tuesday_Comments')).Kind === 'Text', 20000)), await columnsOf('Tuesday_Comments'));
+await app.locator('.tu-fiche [data-champ="statut"]').first().click();
+await app.locator('.tu-menu-item').filter({ hasText: 'Terminé' }).first().click();
+const notes = async () => (await rowsOf('Tuesday_Comments')).filter(r => r.Kind === 'change');
+const note = await until(async () => { const n = await notes(); return n.length === 1 ? n[0] : null; }, 15000);
+check('le changement de statut est noté, avant et après, avec l\'adresse de GFS', note && JSON.parse(note.Body).from === 'En cours' && JSON.parse(note.Body).to === 'Terminé' && note.Email === 'une.personne@exemple.org', note);
+await page.waitForTimeout(800);
+await page.keyboard.press('Control+z');
+check('Annuler enlève le changement et sa note', Boolean(await until(async () => (await notes()).length === 0 && (await rowsOf(TACHES)).find(r => r.id === 2).Statut === 'En cours', 15000)), await notes());
 
 say('--- 3. actions groupées : cocher deux tâches, un statut pour les deux, Annuler ---');
 await page.keyboard.press('Escape');
