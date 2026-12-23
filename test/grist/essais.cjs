@@ -219,7 +219,7 @@ const taches = {
     await cadre.fill('#pp-dialog-modal input', 'Lancement');
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
-    assert.match(await cadre.textContent('#pp-dialog-modal .tu-details'), /Tuesday_Projects/);
+    assert.match(await cadre.textContent('#pp-dialog-modal .gf-tables li'), /^Tuesday_Projects/);
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projects'), true);
     const lignes = await doc.api.table(doc.id, 'Tuesday_Projects');
@@ -297,7 +297,7 @@ const taches = {
     await pollEgal(async () => JSON.stringify(await statuts()), '["À faire","À faire"]');
     await cadre.click('[data-geste="lot-supprimer"]');
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
-    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await cadre.click('#pp-dialog-modal .pp-modal-confirm-danger');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).length, 2);
     await cadre.waitForSelector('[data-geste="annuler"]:not([aria-disabled])');
     await page.keyboard.press('Control+z');

@@ -23,13 +23,13 @@ import { bandeauGarder, bandeauMiseEnPlace, bandeauStructure } from './bandeaux.
 import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
 import { icone } from './icones.js';
-import { TABLE_LIENS, COLONNES_LIENS } from '../core/liens.js';
-import { TABLE_COMMENTAIRES, COLONNES_COMMENTAIRES } from '../core/commentaires.js';
+import { TABLE_LIENS } from '../core/liens.js';
+import { TABLE_COMMENTAIRES } from '../core/commentaires.js';
 import { FILTRES_VIDES } from '../core/regroupement.js';
 import { TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { valeursParDefaut } from './ajout.js';
-import { demanderGarde } from './accord.js';
+import { tableProposee, demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
 export const VERSION = '0.1.32';
@@ -44,12 +44,6 @@ export function texteMessage(m) {
 // Le grisé commun du kit (composants.css) sur tout contrôle indisponible. Les cellules d'une tâche restent des données lisibles : leur raison vient au survol et au clic.
 function griser(racine) {
   racine.querySelectorAll('[aria-disabled="true"]:not(.tu-pastille):not(.tu-cellule-bouton)').forEach(el => el.classList.add('gf-greyed'));
-}
-
-// Une confirmation qui détruit : « Supprimer » n'est jamais un bleu plein, « Annuler » reste à droite (classe posée le temps de la fenêtre, css/app.css).
-async function confirmerSuppression(options) {
-  document.documentElement.classList.add('tu-suppression');
-  try { return await Dialogs.confirm({ ...options, danger: true }); } finally { document.documentElement.classList.remove('tu-suppression'); }
 }
 
 // La barre dit ses mots tant qu'ils tiennent, ce qui dépend de la langue et du nom du projet : la largeur est donc mesurée. À l'étroit, les onglets se réduisent d'abord à leur icône (l'ouvert
@@ -135,12 +129,12 @@ export function monter(racine, app) {
   async function lierFichier(tacheId) {
     const choix = await app.liens.choisir(t('liens.choisir'));
     if (!choix) return;
-    if (!app.liens.tableExiste && !(await Dialogs.confirm({ title: t('liens.accordTitre'), message: t('liens.accordMessage', { table: TABLE_LIENS, colonnes: COLONNES_LIENS.length }), confirmLabel: t('liens.creer') }))) return;
+    if (!app.liens.tableExiste && !(await Dialogs.confirm({ title: t('liens.accordTitre'), message: t('liens.accordMessage'), tables: [tableProposee(TABLE_LIENS)], confirmLabel: t('liens.creer') }))) return;
     await app.liens.lier(tacheId, choix, t('msg.lie'));
   }
   // Publier un commentaire : la première fois, la table est créée après l'accord de la personne. Rend vrai si le commentaire est écrit.
   async function publierCommentaire(tacheId, corps) {
-    if (!app.commentaires.tableExiste && !(await Dialogs.confirm({ title: t('commentaires.accordTitre'), message: t('commentaires.accordMessage', { table: TABLE_COMMENTAIRES, colonnes: COLONNES_COMMENTAIRES.length }), confirmLabel: t('commentaires.creer') }))) return false;
+    if (!app.commentaires.tableExiste && !(await Dialogs.confirm({ title: t('commentaires.accordTitre'), message: t('commentaires.accordMessage'), tables: [tableProposee(TABLE_COMMENTAIRES)], confirmLabel: t('commentaires.creer') }))) return false;
     return app.commentaires.publier(tacheId, corps, t('msg.commentaire'));
   }
   function retirerCommentaire(id) { return app.commentaires.retirer(id, t('msg.commentaireRetire')); }
@@ -172,11 +166,11 @@ export function monter(racine, app) {
   function retirerLien(id) { return app.liens.retirer(id, t('msg.delie')); }
   async function supprimer(id) {
     const tache = app.tache(id);
-    const ok = await confirmerSuppression({ title: t('fiche.supprimerTitre', { nom: tache?.titre || t('champ.sansTitre') }), message: t('fiche.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
+    const ok = await Dialogs.confirm({ title: t('fiche.supprimerTitre', { nom: tache?.titre || t('champ.sansTitre') }), message: t('fiche.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimer(id, t('msg.supprimee'));
   }
   async function supprimerLot(ids) {
-    const ok = await confirmerSuppression({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
+    const ok = await Dialogs.confirm({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimerLot(ids, t('msg.lotSupprime', { n: ids.length }));
   }
   // Un tableur collé : l'aperçu dit combien de tâches naissent (et ce qui est laissé de côté), puis une seule demande.
@@ -189,8 +183,8 @@ export function monter(racine, app) {
   }
   async function activerJournal() {
     const cree = !app.modele.tables[TABLE_COMMENTAIRES];
-    const message = t(cree ? 'journal.accordCreation' : 'journal.accordColonne', { table: TABLE_COMMENTAIRES, colonnes: COLONNES_COMMENTAIRES.length + 1 });
-    if (await Dialogs.confirm({ title: t('journal.accordTitre'), message, confirmLabel: t('journal.activer') })) await app.journal.activer();
+    const message = cree ? t('journal.accordCreation') : t('journal.accordColonne', { table: TABLE_COMMENTAIRES });
+    if (await Dialogs.confirm({ title: t('journal.accordTitre'), message, tables: cree ? [tableProposee(TABLE_COMMENTAIRES)] : null, confirmLabel: t('journal.activer') })) await app.journal.activer();
   }
   async function garder() {
     const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.nomProjet, confirmLabel: t('demarrage.suivant') });
@@ -242,6 +236,7 @@ export function monter(racine, app) {
     racine.dataset.vue = app.reglages.vue;
     racine.classList.toggle('a-fiche', app.selection !== null && Boolean(app.tache(app.selection)));
     const pending = focusPending; focusPending = null;
+    poserBarre(racine, GfsLink.bar());
     ajusterBarre(racine);
     rendreEtat(racine, etat, pending);
     app.rendant = false;
@@ -249,7 +244,7 @@ export function monter(racine, app) {
     else if (app.reglages.vue !== 'chronologie') app.chronoVu = null;
     if (pending === 'fiche:titre' || pending?.startsWith('titre:')) racine.querySelector(`[data-focus="${pending}"]`)?.select?.();
   }
-  window.addEventListener('resize', () => ajusterBarre(racine));
+  window.addEventListener('resize', () => { poserBarre(racine, GfsLink.bar()); ajusterBarre(racine); });
   function planifier() {
     if (planifie) return;
     planifie = true;
@@ -265,17 +260,27 @@ export function monter(racine, app) {
   app.abonner(quoi => { if (quoi === 'message') { planifier(); armerToast(app); } else planifier(); });
   I18n.onChange(() => planifier());
   monterMiseEnPlace(app, { texteMessage });
-  GfsLink.onBar(bar => poserBarre(racine, bar));
-  poserBarre(racine, GfsLink.bar());
+  GfsLink.onBar(() => planifier());
   rendre();
   return { rendre, actions };
 }
 
-// Ce que la barre de GFS recouvre : on écarte l'interface de ce bord, sans réserver de bande ailleurs.
+// Ce que la barre de GFS recouvre : `zone`, en pixels de notre cadre (elle est centrée sur son bord, et ne le couvre pas en entier). En haut ou en bas, tout est poussé ; sur un côté, seuls les
+// blocs que la zone recouvre en hauteur s'écartent, de ce qu'elle mord sur eux.
 export function poserBarre(racine, bar) {
-  const bords = { gauche: '--bar-g', haut: '--bar-h', droite: '--bar-d', bas: '--bar-b' };
-  for (const v of Object.values(bords)) racine.style.setProperty(v, '0px');
-  if (bar && bords[bar.bord]) racine.style.setProperty(bords[bar.bord], `${bar.epaisseur + 8}px`);
+  const zone = bar?.zone;
+  racine.style.setProperty('--bar-h', `${zone && bar.bord === 'haut' ? zone.y + zone.hauteur : 0}px`);
+  racine.style.setProperty('--bar-b', `${zone && bar.bord === 'bas' ? Math.max(0, window.innerHeight - zone.y) : 0}px`);
+  const blocs = [...racine.children];
+  for (const el of blocs) el.style.marginLeft = el.style.marginRight = '';
+  if (!zone || (bar.bord !== 'gauche' && bar.bord !== 'droite')) return;
+  const cote = bar.bord === 'gauche' ? 'marginLeft' : 'marginRight';
+  for (const el of blocs) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.bottom <= zone.y || r.top >= zone.y + zone.hauteur) continue;
+    const mord = bar.bord === 'gauche' ? zone.x + zone.largeur - r.left : r.right - zone.x;
+    if (mord > 0) el.style[cote] = `${parseFloat(getComputedStyle(el)[cote]) + mord}px`;
+  }
 }
 
 let minuteur = null;

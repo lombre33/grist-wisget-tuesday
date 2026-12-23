@@ -352,7 +352,7 @@ async function essai(nom, fn) {
     await p.waitForFunction(() => window.__tuesday.taches.some(t => t.titre === 'Réserver la salle' && t.parentId === 9));
     await p.click('.tu-fiche-tete [data-geste="supprimer"]');
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
-    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.click('#pp-dialog-modal .pp-modal-confirm-danger');
     await p.waitForFunction(() => window.__tuesday.tache(9) === null);
     await p.keyboard.press('Control+z');
     await p.waitForFunction(() => window.__tuesday.tache(9) !== null);
@@ -409,7 +409,7 @@ async function essai(nom, fn) {
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
     assert.match(await p.textContent('#pp-dialog-message'), /même si le navigateur est vidé/);
-    assert.match(await p.textContent('#pp-dialog-modal .tu-details'), /Tuesday_Projects/);
+    assert.match((await p.locator('#pp-dialog-modal .gf-tables li').allTextContents()).join('|'), /^Tuesday_Projects\s?: vos projets Tuesday : table, colonnes et réglages$/, 'la table à créer est dite en liste, avec son rôle');
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForFunction(() => window.__tuesday.projets.length === 1);
     await p.click('.tu-projet'); await p.waitForSelector('.tu-menu');
@@ -452,23 +452,28 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
-  await essai('barre de GFS : l\'interface s\'écarte du bord choisi, aux quatre bords, et la zone se libère quand la barre part', async () => {
+  await essai('barre de GFS : seuls les blocs que sa zone recouvre s\'écartent, aux quatre bords, et tout revient quand la barre part', async () => {
     const p = await page();
-    const marges = bar => p.evaluate(async b => {
+    const poser = bar => p.evaluate(async b => {
       const { poserBarre } = await import('/js/ui/rendu.js');
       const r = document.getElementById('tuesday'); poserBarre(r, b);
-      const cs = getComputedStyle(r.querySelector('.tu-app') ?? r);
-      return ['--bar-g', '--bar-h', '--bar-d', '--bar-b'].map(v => r.style.getPropertyValue(v));
+      const boite = sel => { const { left, right, top, bottom } = document.querySelector(sel).getBoundingClientRect(); return { left, right, top, bottom }; };
+      return { barre: boite('.tu-barre'), vue: boite('.tu-vue'), coche: boite('.tu-ligne[data-id] .tu-coche, .tu-ligne[data-id] [data-coche]') };
     }, bar);
-    assert.deepEqual(await marges({ bord: 'gauche', epaisseur: 42 }), ['50px', '0px', '0px', '0px']);
-    assert.deepEqual(await marges({ bord: 'bas', epaisseur: 42 }), ['0px', '0px', '0px', '50px']);
-    assert.deepEqual(await marges({ bord: 'droite', epaisseur: 30 }), ['0px', '0px', '38px', '0px']);
-    assert.deepEqual(await marges({ bord: 'haut', epaisseur: 30 }), ['0px', '38px', '0px', '0px']);
-    assert.deepEqual(await marges(null), ['0px', '0px', '0px', '0px']);
-    await p.evaluate(async () => { const { poserBarre } = await import('/js/ui/rendu.js'); poserBarre(document.getElementById('tuesday'), { bord: 'gauche', epaisseur: 42 }); });
-    const x = await p.evaluate(() => document.querySelector('.tu-barre').getBoundingClientRect().left);
-    assert.ok(x >= 42, 'la barre d\'outils de Tuesday est à droite de la zone de GFS');
+    const libre = await poser(null);
+    // À gauche, la barre de GFS est centrée sur le bord : elle ne recouvre que les lignes, pas la barre d'outils.
+    const gauche = await poser({ bord: 'gauche', epaisseur: 42, zone: { x: 0, y: 66, largeur: 50, hauteur: 280 } });
+    assert.equal(gauche.barre.left, libre.barre.left, 'la barre d\'outils, hors de la zone, ne bouge pas');
+    assert.equal(gauche.vue.left, 50);
+    assert.ok(gauche.coche.left >= 50, 'les cases à cocher sortent de dessous la barre');
     await shot(p, 'barre-gfs-gauche');
+    const droite = await poser({ bord: 'droite', epaisseur: 30, zone: { x: 662, y: 66, largeur: 38, hauteur: 280 } });
+    assert.equal(droite.vue.right, 662); assert.equal(droite.vue.left, libre.vue.left);
+    const haut = await poser({ bord: 'haut', epaisseur: 30, zone: { x: 200, y: 0, largeur: 300, hauteur: 38 } });
+    assert.equal(haut.barre.top, 38);
+    const bas = await poser({ bord: 'bas', epaisseur: 30, zone: { x: 200, y: 362, largeur: 300, hauteur: 38 } });
+    assert.equal(bas.vue.bottom, 362); assert.equal(bas.barre.top, libre.barre.top);
+    assert.deepEqual(await poser(null), libre);
     await p.context().close();
   });
 
@@ -586,7 +591,7 @@ async function essai(nom, fn) {
     await p.keyboard.press('Escape');
     await p.click('[data-geste="lot-supprimer"]');
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
-    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.click('#pp-dialog-modal .pp-modal-confirm-danger');
     await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i) === null) && !document.querySelector('.tu-lot')); // la barre part avec les tâches supprimées
     await p.keyboard.press('Control+z');
     await p.waitForFunction(() => [8, 9, 10].every(i => window.__tuesday.tache(i) !== null));
@@ -1121,11 +1126,9 @@ async function essai(nom, fn) {
     await refus.click('[data-geste="mep-principal"]');
     await refus.waitForSelector('#pp-dialog-modal:not([hidden])');
     const texte = await refus.textContent('#pp-dialog-message');
-    assert.ok(texte.split(' ').length <= 30, `trois phrases courtes : ${texte}`); assert.match(texte, /une table à ce document/); assert.match(texte, /Vos données ne changent pas/);
+    assert.ok(texte.split(' ').length <= 30, `trois phrases courtes : ${texte}`); assert.match(texte, /vos tables ne changent pas/);
     assert.equal(await refus.textContent('#pp-dialog-title'), 'Garder cette mise en place pour l\'équipe ?');
-    assert.equal(await refus.isVisible('#pp-dialog-modal .tu-details p'), false, 'le nom de la table attend derrière « Détails »');
-    await refus.click('#pp-dialog-modal .tu-details summary');
-    assert.match(await refus.textContent('#pp-dialog-modal .tu-details p'), /Tuesday_Projects/);
+    assert.match(await refus.textContent('#pp-dialog-modal .gf-tables li'), /^Tuesday_Projects/, 'le nom de la table est dit avant d\'accepter');
     await refus.keyboard.press('Escape');
     await refus.waitForFunction(() => window.__tuesday.pret);
     assert.equal(await refus.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Projects)), false, 'rien n\'est créé sans accord');
@@ -1306,7 +1309,6 @@ async function essai(nom, fn) {
       assert.ok(ann.x > sup.x, '« Annuler » est à droite');
       await shot(p, `lot2-supprimer-${sombre ? 'sombre' : 'clair'}`);
       await p.click('#pp-dialog-modal button:has-text("Annuler")'); await p.waitForSelector('#pp-dialog-modal', { state: 'hidden' });
-      assert.equal(await p.evaluate(() => document.documentElement.classList.contains('tu-suppression')), false, 'la classe ne reste pas');
       await p.context().close();
     }
   });

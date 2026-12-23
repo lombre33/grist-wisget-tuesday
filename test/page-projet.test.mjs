@@ -8,6 +8,13 @@ import { creerDemo } from './support/demo.js';
 
 const seul = { hosted: false, onIdentity: () => () => {}, identity: () => null };
 
+test('gfs.json dit le rôle de chaque table avec la même phrase que les fenêtres d\'accord (contrats de GFS, 6.4 point 51)', async () => {
+  const { TEXTES } = await import('../js/textes.js');
+  const gfs = JSON.parse(readFileSync(new URL('../gfs.json', import.meta.url)));
+  assert.deepEqual(Object.keys(gfs.tables.roles).sort(), ['Tuesday_Comments', 'Tuesday_Links', 'Tuesday_Projects']);
+  for (const [table, role] of Object.entries(gfs.tables.roles)) assert.deepEqual(TEXTES[`tables.role.${table}`], role, table);
+});
+
 test('page : le projet fixé est rouvert, même s\'il n\'est pas le premier ; le retirer n\'écrit rien d\'autre', async () => {
   const port = creerDemo();
   const app = new App(port, { document: `pg${Math.random()}`, lien: seul });

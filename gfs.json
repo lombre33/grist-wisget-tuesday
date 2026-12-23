@@ -4,7 +4,14 @@
   "nom": { "fr": "Tuesday", "en": "Tuesday" },
   "version": "0.1.32",
   "entree": "index.html",
-  "tables": { "prefixe": "Tuesday_" },
+  "tables": {
+    "prefixe": "Tuesday_",
+    "roles": {
+      "Tuesday_Projects": { "fr": "vos projets Tuesday : table, colonnes et réglages", "en": "your Tuesday projects: table, columns and settings" },
+      "Tuesday_Comments": { "fr": "les commentaires et le journal de vos tâches", "en": "the comments and change log of your tasks" },
+      "Tuesday_Links": { "fr": "les fichiers d'autres apps liés à vos tâches", "en": "files from other apps linked to your tasks" }
+    }
+  },
   "fichiers": [{
     "table": "Tuesday_Projects",
     "colonnes": { "id": "id", "nom": "Name", "type": "ProjectType", "dossier": "Folder", "date": "ModifiedAt" },

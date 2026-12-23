@@ -1,5 +1,5 @@
 /* Tuesday : l'interface. Les couleurs et les couches viennent du kit (kit/css/tokens.css) ; ici seulement des variables et de la mise en page. Police du système, un seul bleu, icônes au trait. */
-:root { --z-l1: calc(var(--z-floating-toolbar) + 1); --z-l2: calc(var(--z-floating-toolbar) + 2); --z-l3: calc(var(--z-floating-toolbar) + 3); --z-l4: calc(var(--z-floating-toolbar) + 4); --z-l5: calc(var(--z-floating-toolbar) + 5); --h-barre: 36px; --bar-g: 0px; --bar-h: 0px; --bar-d: 0px; --bar-b: 0px; }
+:root { --z-l1: calc(var(--z-floating-toolbar) + 1); --z-l2: calc(var(--z-floating-toolbar) + 2); --z-l3: calc(var(--z-floating-toolbar) + 3); --z-l4: calc(var(--z-floating-toolbar) + 4); --z-l5: calc(var(--z-floating-toolbar) + 5); --h-barre: 36px; --bar-h: 0px; --bar-b: 0px; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -12,7 +12,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tu-i { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.tu-app { position: relative; display: flex; flex-direction: column; height: 100vh; overflow: hidden; container-type: inline-size; padding: var(--bar-h) var(--bar-d) var(--bar-b) var(--bar-g); }
+.tu-app { position: relative; display: flex; flex-direction: column; height: 100vh; overflow: hidden; container-type: inline-size; padding: var(--bar-h) 0 var(--bar-b); }
 .tu-vide { color: var(--text-muted); }
 .tu-espace { flex: 1; }
 
@@ -27,8 +27,8 @@ button { cursor: pointer; }
 .tu-annuler { display: inline-flex; flex: none; gap: 2px; }
 .tu-app .gf-greyed, .tu-menu .gf-greyed { border: var(--bw, 1px) dashed var(--text-muted); } /* même les contrôles sans bord (« border: 0 ») prennent le pointillé */
 .tu-menu-item.gf-greyed { margin-block: 1px; }
-.tu-suppression #pp-dialog-modal .pp-modal-actions button.pp-modal-primary { background: transparent; color: var(--danger-ink); border-color: var(--danger); }
-.tu-suppression #pp-dialog-modal .pp-modal-actions button:not(.pp-modal-primary) { order: 1; }
+/* Le kit dessine le bouton d'une suppression en contour rouge ; « Annuler » à droite reste à nous. */
+#pp-dialog-modal .pp-modal-actions:has(.pp-modal-confirm-danger) button:not(.pp-modal-confirm-danger) { order: 1; }
 .tu-nom-app { font-family: var(--font-head, inherit); font-size: var(--fs-head, 14px); font-weight: var(--fw-head, inherit); letter-spacing: var(--ls-head, normal); text-transform: var(--tt-head, none); }
 .tu-demo { font-size: 12px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-pill, 999px); padding: 2px 9px; }
 .tu-compte { background: var(--accent-solid); color: var(--on-accent); border-radius: var(--radius-pill, 999px); min-width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 11px; padding: 0 5px; }
