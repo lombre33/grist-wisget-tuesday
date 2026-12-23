@@ -32,7 +32,7 @@ import { valeursParDefaut } from './ajout.js';
 import { tableProposee, demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.32';
+export const VERSION = '0.1.33';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 

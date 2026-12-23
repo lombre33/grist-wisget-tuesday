@@ -2,7 +2,7 @@
 
 Un widget de gestion de projet pour [Grist](https://www.getgrist.com), fait pour [Grist Factory Suite (GFS)](https://github.com/lombre33/grist-widget-GFS). Inspiré de monday.com pour sa clarté, volontairement bien plus simple : **on le branche sur une table Grist existante** et on voit son travail comme un projet (tableau, kanban, calendrier, chronologie), sans rien recréer.
 
-> État : **V1 codée** (03/11/2026, version 0.1.12) : tableau, kanban, chronologie, calendrier du kit (Calendar+), fiche, premier lancement. 214 essais unitaires, 32 essais navigateur et 10 essais dans un vrai Grist. **Pas encore mesurée dans un vrai Grist** : voir [`docs/etat-v1.md`](docs/etat-v1.md).
+> État : version 0.1.33 (23/12/2026) : tableau, kanban, chronologie, calendrier du kit (Calendar+), synthèse, charge, fiche, premier lancement. **Pour l'essayer : [`docs/a-tester.md`](docs/a-tester.md).**
 
 ## Lire
 
@@ -11,7 +11,9 @@ Un widget de gestion de projet pour [Grist](https://www.getgrist.com), fait pour
 | Cahier des charges | [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md) |
 | Étude de l'existant (widgets Grist, Monday, ClickUp) | [`docs/etude-existant.md`](docs/etude-existant.md) |
 | Intégration à la suite (calendrier à part, tables, liens entre apps) | [`docs/integration-suite.md`](docs/integration-suite.md) |
-| **État de la V1 (à lire en premier)** | [`docs/etat-v1.md`](docs/etat-v1.md) |
+| **Essayer Tuesday** | [`docs/a-tester.md`](docs/a-tester.md) |
+| Mise en place au premier lancement | [`docs/onboarding.md`](docs/onboarding.md) |
+| État de la V1 (historique) | [`docs/etat-v1.md`](docs/etat-v1.md) |
 | Maquette V1 (page à ouvrir, captures) | [`maquettes/`](maquettes/LISEZ-MOI.md) |
 
 ## Principes
@@ -23,11 +25,12 @@ Un widget de gestion de projet pour [Grist](https://www.getgrist.com), fait pour
 
 ## Essayer
 
-Ouvrir `index.html` servi par n'importe quel serveur statique (`python3 -m http.server`) : hors de Grist, l'app tourne en **démonstration** (données fictives en mémoire, rien d'écrit). Dans Grist : ajouter un widget personnalisé, adresse de la page GitHub Pages, accès complet au document.
+Dans Grist : ajouter un widget personnalisé, adresse `https://lombre33.github.io/grist-wisget-tuesday/`, accès complet au document. Hors de Grist, la page dit seulement comment l'ouvrir.
 
 ```
 node --test "test/*.test.mjs"      # essais unitaires (cœur, app, textes, hygiène)
 node test/navigateur/essais.cjs    # essais dans Chromium à 700 × 400 (Playwright)
+./test/grist/lancer-grist.sh       # un vrai Grist (docker), puis : node test/grist/essais.cjs
 node outils/versionner.mjs         # après tout changement de JS ou de CSS (importmap, ?v=, CSP)
 ```
 
@@ -45,6 +48,6 @@ Voir [`SECURITY.md`](SECURITY.md). La page n'appelle que son propre site et le s
 
 ## Dépôt
 
-`kit/` est un sous-module : le kit commun de GFS (`lombre33/grist-factory-kit`, commit `1eb83c1`, v0.52.0). Après un clone : `git submodule update --init`.
+`kit/` est un sous-module : le kit commun de GFS (`lombre33/grist-factory-kit`, commit `324cf77`, v0.55.0). Après un clone : `git submodule update --init`.
 
 Licence : GNU GPL 3.0 (voir `LICENSE`).
