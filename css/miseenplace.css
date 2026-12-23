@@ -23,20 +23,11 @@
 .tu-mep-case { display: flex; align-items: center; gap: 8px; }
 .tu-mep-case input { accent-color: var(--accent-solid); margin: 0; }
 
-/* schémas */
+/* figures : capture de Grist et schémas */
 .tu-fig { margin: 0; display: grid; gap: 4px; }
 .tu-fig figcaption { font-size: 11px; color: var(--text-muted); text-align: center; }
-.tu-fig-panneau, .tu-fig-grille, .tu-fig-liens { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-sunken); padding: 8px; display: grid; gap: 8px; }
-.tu-fig-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tu-fig-ligne.est-droite { justify-content: flex-end; }
-.tu-fig-nom { font-weight: 700; font-size: 12px; }
-.tu-fig-etiquette { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-.tu-fig-champ { display: grid; gap: 4px; }
-.tu-fig-liste { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); font-size: 12px; justify-content: space-between; }
-.tu-fig-liste span:not(.tu-fig-repere) { flex: 1; }
-.tu-fig-bouton { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--accent-solid); color: var(--on-accent); font-size: 12px; font-weight: 600; }
-.est-vise { outline: 2px solid var(--accent); outline-offset: 1px; }
-.tu-fig-repere { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-solid); color: var(--on-accent); font-size: 10px; font-weight: 700; flex: none; }
+.tu-fig-capture { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.tu-fig-grille, .tu-fig-liens { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-sunken); padding: 8px; display: grid; gap: 8px; }
 .tu-fig-barre { display: block; height: 8px; border-radius: var(--radius-xs, 4px); background: var(--border-strong); width: 70%; }
 .tu-fig-barre.est-court { width: 36%; }
 .tu-fig-barre.est-long { width: 88%; }

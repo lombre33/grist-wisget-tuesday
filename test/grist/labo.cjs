@@ -21,11 +21,11 @@ function serveur() {
   });
 }
 
-async function demarrer({ largeur = 1100, hauteur = 700 } = {}) {
+async function demarrer({ largeur = 1100, hauteur = 700, locale = 'fr-FR', echelle = 1 } = {}) {
   const s = await serveur();
   const widget = `http://localhost:${s.address().port}/index.html`;
   const navigateur = await chromium.launch();
-  const contexte = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, locale: 'fr-FR' });
+  const contexte = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: echelle, locale });
   // Le script de l'API des widgets est celui que sert CE Grist (la page de Tuesday le demande à docs.getgrist.com, que le labo ne joint pas).
   const api = await (await fetch(`${GRIST}/grist-plugin-api.js`)).text();
   await contexte.route('https://docs.getgrist.com/grist-plugin-api.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: api }));

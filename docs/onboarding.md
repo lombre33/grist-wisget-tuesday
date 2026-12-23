@@ -80,11 +80,11 @@ Lancement ──► l'outil s'affiche TOUT DE SUITE (tâches de la table reconnu
 
 ### 3.2 Le pop-up (`ui/miseenplace.js`)
 
-Un petit tutoriel : le titre de l'étape, la progression (« 1 Table · 2 Colonnes »), un **schéma** à gauche, le contenu à droite, « Plus tard » en bas à gauche, le bouton principal en bas à droite. Largeur 660 px, il tient dans 700 × 400 (le contenu défile, titre et boutons restent).
+Un petit tutoriel : le titre de l'étape, la progression (« 1 Table · 2 Colonnes »), une **figure** à gauche, le contenu à droite, « Plus tard » en bas à gauche, le bouton principal en bas à droite. Largeur 660 px, il tient dans 700 × 400 (le contenu défile, titre et boutons restent).
 
 **Étape Accès** (seulement tant que Grist n'a pas répondu)
-- Schéma : le panneau de droite de Grist, « Niveau d'accès » avec « Accès complet » repéré 1, « Accepter » repéré 2.
-- Texte : « Dans le panneau de droite de Grist, repérez « Niveau d'accès » et choisissez « Accès complet ». Cliquez sur « Accepter ». » + « Rien ne quitte votre document. »
+- Figure : la capture du panneau de droite de Grist, dans la langue affichée.
+- Texte : « Dans le panneau de droite de Grist, sous « Niveau d'accès », cliquez sur « Accepter ». » En repli : « Choisissez « Accès complet au document » dans la liste. » + « Rien ne quitte votre document. »
 - Bouton : **Recharger**.
 
 **Étape Table**
@@ -129,7 +129,7 @@ Une fois l'outil prêt, un bandeau fin propose « Garder pour l'équipe » : seu
 | Situation | Ce que dit Tuesday | Sortie |
 |---|---|---|
 | Grist vide | Aperçu complet ; pop-up « Où voulez-vous ranger vos tâches ? » | **Créer la table « Tâches »** |
-| Accès pas encore accordé | Pop-up Accès avec les deux gestes à faire dans Grist | Recharger |
+| Accès pas encore accordé | Pop-up Accès avec la capture de Grist et le bouton à cliquer | « Accepter » dans Grist |
 | Table reconnue | Tâches visibles ; pop-up « Reconnu : … » | **Utiliser cette table** |
 | Colonne ambiguë | Étape Colonnes, ligne marquée, question en une phrase | Un choix dans la liste |
 | Pas de colonne de texte | « …revenez en arrière pour en créer une » | Précédent, ou créer une table |
@@ -159,13 +159,13 @@ Clés `mep.*` et `fig.*` dans `js/textes.js` (français et anglais côte à côt
 
 ---
 
-## 6. Les schémas, et les vraies captures
+## 6. La capture de Grist et les schémas
 
-Les trois figures (accès, table, colonnes) sont dessinées en DOM avec les jetons du kit (`ui/figures.js`). Elles sont **fidèles à l'esprit, pas à Grist** : les libellés du panneau de Grist (« Niveau d'accès », « Accès complet », « Accepter ») sont à vérifier dans un vrai Grist.
+L'étape **Accès** montre une vraie capture du panneau de droite de Grist (`assets/onboarding/acces-fr.png` et `acces-en.png`), prise dans Grist 1.7.19 le 23/12/2026 : liste « Niveau d'accès », demande du widget, boutons « Accepter » et « Refuser ». `test/grist/captures-onboarding.cjs` la refait quand Grist change ce panneau. Les consignes nomment les libellés mesurés : « Accepter », puis en repli « Accès complet au document » (en anglais « Accept » et « Full document access »).
 
-**À faire par le porteur ou dans le labo de GFS** : prendre de vraies captures du panneau de droite de Grist (français et anglais) pour l'étape Accès, et les déposer dans `assets/onboarding/` ; la figure se remplace alors par l'image (même taille, 190 px de large). Tant que ce n'est pas fait, les schémas portent la légende « Schéma ». Une image locale passe par `img-src 'self'` de la politique de sécurité, à ajouter à ce moment.
+Les étapes **Table** et **Colonnes** restent des schémas dessinés avec les jetons du kit, légendés « Schéma » : ils montrent ce que Tuesday va faire, pas un écran de Grist.
 
----
+L'instance de la DINUM peut tourner une autre version de Grist : à comparer au premier essai.
 
 ## 7. Essais
 
@@ -188,15 +188,19 @@ Les trois figures (accès, table, colonnes) sont dessinées en DOM avec les jeto
 
 ---
 
-## 8. Ce qui dépend de Grist ou de GFS (à mesurer, pas à supposer)
+## 8. Ce qui dépend de Grist ou de GFS
 
-1. Ce que Grist livre au widget **avant** l'acceptation de l'accès complet : l'étape Accès repose sur un délai de 3 s.
-2. Les droits nécessaires pour `AddTable` depuis un widget, et ce que fait « Annuler » de Grist après `AddTable`.
-3. Les libellés exacts du panneau de Grist pour l'accès (section 6).
-4. Ce que Grist envoie pour une table « Table1 » neuve (colonnes A, B, C de type `Any`) : la reconnaissance suppose qu'aucun type ne convient au titre.
-5. **GFS :** l'entrée « Nouveau › Projet » de l'explorateur doit pouvoir ouvrir directement le pop-up sur l'étape Table.
+**Mesuré dans un vrai Grist 1.7.19 (23/12/2026) :**
 
----
+- Avant l'accord, le widget ne reçoit rien : l'étape Accès s'ouvre au bout de 3 s, et Tuesday passe tout seul à l'étape Table dès le clic sur « Accepter ».
+- Le panneau d'accès affiche directement la demande du widget, sans avoir à changer la liste.
+- Sur un document neuf, « Créer la table « Tâches » » crée la table et ses six colonnes ; Grist retire l'accent de l'identifiant (`Taches`).
+
+**Reste à mesurer :**
+
+1. Les droits nécessaires pour `AddTable` chez une personne qui n'est pas propriétaire du document.
+2. Le même parcours sur l'instance de la DINUM.
+3. **GFS :** l'entrée « Nouveau › Projet » de l'explorateur doit pouvoir ouvrir directement le pop-up sur l'étape Table.
 
 ## 9. Décisions
 

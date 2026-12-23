@@ -52,13 +52,18 @@ async function confirmerSuppression(options) {
   try { return await Dialogs.confirm({ ...options, danger: true }); } finally { document.documentElement.classList.remove('tu-suppression'); }
 }
 
-// La vue ouverte dit son nom quand la barre a la place (panneau de 700 px : « Tableau » oui, « Chronologie » non) ; sinon son icône et son infobulle suffisent.
-function nommerOnglet(racine) {
+// La barre dit ses mots tant qu'ils tiennent, ce qui dépend de la langue et du nom du projet : la largeur est donc mesurée. À l'étroit, les onglets se réduisent d'abord à leur icône (l'ouvert
+// garde son nom), puis les boutons ; le nom de l'onglet ouvert cède en dernier (panneau de 700 px : « Tableau » oui, « Chronologie » non).
+function ajusterBarre(racine) {
   const actif = racine.querySelector('.tu-onglet.est-actif');
   if (!actif) return;
-  actif.classList.add('est-nomme');
   const barre = actif.closest('.tu-barre'), projet = barre.querySelector('.tu-projet-nom');
-  if (barre.scrollWidth > barre.clientWidth || (projet && projet.scrollWidth > projet.clientWidth)) actif.classList.remove('est-nomme');
+  const deborde = () => barre.scrollWidth > barre.clientWidth;
+  barre.classList.remove('est-serree', 'est-compacte');
+  actif.classList.add('est-nomme');
+  if (deborde()) barre.classList.add('est-serree');
+  if (deborde()) barre.classList.add('est-compacte');
+  if (deborde() || (projet && projet.scrollWidth > projet.clientWidth)) actif.classList.remove('est-nomme');
 }
 
 // Ce qui arrive à l'écran (la fiche qu'on ouvre, un nouveau message) se signale une fois : un rendu suivant ne rejoue pas le mouvement.
@@ -237,14 +242,14 @@ export function monter(racine, app) {
     racine.dataset.vue = app.reglages.vue;
     racine.classList.toggle('a-fiche', app.selection !== null && Boolean(app.tache(app.selection)));
     const pending = focusPending; focusPending = null;
-    nommerOnglet(racine);
+    ajusterBarre(racine);
     rendreEtat(racine, etat, pending);
     app.rendant = false;
     if (app.reglages.vue === 'chronologie' && app.chronoVu !== app.reglages.zoom) { app.chronoVu = app.reglages.zoom; actions.versAujourdhui(); }
     else if (app.reglages.vue !== 'chronologie') app.chronoVu = null;
     if (pending === 'fiche:titre' || pending?.startsWith('titre:')) racine.querySelector(`[data-focus="${pending}"]`)?.select?.();
   }
-  window.addEventListener('resize', () => nommerOnglet(racine));
+  window.addEventListener('resize', () => ajusterBarre(racine));
   function planifier() {
     if (planifie) return;
     planifie = true;

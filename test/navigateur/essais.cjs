@@ -30,7 +30,10 @@ function serveur() {
 }
 
 const resultats = [];
+// TUESDAY_ESSAIS="barre,kanban" ne lance que les essais dont le nom contient l'un de ces mots (comme test/grist/essais.cjs).
+const filtre = (process.env.TUESDAY_ESSAIS || '').split(',').map(x => x.trim()).filter(Boolean);
 async function essai(nom, fn) {
+  if (filtre.length && !filtre.some(m => nom.includes(m))) return;
   try { await fn(); resultats.push([true, nom]); process.stdout.write(`ok   ${nom}\n`); } catch (e) { resultats.push([false, nom]); process.stdout.write(`FAIL ${nom}\n     ${String(e.message).split('\n').slice(0, process.env.TUESDAY_DETAIL ? 40 : 1).join(' | ')}\n`); }
 }
 
@@ -420,6 +423,17 @@ async function essai(nom, fn) {
     await p.waitForSelector('.tu-mep-pas');
     assert.match(await p.textContent('.tu-mep-box'), /accès complet/i);
     assert.equal(await p.locator('.tu-mep-etapes li').count(), 3);
+    // La figure est la vraie capture du panneau de Grist, dans la langue affichée, et les consignes nomment ses libellés.
+    const capture = () => p.evaluate(async () => { const i = document.querySelector('.tu-fig img'); await i.decode(); return { src: i.getAttribute('src'), large: i.naturalWidth }; });
+    const fr = await capture();
+    assert.match(fr.src, /assets\/onboarding\/acces-fr\.png$/);
+    assert.ok(fr.large > 300, 'l\'image est chargée');
+    assert.match(await p.textContent('.tu-mep-pas'), /cliquez sur « Accepter »/);
+    await p.evaluate(async () => (await import('../../kit/js/i18n.js')).I18n.setLanguage('en'));
+    await p.waitForSelector('.tu-mep-pas:has-text("click \\"Accept\\"")');
+    assert.match((await capture()).src, /acces-en\.png$/);
+    await p.evaluate(async () => (await import('../../kit/js/i18n.js')).I18n.setLanguage('fr'));
+    await p.waitForSelector('.tu-mep-pas:has-text("Accepter")');
     await shot(p, 'mise-en-place-acces-clair');
     assert.equal(await p.locator('.tu-barre').count(), 1);
     await p.context().close();
@@ -1528,6 +1542,24 @@ async function essai(nom, fn) {
     await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche.est-nouvelle');
     await p.evaluate(() => window.__tuesday.emettre()); await p.waitForFunction(() => document.querySelector('.tu-fiche') && !document.querySelector('.tu-fiche.est-nouvelle'));
     await p.context().close();
+  });
+
+  await essai('barre du haut : à toute largeur, avec un long nom de projet et deux filtres, rien n\'est coupé ; au large, tout a son nom', async () => {
+    for (const lang of ['fr', 'en']) {
+      const p = await page({ largeur: 1500 });
+      await p.evaluate(async langue => { (await import('../../kit/js/i18n.js')).I18n.setLanguage(langue); const a = window.__tuesday; a.projet = { id: 1, nom: 'Déploiement du nouveau portail des agents', source: a.source }; a.regler({ filtres: { ...a.reglages.filtres, statut: ['À faire'], priorite: ['Haute'] } }); }, lang);
+      const coupes = () => p.evaluate(() => { const bord = document.querySelector('.tu-barre').getBoundingClientRect().right + 0.5; return [...document.querySelectorAll('.tu-barre button, .tu-barre .tu-logo, .tu-recherche')].filter(e => e.getBoundingClientRect().right > bord).map(e => e.dataset.vue || e.dataset.geste || e.className); });
+      const caches = () => p.evaluate(() => [...document.querySelectorAll('.tu-barre .tu-onglet-texte, .tu-barre .tu-btn-texte')].filter(e => !e.offsetParent).length);
+      await p.waitForTimeout(150);
+      assert.equal(await caches(), 0, `${lang} : au large, chaque contrôle dit son nom`);
+      for (const largeur of [1366, 1280, 1150, 1060, 990, 900, 800, 761, 700, 560, 1500]) {
+        await p.setViewportSize({ width: largeur, height: 400 });
+        await p.waitForTimeout(150);
+        assert.deepEqual(await coupes(), [], `${lang} à ${largeur} px`);
+      }
+      assert.equal(await caches(), 0, `${lang} : la barre reprend ses mots en s'élargissant`);
+      await p.context().close();
+    }
   });
 
   await essai('300 tâches à 700 × 400 : chaque vue s\'affiche en moins de 1,5 s, la recherche trouve en deux frappes, rien ne déborde à 560 ni à 700 px', async () => {

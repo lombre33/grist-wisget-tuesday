@@ -1,5 +1,5 @@
-// Les schémas du pop-up de mise en place : de petites figures dessinées avec le DOM et les jetons du kit, qui montrent où cliquer dans Grist et ce que Tuesday va faire. Ce sont des schémas,
-// pas des captures : ils le disent (légende), et une vraie capture de Grist les remplacera quand elle existera (voir docs/onboarding.md, 6).
+// Les figures du pop-up de mise en place. L'étape Accès montre une vraie capture du panneau de droite de Grist (assets/onboarding, refaite par test/grist/captures-onboarding.cjs) ; les deux
+// autres sont de petits schémas dessinés avec le DOM et les jetons du kit, qui montrent ce que Tuesday va faire. La légende dit laquelle est laquelle.
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
@@ -7,16 +7,10 @@ import { STATUTS_DEPART } from '../core/modele-depart.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 const barre = (classe = '') => h('span', { class: `tu-fig-barre ${classe}` });
-const repere = n => h('span', { class: 'tu-fig-repere', 'aria-hidden': 'true' }, String(n));
 
-// Le panneau de droite de Grist : « Niveau d'accès » avec « Accès complet », puis « Accepter ». Les repères 1 et 2 suivent les deux consignes du texte.
-function figureAcces() {
-  return h('div', { class: 'tu-fig-panneau' },
-    h('div', { class: 'tu-fig-ligne' }, h('span', { class: 'tu-fig-nom' }, t('fig.acces.widget')), barre('est-court')),
-    h('div', { class: 'tu-fig-champ' }, h('span', { class: 'tu-fig-etiquette' }, t('fig.acces.niveau')),
-      h('div', { class: 'tu-fig-liste est-vise' }, repere(1), h('span', null, t('fig.acces.complet')), icone('bas', 12))),
-    h('div', { class: 'tu-fig-ligne est-droite' }, h('span', { class: 'tu-fig-bouton est-vise' }, repere(2), t('fig.acces.accepter'))));
-}
+// Le panneau de droite de Grist, capturé dans la langue de la personne : la liste « Niveau d'accès » et la demande avec « Accepter ».
+const capture = () => new URL(`../../assets/onboarding/acces-${I18n.language === 'en' ? 'en' : 'fr'}.png`, import.meta.url).href;
+const figureAcces = () => h('img', { class: 'tu-fig-capture', src: capture(), alt: t('fig.acces.alt') });
 
 // Une table de tâches : ce que Tuesday utilisera ou créera (titre, statut, échéance), trois lignes en grisé.
 function figureTable() {
@@ -38,5 +32,5 @@ function figureColonnes() {
 const FIGURES = { acces: figureAcces, table: figureTable, colonnes: figureColonnes };
 
 export function figure(etape) {
-  return h('figure', { class: `tu-fig est-${etape}` }, FIGURES[etape](), h('figcaption', null, t('fig.legende')));
+  return h('figure', { class: `tu-fig est-${etape}` }, FIGURES[etape](), h('figcaption', null, t(etape === 'acces' ? 'fig.capture' : 'fig.legende')));
 }

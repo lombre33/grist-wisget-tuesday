@@ -42,6 +42,10 @@ button { cursor: pointer; }
 .tu-etiquette-filtre { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--accent-soft-border); border-radius: var(--radius-pill, 999px); background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; }
 @container (max-width: 600px) { .tu-vues .gf-tab { padding: 0 4px; } .tu-projet { max-width: 70px; } .tu-barre { gap: 4px; padding: 4px 8px; } }
 @container (max-width: 760px) { .tu-btn-texte, .tu-onglet-texte { display: none; } .tu-recherche { width: 28px; flex-basis: 28px; padding: 0 6px; } .tu-recherche:focus-within, .tu-recherche.est-remplie { width: 150px; flex-basis: 150px; } .tu-recherche:not(:focus-within):not(.est-remplie) .tu-recherche-champ { width: 0; padding: 0; } }
+/* Barre trop pleine (mesurée : ui/rendu.js) : les onglets puis les boutons se réduisent à leur icône, leur infobulle dit le reste. */
+.tu-barre.est-serree .tu-onglet-texte, .tu-barre.est-compacte .tu-btn-texte { display: none; }
+.tu-barre.est-compacte .tu-recherche:not(:focus-within, .est-remplie) { width: 28px; flex-basis: 28px; min-width: 28px; padding: 0 6px; }
+.tu-barre.est-compacte .tu-recherche:not(:focus-within, .est-remplie) .tu-recherche-champ { width: 0; padding: 0; }
 .tu-vues .gf-tab.est-nomme .tu-onglet-texte { display: inline; }
 .tu-barre:has(.tu-recherche:focus-within, .tu-recherche.est-remplie) .gf-tab.est-nomme .tu-onglet-texte { display: none; } /* la recherche ouverte prend la place */
 
