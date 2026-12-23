@@ -3,6 +3,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { demanderColonnes } from './options.js';
+import { listeProjets } from '../core/liste-projets.js';
 import { Dialogs } from '../../kit/js/dialogs.js';
 import { construireBarre, roueEtLogo } from './barre.js';
 import { etiquettesFiltres } from './filtres.js';
@@ -103,6 +104,8 @@ function rendreEtat(racine, { defile, focus: focusAvant }, pending) {
   if (!pending && focus?.debut !== null && el.setSelectionRange) { try { el.setSelectionRange(focus.debut, focus.fin); } catch (e) { /* type de champ sans sélection */ } }
 }
 
+const RECHERCHE_DES = 8; // au-delà, la liste des projets a son champ de recherche
+
 export function monter(racine, app) {
   let planifie = false;
   let appuye = false;
@@ -197,7 +200,7 @@ export function monter(racine, app) {
       { label: t('point.menu'), valeur: ['point'], grise: Boolean(app.raisonPoint), raison: app.raisonPoint ? t(app.raisonPoint) : null },
       { label: t('route.menu'), valeur: ['route'], grise: Boolean(app.raisonRoute), raison: app.raisonRoute ? t(app.raisonRoute) : null },
       { separateur: true },
-      ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
+      ...(app.projets.length ? [{ titre: t('projet.projets'), fixe: true }, ...listeProjets(app.projets).map(x => (x.projet ? { label: x.projet.nom || x.projet.source, valeur: ['projet', x.projet], actif: x.projet === app.projet || x.projet.id === app.projet?.id, cherche: x.cherche } : x))] : []),
       ...(app.projet ? [] : [{ label: t('garder.bouton'), valeur: ['garder'], grise: !app.pret || app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : app.pret ? null : t('mep.bandeau') }]),
       { label: t('projet.autreTable'), valeur: ['tables'] },
       { label: t('projet.depuisModele'), valeur: ['modele'], grise: app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : null },
@@ -212,7 +215,7 @@ export function monter(racine, app) {
       else if (type === 'portefeuille') await app.ouvrirPortefeuille();
       else if (type === 'point') app.ouvrirPoint();
       else if (type === 'route') app.ouvrirRoute();
-    }, { large: true, etiquette: t('barre.projet') });
+    }, { large: true, etiquette: t('barre.projet'), chercher: app.projets.length > RECHERCHE_DES ? t('projet.chercher') : null });
   }
   const menuReglagesVers = ancre => menuReglages(ancre, app, VERSION);
 

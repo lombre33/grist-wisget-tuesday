@@ -16,7 +16,7 @@ export const COLONNES_PROJETS = [
 export function depuisLigne(ligne) {
   if (!ligne || !ligne.Source) return null;
   const mapping = Object.fromEntries(ROLES.map(r => [r, ligne[PREFIXE[r]] ? String(ligne[PREFIXE[r]]) : null]));
-  return { id: ligne.id, nom: String(ligne.Name ?? ''), source: String(ligne.Source), mapping, reglages: typeof ligne.Settings === 'string' ? ligne.Settings : '', schema: ligne.Schema ?? 0 };
+  return { id: ligne.id, nom: String(ligne.Name ?? ''), dossier: String(ligne.Folder ?? ''), source: String(ligne.Source), mapping, reglages: typeof ligne.Settings === 'string' ? ligne.Settings : '', schema: ligne.Schema ?? 0 };
 }
 
 export function versLigne({ nom, source, mapping, reglages = '' }, maintenant = Date.now() / 1000) {

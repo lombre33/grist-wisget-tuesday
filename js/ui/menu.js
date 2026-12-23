@@ -2,6 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { Layers } from '../../kit/js/layers.js';
 import { icone } from './icones.js';
+import { filtrerEntrees } from '../core/liste-projets.js';
 
 let ouvert = null;
 
@@ -38,7 +39,7 @@ function ligne(item, choisir) {
   if (item.titre) return h('div', { class: 'tu-menu-titre gf-section-title' }, item.titre);
   const role = item.coche !== undefined ? 'menuitemcheckbox' : 'menuitem';
   return h('button', {
-    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}${item.grise ? ' gf-greyed' : ''}`, role, tabindex: '-1', dataset: typeof item.valeur === 'string' ? { valeur: item.valeur } : {},
+    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}${item.grise ? ' gf-greyed' : ''}`, role, tabindex: '-1', dataset: { ...(typeof item.valeur === 'string' ? { valeur: item.valeur } : {}), ...(item.cherche === undefined ? {} : { cherche: '1' }) },
     'aria-checked': item.coche === undefined ? null : String(Boolean(item.coche)), 'aria-disabled': item.grise ? 'true' : null, title: item.raison ?? null,
     on: { click: () => (item.grise ? null : choisir(item)) },
   },
@@ -49,12 +50,17 @@ function ligne(item, choisir) {
 }
 
 // items (ou une fonction qui les rend, pour un menu de cases qui se redessine) : [{ label, valeur, coche?, actif?, grise?, raison?, danger?, pastille?, aide? } | { separateur: true } | { titre }]. onChoix(item) ; gardeOuvert : un menu de cases reste ouvert.
-export function ouvrirMenu(ancre, items, onChoix, { gardeOuvert = false, large = false, etiquette = '' } = {}) {
+export function ouvrirMenu(ancre, items, onChoix, { gardeOuvert = false, large = false, etiquette = '', chercher = null } = {}) {
   const dejaCeluiLa = ouvert?.ancre === ancre;
   fermerMenu();
   if (dejaCeluiLa) return;
   const liste = () => (typeof items === 'function' ? items() : items);
   const el = h('div', { class: `tu-menu${large ? ' est-large' : ''}`, role: 'menu', 'aria-label': etiquette || null });
+  const corps = h('div', { class: 'tu-menu-corps', role: 'presentation' });
+  let requete = '';
+  const champ = chercher ? h('input', { type: 'search', class: 'tu-menu-recherche', placeholder: chercher, 'aria-label': chercher, autocomplete: 'off', spellcheck: 'false',
+    on: { input: e => { requete = e.target.value; remplir(); placer(el, ancre); }, keydown: e => { if (e.key === 'Enter') { e.preventDefault(); corps.querySelector('[data-cherche]')?.click(); } } } }) : null;
+  el.append(...[champ, corps].filter(Boolean));
   let deplie = null;
   const basculer = cle => {
     deplie = deplie === cle ? null : cle;
@@ -62,7 +68,7 @@ export function ouvrirMenu(ancre, items, onChoix, { gardeOuvert = false, large =
     el.querySelector(`[data-repli="${cle}"]`)?.focus();
     placer(el, ancre);
   };
-  const remplir = () => el.replaceChildren(...liste().flatMap(i => {
+  const remplir = () => corps.replaceChildren(...filtrerEntrees(liste(), requete).flatMap(i => {
     if (!i.enfants) return [ligne(i, choisir)];
     const entete = enteteRepli(i, deplie, basculer);
     return deplie === i.cle ? [entete, ...i.enfants.map(enfant => { const l = ligne(enfant, choisir); l.classList.add('est-enfant'); return l; })] : [entete];
@@ -83,7 +89,7 @@ export function ouvrirMenu(ancre, items, onChoix, { gardeOuvert = false, large =
   document.addEventListener('pointerdown', ecoute, true);
   ouvert = { el, ancre, retour: ancre, ecoute };
   const premier = el.querySelector('.est-actif') ?? el.querySelector('[role^="menuitem"]');
-  premier?.focus();
+  (champ ?? premier)?.focus();
 }
 
 function clavier(e, el) {

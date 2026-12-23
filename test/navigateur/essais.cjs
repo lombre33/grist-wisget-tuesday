@@ -1647,6 +1647,19 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('beaucoup de projets : la liste a une recherche, Entrée ouvre le premier trouvé', async () => {
+    const p = await page();
+    await p.evaluate(async () => { const a = window.__tuesday; for (let i = 1; i <= 10; i++) await a.enregistrerProjet(`Chantier ${String(i).padStart(2, '0')}`); await a.ouvrirProjet(a.projets[0]); });
+    await p.click('.tu-projet');
+    await p.waitForSelector('.tu-menu-recherche:focus');
+    await p.keyboard.type('07 chantier');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-menu [data-cherche]').length === 1);
+    await shot(p, 'projets-recherche');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.__tuesday.projet?.nom === 'Chantier 07');
+    await p.context().close();
+  });
+
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {
     assert.deepEqual(violations, []);
   });

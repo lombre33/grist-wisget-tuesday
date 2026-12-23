@@ -169,6 +169,7 @@ export const TEXTES = {
   'statut.ajouterMessage': { fr: 'Le choix est ajouté à la colonne « {colonne} » de la table « {table} », pour tout le monde.', en: 'The choice is added to column "{colonne}" of table "{table}", for everyone.' },
   'statut.ajouterAide': { fr: 'Ajoute un choix à la colonne du statut.', en: 'Adds a choice to the status column.' }, 'statut.existe': { fr: 'Ce statut existe déjà.', en: 'This status already exists.' }, 'statut.vide': { fr: 'Donnez un nom au statut.', en: 'Give the status a name.' },
   'msg.statutAjoute': { fr: 'Statut « {nom} » ajouté', en: 'Status "{nom}" added' },
+  'projet.chercher': { fr: 'Chercher un projet', en: 'Search projects' },
   'raison.relierBouton': { fr: 'Relier une colonne', en: 'Link a column' },
 
   'projet.projets': { fr: 'Projets', en: 'Projects' }, 'projet.autreTable': { fr: 'Ouvrir une autre table…', en: 'Open another table…' }, 'projet.jeSuis': { fr: 'Je suis…', en: 'I am…' }, 'projet.personne': { fr: 'Personne', en: 'Nobody' }, 'projet.reconnue': { fr: 'Votre adresse vous reconnaît : ce choix ne sert que sans elle.', en: 'Your address identifies you: this choice is only used without it.' }, 'projet.themeGfs': { fr: 'Le thème se choisit dans {nom.suite}.', en: 'The theme is chosen in {nom.suite}.' }, 'projet.langueGfs': { fr: 'La langue se choisit dans {nom.suite}.', en: 'The language is chosen in {nom.suite}.' },
