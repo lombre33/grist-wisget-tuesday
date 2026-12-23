@@ -69,6 +69,18 @@ const taches = {
     await shot(cadre, 'tableau');
   });
 
+  await essai('document neuf : créer la table, la garder pour l\'équipe ; le projet porte le nom accentué que la personne a vu, à la réouverture aussi', async () => {
+    const doc = await creerDocument(labo, { tables: [{ id: 'Table1', colonnes: [{ id: 'A', type: 'Any' }] }] });
+    const cadre = await ouvrir(labo, doc);
+    await cadre.waitForSelector('[data-carte="creer"].est-actif');
+    await cadre.click('[data-geste="mep-principal"]');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Projects')).map(r => `${r.fields.Name}|${r.fields.Source}`).join(), 'Tâches|Taches');
+    assert.equal(await cadre.textContent('.tu-projet-nom'), 'Tâches');
+    const rouvert = await ouvrir(labo, doc);
+    await pollEgal(() => rouvert.textContent('.tu-projet-nom').catch(() => ''), 'Tâches');
+  });
+
   await essai('réouverture : la table confirmée se retrouve même navigateur vidé (mémoire dans le document, accord demandé) ; sans accord, rien n\'est créé', async () => {
     const sans = await ouvrirTuesday();
     await confirmer(sans.cadre);

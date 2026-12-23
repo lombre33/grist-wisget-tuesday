@@ -16,7 +16,7 @@ export class Travail {
   projets() {
     const app = this.app;
     const liste = app.projets.filter(p => app.modele.tables[p.source]).map(p => ({ cle: idProjet(p, p.source), nom: p.nom || p.source, projet: p }));
-    if (!liste.length && app.pret && app.source && app.modele.tables[app.source]) liste.push({ cle: idProjet(null, app.source), nom: app.projet?.nom || app.source, projet: app.projet ?? { id: null, nom: app.source, source: app.source, mapping: app.mapping, reglages: '' } });
+    if (!liste.length && app.pret && app.source && app.modele.tables[app.source]) liste.push({ cle: idProjet(null, app.source), nom: app.nomProjet, projet: app.projet ?? { id: null, nom: app.source, source: app.source, mapping: app.mapping, reglages: '' } });
     return liste;
   }
 

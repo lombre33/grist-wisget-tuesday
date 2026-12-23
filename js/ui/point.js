@@ -20,7 +20,7 @@ export const libellesPoint = p => ({
 
 export function texteDuPoint(app) {
   const p = app.lePoint;
-  return enTexte(p, { titre: t('point.titreDoc', { projet: app.projet?.nom || app.source, date: etiquette(app.aujourdhui, I18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) }), libelles: libellesPoint(p),
+  return enTexte(p, { titre: t('point.titreDoc', { projet: app.nomProjet, date: etiquette(app.aujourdhui, I18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) }), libelles: libellesPoint(p),
     ligne: x => [libelleTache(x), quand(x), x.responsables.map(r => r.label).join(', ')].filter(Boolean).join(' · ') });
 }
 
@@ -37,7 +37,7 @@ export function vuePoint(app, actions) {
   const libelles = libellesPoint(p);
   return h('div', { class: 'tu-synth tu-point', dataset: { defile: 'point' } },
     h('div', { class: 'tu-point-entete' },
-      h('h2', { class: 'tu-point-titre' }, t('point.titreDoc', { projet: app.projet?.nom || app.source, date: etiquette(app.aujourdhui, I18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) })),
+      h('h2', { class: 'tu-point-titre' }, t('point.titreDoc', { projet: app.nomProjet, date: etiquette(app.aujourdhui, I18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) })),
       h('p', { class: 'tu-travail-resume', dataset: { chiffres: 'oui' } }, libelles.chiffres)),
     h('div', { class: 'tu-point-actions' },
       h('label', { class: 'tu-point-depuis' }, t('point.depuis'), h('input', { type: 'date', class: 'tu-champ', value: p.depuis, max: app.aujourdhui, dataset: { geste: 'point-depuis' }, on: { change: e => app.poserDepuisPoint(e.target.value) } })),

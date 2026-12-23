@@ -483,3 +483,11 @@ test('un navigateur qui ne garde rien : la personne le sait (le message reste ap
   await garde.ouvrirProjet(garde.projet);
   assert.equal(garde.message, null, 'un projet gardé dans le document n\'a pas besoin du navigateur');
 });
+
+test('créer une table : le projet garde le nom tapé, même quand l\'identifiant de la table en diffère', async () => {
+  const app = await ouverte();
+  assert.equal(await app.creerModele('Mes_tâches'), true);
+  assert.equal(app.nomProjet, 'Mes tâches');
+  assert.equal(await app.enregistrerProjet(app.nomProjet), true);
+  assert.equal(app.projet.nom, 'Mes tâches');
+});

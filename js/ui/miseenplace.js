@@ -110,7 +110,7 @@ function etapeAcces() {
 async function proposerMemoire(app) {
   if (!app.pret || app.projet || app.lectureSeule) return;
   if (app.message?.cle === 'mep.pret') { app.message = null; app.emettre('message'); } // une seule chose à la fois : la fenêtre
-  if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(app.source);
+  if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(app.nomProjet);
   else remettreGarde(app);
 }
 

@@ -509,6 +509,7 @@ export class App {
       if (exemples) await this.port.appliquer([['BulkAddRecord', reel, m.lignes.map((_, i) => i + 1), Object.fromEntries(m.colonnes.map(c => [c.id, m.lignes.map(l => l[c.id] ?? null)]))]]);
       this.modele = await this.port.modele();
       if (!this.modele.tables[reel]) throw new Error('table du modèle introuvable après création');
+      this.libelles = { ...this.libelles, [reel]: nom.replaceAll('_', ' ') }; // Grist retire les accents de l'identifiant : le nom tapé reste celui du projet
       await this.ouvrir(reel, reconnaitre(this.modele.tables[reel].colonnes, reel).mapping, null);
       if (type !== 'simple' && this.pret) this.regler({ regroupement: 'groupe' }); // un modèle garni s'ouvre rangé par phases
       return this.pret;

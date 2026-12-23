@@ -26,5 +26,5 @@ export function vueRoute(app) {
   const phases = app.laRoute;
   const seule = phases.length === 1;
   return h('div', { class: 'tu-synth tu-route', dataset: { defile: 'route' } },
-    h('p', { class: 'tu-travail-resume' }, app.projet?.nom || app.source), phases.map(p => phase(p, app.aujourdhui, seule)));
+    h('p', { class: 'tu-travail-resume' }, app.nomProjet), phases.map(p => phase(p, app.aujourdhui, seule)));
 }

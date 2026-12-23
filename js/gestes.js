@@ -7,6 +7,9 @@ import { CLE_PROJET_PAGE } from './core/projet.js';
 const META = '_grist_Tables_column';
 
 export const GESTES = {
+  // Le nom sous lequel on montre (et garde) le projet : le sien, sinon celui qu'on a tapé en créant la table, sinon l'identifiant de la table.
+  get nomProjet() { return this.projet?.nom || this.libelles?.[this.source] || this.source; },
+
   // « Cette page s'ouvre sur ce projet » : un réglage de la vue, posé ou retiré sur ce seul geste.
   get raisonFixer() { return this.lectureSeule ? 'refus.lectureSeule' : this.projet?.id ? null : 'page.gardezDAbord'; },
   async fixerProjetSurPage() {

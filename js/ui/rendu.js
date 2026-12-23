@@ -193,7 +193,7 @@ export function monter(racine, app) {
     if (await Dialogs.confirm({ title: t('journal.accordTitre'), message, confirmLabel: t('journal.activer') })) await app.journal.activer();
   }
   async function garder() {
-    const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.projet?.nom ?? app.source, confirmLabel: t('demarrage.suivant') });
+    const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.nomProjet, confirmLabel: t('demarrage.suivant') });
     if (!nom?.trim()) return;
     if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(nom.trim());
   }
