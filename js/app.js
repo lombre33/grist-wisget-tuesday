@@ -13,6 +13,7 @@ import { colonneType } from './core/type-ligne.js';
 import { detecterOptions } from './core/options.js';
 import { ColonnesOption } from './colonnes-option.js';
 import { Structure } from './structure.js';
+import { Liees } from './liees.js';
 import { Suivi } from './suivi.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
@@ -41,6 +42,7 @@ export class App {
     this.travail = new Travail(this);
     this.options = new ColonnesOption(this);
     this.structure = new Structure(this);
+    this.liees = new Liees(this);
     this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();

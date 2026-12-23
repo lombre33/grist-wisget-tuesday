@@ -162,6 +162,8 @@ export const TEXTES = {
   'msg.projetMaj': { fr: 'Projet mis à jour', en: 'Project updated' },
   'structure.tablePerdue': { fr: 'La table du projet n\'existe plus.', en: 'The project\'s table no longer exists.' },
   'fiche.dupliquer': { fr: 'Dupliquer la tâche', en: 'Duplicate the task' }, 'fiche.copie': { fr: '(copie)', en: '(copy)' }, 'msg.dupliquee': { fr: 'Tâche dupliquée', en: 'Task duplicated' },
+  'liee.ouvrir': { fr: 'Voir la ligne liée ({table})', en: 'See the linked row ({table})' }, 'liee.titre': { fr: 'Ligne liée · {table}', en: 'Linked row · {table}' }, 'liee.fil': { fr: 'Chemin', en: 'Path' },
+  'liee.oui': { fr: 'Oui', en: 'Yes' }, 'liee.non': { fr: 'Non', en: 'No' }, 'liee.introuvable': { fr: 'La ligne liée n\'est plus là.', en: 'The linked row is gone.' },
   'raison.relierBouton': { fr: 'Relier une colonne', en: 'Link a column' },
   'raison.statutDansGrist': { fr: 'Les statuts se nomment dans Grist (menu de la colonne). Ils apparaissent ici aussitôt.', en: 'Statuses are named in Grist (column menu). They appear here right away.' },
 

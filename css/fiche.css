@@ -65,3 +65,8 @@
 .tu-options-choix strong, .tu-options-aide { display: block; }
 .tu-options-aide, .tu-options-liste { color: var(--text-muted); font-size: 13px; }
 .tu-options-liste { margin: 8px 0 0; overflow-wrap: anywhere; }
+
+/* Ligne liée : le fil d'Ariane et les références qu'on suit. */
+.tu-fil { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.tu-fil-sep { display: inline-flex; color: var(--text-muted); }
+.tu-liens-lignes { display: flex; flex-wrap: wrap; gap: 4px 8px; }

@@ -14,6 +14,8 @@ import { descendants } from '../core/taches.js';
 import { lierAjout } from './ajout.js';
 import { saisie } from './saisie.js';
 import { sectionSuivi } from './options.js';
+import { boutonLiee, filAriane, lienLigne, ligneLiee } from './liee.js';
+import { idsDe } from '../core/liee.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -53,8 +55,8 @@ function editeurBrut(app, tache, col) {
   if (base === 'Numeric' || base === 'Int') return saisie(app, valeur ?? '', v => ecrire(v === '' ? null : Number(v)), { type: 'number', etiquetteAria: col.libelle, cle: `autre:${col.id}` });
   if (base === 'Text') return saisie(app, valeur ?? '', ecrire, { etiquetteAria: col.libelle, cle: `autre:${col.id}` });
   if (estReference(col.type) && col.table) {
-    const ids = Array.isArray(valeur) ? valeur.slice(1) : valeur ? [valeur] : [];
-    return h('span', { class: 'tu-lecture' }, ids.map(id => app.refs[col.id]?.get(id) ?? `#${id}`).join(', ') || '—');
+    const ids = idsDe(valeur);
+    return ids.length ? h('span', { class: 'tu-liens-lignes' }, ids.map(id => lienLigne(app, col.table, id, app.refs[col.id]?.get(id) ?? `#${id}`))) : h('span', { class: 'tu-lecture' }, '—');
   }
   return h('span', { class: 'tu-lecture' }, valeur === null || valeur === undefined || valeur === '' ? '—' : Array.isArray(valeur) ? valeur.slice(1).join(', ') : String(valeur));
 }
@@ -93,8 +95,6 @@ function boutonDecaler(app, tache) {
 export function vueFiche(app, actions) {
   const tache = app.selection !== null ? app.tache(app.selection) : null;
   if (!tache) return null;
-  const m = app.mapping;
-  const bloqueePar = tache.bloqueePar.map(id => app.tache(id)).filter(Boolean);
   return h('aside', { class: 'tu-fiche', role: 'complementary', 'aria-label': t('fiche.titre'), dataset: { id: tache.id }, on: { keydown: e => { if (e.key === 'Escape') actions.fermerFiche(); } } },
     h('header', { class: 'tu-fiche-tete' },
       caseTermine(app, tache),
@@ -104,24 +104,31 @@ export function vueFiche(app, actions) {
       app.lectureSeule ? null : h('button', { type: 'button', class: 'gf-btn gf-btn-danger tu-btn tu-btn-icone', 'aria-label': t('fiche.supprimerTache'), title: t('fiche.supprimerTache'), dataset: { geste: 'supprimer' }, on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille')),
       h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), title: t('fiche.fermer'), on: { click: () => actions.fermerFiche() } }, icone('croix'))),
     h('div', { class: 'tu-fiche-corps', dataset: { defile: 'fiche' } },
-      m.statut ? champ(t('role.statut'), celluleStatut(app, tache), 'statut') : null,
-      m.responsable ? champ(t('role.responsable'), celluleResponsables(app, tache), 'responsable') : null,
-      m.debut ? champ(t('role.debut'), celluleDate(app, tache, 'debut'), 'debut') : null,
-      m.echeance ? champ(t('role.echeance'), celluleDate(app, tache, 'echeance'), 'echeance') : null,
-      m.type ? champ(t('role.type'), celluleType(app, tache), 'type') : null,
-      m.priorite ? champ(t('role.priorite'), cellulePriorite(app, tache), 'priorite') : null,
-      m.etiquettes ? champ(t('role.etiquettes'), menuEtiquettes(app, tache), 'etiquettes') : null,
-      m.parent ? champ(t('role.parent'), menuParent(app, tache), 'parent') : null,
-      m.avancement && tache.avancement !== null ? champ(t('role.avancement'), barreAvancement(tache.avancement), 'avancement') : null,
-      m.predecesseurs ? champ(t('role.predecesseurs'), cellulePredecesseurs(app, tache), 'predecesseurs') : null,
-      m.predecesseurs ? champ(t('champ.suivantes'), boutonDecaler(app, tache), 'suivantes') : null,
-      sectionSuivi(app, tache, actions),
-      bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
-      m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
-      m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
-      m.parent ? sousTaches(app, tache, actions) : null,
-      fichiersLies(app, tache, actions),
-      sectionCommentaires(app, actions, tache),
-      sectionJournal(app, actions, tache),
-      autresChamps(app, tache)));
+      app.liees.courante ? [filAriane(app, tache), ligneLiee(app)] : champsTache(app, tache, actions)));
+}
+
+function champsTache(app, tache, actions) {
+  const m = app.mapping;
+  const bloqueePar = tache.bloqueePar.map(id => app.tache(id)).filter(Boolean);
+  return [
+    m.statut ? champ(t('role.statut'), celluleStatut(app, tache), 'statut') : null,
+    m.responsable ? champ(t('role.responsable'), [celluleResponsables(app, tache), boutonLiee(app, tache, 'responsable')], 'responsable') : null,
+    m.debut ? champ(t('role.debut'), celluleDate(app, tache, 'debut'), 'debut') : null,
+    m.echeance ? champ(t('role.echeance'), celluleDate(app, tache, 'echeance'), 'echeance') : null,
+    m.type ? champ(t('role.type'), celluleType(app, tache), 'type') : null,
+    m.priorite ? champ(t('role.priorite'), cellulePriorite(app, tache), 'priorite') : null,
+    m.etiquettes ? champ(t('role.etiquettes'), menuEtiquettes(app, tache), 'etiquettes') : null,
+    m.parent ? champ(t('role.parent'), menuParent(app, tache), 'parent') : null,
+    m.avancement && tache.avancement !== null ? champ(t('role.avancement'), barreAvancement(tache.avancement), 'avancement') : null,
+    m.predecesseurs ? champ(t('role.predecesseurs'), cellulePredecesseurs(app, tache), 'predecesseurs') : null,
+    m.predecesseurs ? champ(t('champ.suivantes'), boutonDecaler(app, tache), 'suivantes') : null,
+    sectionSuivi(app, tache, actions),
+    bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
+    m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
+    m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
+    m.parent ? sousTaches(app, tache, actions) : null,
+    fichiersLies(app, tache, actions),
+    sectionCommentaires(app, actions, tache),
+    sectionJournal(app, actions, tache),
+    autresChamps(app, tache)];
 }
