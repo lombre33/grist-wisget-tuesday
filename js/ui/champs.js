@@ -6,6 +6,7 @@ import { pastille, avatars, priorite as repere } from './pastille.js';
 import { icone } from './icones.js';
 import { baseType } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
+import { candidats } from '../core/dependances.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -16,7 +17,7 @@ export function personnesPossibles(app) {
   return [...(app.refs[col.id] ?? new Map()).entries()].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
 }
 
-const grise = (app, role) => {
+export const grise = (app, role) => {
   if (app.lectureSeule) return t('refus.lectureSeule');
   if (!app.mapping[role]) return t('raison.relier', { role: t(`role.${role}`) });
   if (app.colonne(role)?.formule) return t('refus.formule');
@@ -112,4 +113,22 @@ export function caseTermine(app, tache) {
     title: raison ?? (tache.termine ? t('champ.rouvrir') : t('champ.terminer')), 'aria-label': t('champ.terminer'), dataset: { champ: 'case' },
     on: { click: e => { e.stopPropagation(); if (raison) return app.notifier({ texte: raison, type: 'info' }); return app.modifier(tache.id, { statut: tache.termine ? app.premierStatut() : fait }, tache.termine ? t('msg.rouverte') : t('msg.terminee')); } } },
   tache.termine ? icone('coche', 12) : null);
+}
+
+// Les prédécesseurs d'une tâche : une liste de cases à cocher sur les autres tâches (jamais celles qui dépendent déjà d'elle : la boucle bloquerait les deux). Écrit la colonne reliée, comme les responsables.
+export function cellulePredecesseurs(app, tache) {
+  const raison = grise(app, 'predecesseurs');
+  const courant = () => app.tache(tache.id)?.predecesseurs ?? [];
+  const noms = courant().map(id => app.tache(id)).filter(Boolean).map(x => x.titre || t('champ.sansTitre'));
+  const ouvrir = e => {
+    e.stopPropagation();
+    if (raison) return app.notifier({ texte: raison, type: 'info' });
+    ouvrirMenu(e.currentTarget, () => candidats(app.taches, tache.id).map(x => ({ label: x.titre || t('champ.sansTitre'), valeur: x.id, coche: courant().includes(x.id) })), it => {
+      const ids = courant();
+      app.modifier(tache.id, { predecesseurs: ids.includes(it.valeur) ? ids.filter(x => x !== it.valeur) : [...ids, it.valeur] }, t('msg.predecesseurs'));
+    }, { gardeOuvert: true, large: true, etiquette: t('role.predecesseurs') });
+    return null;
+  };
+  return h('button', { type: 'button', class: `tu-cellule-bouton${raison ? ' est-grisee' : ''}`, 'aria-haspopup': 'menu', 'aria-disabled': raison ? 'true' : null, title: raison ?? t('role.predecesseurs'), dataset: { champ: 'predecesseurs' }, on: { click: ouvrir } },
+    noms.length ? noms.join(', ') : t('champ.aucune'), icone('bas', 12));
 }

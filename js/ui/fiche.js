@@ -4,7 +4,8 @@ import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
 import { ouvrirMenu } from './menu.js';
 import { barreAvancement } from './pastille.js';
-import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, caseTermine } from './champs.js';
+import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, cellulePredecesseurs, caseTermine } from './champs.js';
+import { enConflit } from '../core/dependances.js';
 import { baseType, estReference } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
 import { descendants } from '../core/taches.js';
@@ -115,7 +116,9 @@ export function vueFiche(app, actions) {
       m.etiquettes ? champ(t('role.etiquettes'), menuEtiquettes(app, tache), 'etiquettes') : null,
       m.parent ? champ(t('role.parent'), menuParent(app, tache), 'parent') : null,
       m.avancement && tache.avancement !== null ? champ(t('role.avancement'), barreAvancement(tache.avancement), 'avancement') : null,
+      m.predecesseurs ? champ(t('role.predecesseurs'), cellulePredecesseurs(app, tache), 'predecesseurs') : null,
       bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
+      m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
       m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', null, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
       m.parent ? sousTaches(app, tache, actions) : null,
       fichiersLies(app, tache, actions),

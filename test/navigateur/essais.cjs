@@ -484,6 +484,36 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('dépendances : des flèches dans la chronologie (trois en conflit, en rouge), la fiche règle les prédécesseurs sans boucle et le dit en cas de conflit', async () => {
+    const p = await page();
+    await p.click('[data-vue="chronologie"]');
+    await p.waitForSelector('.tu-fleche');
+    assert.equal(await p.locator('.tu-fleche').count(), 4);
+    assert.equal(await p.locator('.tu-fleche.est-conflit').count(), 3); // 6, 8 et 9 commencent avant la fin de leur prédécesseur
+    assert.deepEqual(await p.locator('.tu-barre-tache.est-conflit').evaluateAll(es => es.map(e => e.dataset.id).sort()), ['6', '8', '9']);
+    await shot(p, 'dependances-clair');
+    await p.locator('.tu-ch-ligne[data-id="8"] .tu-ch-label').click();
+    await p.waitForSelector('.tu-fiche');
+    assert.equal(await p.locator('[data-conflit="oui"]').count(), 1);
+    await p.click('.tu-fiche [data-champ="predecesseurs"]');
+    await p.waitForSelector('.tu-menu [role^="menuitem"]');
+    assert.ok((await p.locator('.tu-menu [role^="menuitem"]').count()) >= 10);
+    await p.locator('.tu-menu [role^="menuitemcheckbox"]', { hasText: 'Livraison' }).click();
+    await p.waitForFunction(() => window.__tuesday.tache(8).predecesseurs.includes(10));
+    await p.keyboard.press('Escape');
+    // la tâche 3 dépend (de loin) de 2 : 2 ne peut pas prendre 3 ni 6 ni 9 pour prédécesseurs (boucle) ; 9 dépend de 6 qui dépend de 3 qui dépend de 2
+    await p.locator('.tu-ch-ligne[data-id="2"] .tu-ch-label').click();
+    await p.click('.tu-fiche [data-champ="predecesseurs"]');
+    await p.waitForSelector('.tu-menu [role^="menuitem"]');
+    const noms = await p.locator('.tu-menu [role^="menuitem"]').allTextContents();
+    for (const interdit of ['Maquettes des écrans', 'Développer la version 1', 'Former l\'équipe']) assert.ok(!noms.some(n => n.includes(interdit)), `${interdit} ne doit pas être proposé`);
+    assert.ok(noms.some(n => n.includes('Cadrer le projet')));
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Control+z');
+    await p.waitForFunction(() => !window.__tuesday.tache(8).predecesseurs.includes(10));
+    await p.context().close();
+  });
+
   await essai('synthèse : cinq tuiles et des comptes, « En retard » mène au tableau filtré, une tâche à rattraper ouvre sa fiche', async () => {
     const p = await page();
     await p.click('[data-vue="synthese"]');

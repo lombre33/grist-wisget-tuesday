@@ -41,7 +41,7 @@ export const TEXTES = {
   'champ.aucune': { fr: 'Aucune', en: 'None' }, 'champ.autres': { fr: 'Autres champs', en: 'Other fields' }, 'champ.statut': { fr: 'Statut', en: 'Status' },
   'champ.terminer': { fr: 'Marquer comme terminée', en: 'Mark as done' }, 'champ.rouvrir': { fr: 'Rouvrir la tâche', en: 'Reopen the task' }, 'champ.replier': { fr: 'Replier', en: 'Collapse' }, 'champ.deplier': { fr: 'Déplier', en: 'Expand' },
   'champ.sousTaches': { fr: '{n} {n|sous-tâche|sous-tâches}', en: '{n} {n|subtask|subtasks}' }, 'champ.sousTachesTitre': { fr: 'Sous-tâches', en: 'Subtasks' },
-  'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
+  'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'dep.conflit': { fr: 'Cette tâche commence avant la fin d\'un de ses prédécesseurs.', en: 'This task starts before one of its predecessors ends.' }, 'msg.predecesseurs': { fr: 'Prédécesseurs changés', en: 'Predecessors changed' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
 
   'liens.titre': { fr: 'Fichiers liés', en: 'Linked files' },
   'liens.lier': { fr: 'Lier un fichier', en: 'Link a file' },

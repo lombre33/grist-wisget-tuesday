@@ -6,6 +6,8 @@ import { icone } from './icones.js';
 import { couleurTache } from './couleurs.js';
 import { echelle, barre, entetes, deplacer, redimensionner, xDe, ZOOMS } from '../core/chronologie.js';
 import { lignesTableau } from '../core/vue.js';
+import { aretes, enConflit } from '../core/dependances.js';
+import { creerCalque, tracer } from './fleches.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -15,7 +17,7 @@ function barreTache(app, ech, ligne, actions) {
   const c = couleurTache(app, tache);
   const peutEcrire = !app.lectureSeule && (app.mapping.debut || app.mapping.echeance);
   const el = h('div', {
-    class: `tu-barre-tache${b.jalon ? ' est-jalon' : ''}${tache.termine ? ' est-terminee' : ''}${tache.enRetard ? ' est-retard' : ''}${tache.incoherente ? ' est-incoherente' : ''}`, role: 'button', tabindex: '0', dataset: { id: tache.id },
+    class: `tu-barre-tache${b.jalon ? ' est-jalon' : ''}${ech.conflits?.has(tache.id) ? ' est-conflit' : ''}${tache.termine ? ' est-terminee' : ''}${tache.enRetard ? ' est-retard' : ''}${tache.incoherente ? ' est-incoherente' : ''}`, role: 'button', tabindex: '0', dataset: { id: tache.id },
     vars: { '--x': `${b.x}px`, '--l': `${b.largeur}px`, ...(c?.fond ? { '--c-fond': c.fond } : {}) }, title: tache.titre,
     on: { keydown: e => { if (e.key === 'Enter') actions.ouvrirFiche(tache.id); } },
   }, b.jalon ? null : h('span', { class: 'tu-barre-texte' }, b.largeur > 70 ? tache.titre : ''),
@@ -88,7 +90,7 @@ function controles(app, actions) {
 }
 
 export function vueChronologie(app, actions) {
-  const ech = echelle(app.taches, app.reglages.zoom, app.aujourdhui);
+  const ech = { ...echelle(app.taches, app.reglages.zoom, app.aujourdhui), conflits: app.mapping.predecesseurs ? enConflit(app.taches) : null };
   const groupes = lignesTableau({ taches: app.taches, arbre: app.arbre, reglages: app.reglagesVue, choix: { statut: app.choix('statut'), priorite: app.choix('priorite'), groupe: app.choix('groupe') }, sans: { statut: t('statut.sans'), priorite: t('priorite.sans'), responsable: t('responsable.sans'), groupe: t('groupe.sans') } });
   const corps = [];
   const sansDate = [];
@@ -100,6 +102,10 @@ export function vueChronologie(app, actions) {
   }
   if (sansDate.length) corps.push(h('div', { class: 'tu-ch-groupe' }, t('chrono.sansDate'), h('span', { class: 'tu-groupe-compte' }, String(sansDate.length))), ...sansDate.map(l => ligneChrono(app, ech, l, actions)));
   const dessus = h('div', { class: 'tu-ch-auj', vars: { '--x': `${xDe(app.aujourdhui, ech)}px` }, 'aria-hidden': 'true' });
-  const grille = h('div', { class: 'tu-ch-grille', vars: { '--px': ech.px, '--total': `${ech.jours * ech.px}px` }, dataset: { auj: xDe(app.aujourdhui, ech) } }, enteteEchelle(ech, I18n.language), h('div', { class: 'tu-ch-corps' }, corps, dessus));
+  const fleches = app.mapping.predecesseurs ? aretes(app.taches) : [];
+  const calque = fleches.length ? creerCalque() : null;
+  const corpsEl = h('div', { class: 'tu-ch-corps' }, corps, dessus, calque);
+  if (calque) requestAnimationFrame(() => { if (corpsEl.isConnected) tracer(calque, corpsEl, fleches); }); // les barres ont leur place une fois la page posée
+  const grille = h('div', { class: 'tu-ch-grille', vars: { '--px': ech.px, '--total': `${ech.jours * ech.px}px` }, dataset: { auj: xDe(app.aujourdhui, ech) } }, enteteEchelle(ech, I18n.language), corpsEl);
   return h('div', { class: 'tu-chrono' }, controles(app, actions), h('div', { class: 'tu-ch-defile', dataset: { defile: 'chrono' } }, grille));
 }

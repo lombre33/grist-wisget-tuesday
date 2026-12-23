@@ -57,3 +57,13 @@
 /* ---------- Calendrier ---------- */
 
 .tu-cal-indisponible { align-items: center; justify-content: center; padding: 18px; text-align: center; }
+
+/* ---------- Dépendances ---------- */
+.tu-ch-corps { position: relative; }
+.tu-fleches { position: absolute; left: 0; top: 0; pointer-events: none; z-index: var(--z-l1); overflow: visible; }
+.tu-fleche { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.tu-fleche-tete { fill: var(--text-muted); stroke: none; }
+.tu-fleche.est-conflit { stroke: var(--danger); }
+.tu-fleche-tete.est-conflit { fill: var(--danger); }
+.tu-barre-tache.est-conflit { border-color: var(--danger); border-style: dashed; }
+.tu-conflit { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px; font-size: 12px; color: var(--danger-ink); background: var(--danger-soft); border-radius: var(--radius-sm, 7px); }

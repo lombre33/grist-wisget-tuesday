@@ -17,7 +17,7 @@ function tablesDemo() {
       col(1, 1, 'Titre', 'Text'), col(2, 1, 'Statut', 'Choice', { widgetOptions: statuts }), col(3, 1, 'Responsable', 'RefList:Equipe', { visibleCol: 21 }),
       col(4, 1, 'Debut', 'Date', { label: 'Début' }), col(5, 1, 'Echeance', 'Date', { label: 'Échéance' }), col(6, 1, 'Priorite', 'Choice', { label: 'Priorité', widgetOptions: priorites }),
       col(7, 1, 'Parent', 'Ref:Taches', { label: 'Tâche parente', visibleCol: 1 }), col(8, 1, 'Ordre', 'Numeric'),
-      col(9, 1, 'Description', 'Text'), col(21, 2, 'Nom', 'Text'), col(22, 2, 'Courriel', 'Text'),
+      col(9, 1, 'Description', 'Text'), col(10, 1, 'Predecesseurs', 'RefList:Taches', { label: 'Prédécesseurs', visibleCol: 1 }), col(21, 2, 'Nom', 'Text'), col(22, 2, 'Courriel', 'Text'),
     ],
   };
 }
@@ -26,6 +26,9 @@ function tablesDemo() {
 function documentNeuf() {
   return { tablesMeta: [{ id: 1, tableId: 'Table1', summarySourceTable: 0 }], colonnesMeta: ['A', 'B', 'C'].map((c, i) => col(i + 1, 1, c, 'Any')) };
 }
+
+// Qui dépend de qui (identifiants). Trois conflits de dates à montrer : 6 commence le jour 0 alors que 3 finit le jour 2, 8 le jour 3 alors que 7 finit le jour 5, 9 le jour 12 alors que 6 finit le jour 14.
+const DEPENDANCES = { 3: [2], 6: [3], 8: [7], 9: [6] };
 
 // `variante: 'vide'` : le document neuf ; sinon le petit projet fictif.
 export function creerDemo({ maintenant = new Date(), variante = null } = {}) {
@@ -50,7 +53,7 @@ export function creerDemo({ maintenant = new Date(), variante = null } = {}) {
       t(10, 'Livraison', 'À faire', [1], null, 16, 'Haute'),
       t(11, 'Relire le contrat', 'À faire', [2], -6, -1, 'Haute'),
       t(12, 'Préparer la démonstration', 'À faire', [], null, null, 'Basse'),
-    ],
+    ].map(ligne => ({ ...ligne, Predecesseurs: ['L', ...(DEPENDANCES[ligne.id] ?? [])] })),
   };
   const projets = [];
   const etat = { donnees, projets, derniere: neuf ? { Table1: 0, [TABLE_PROJETS]: 0 } : { Taches: 12, Equipe: 4, [TABLE_PROJETS]: 0 }, tablesMeta: [...tablesMeta], colonnesMeta: [...colonnesMeta], abonnes: new Set(), creee: false, section: neuf ? 'Table1' : 'Taches' };
