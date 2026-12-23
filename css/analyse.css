@@ -59,3 +59,15 @@ button.tu-charge-case:hover { border-color: var(--accent); }
 .tu-travail-projet { font-size: 12px; color: var(--text-muted); max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tu-travail-date { font-size: 12px; color: var(--text-muted); min-width: 48px; text-align: right; }
 .tu-travail-date.est-retard { color: var(--danger-ink); font-weight: 600; }
+
+/* Le point d'équipe : à l'écran comme sur papier. */
+.tu-point-entete { display: grid; gap: 4px; }
+.tu-point-titre { margin: 0; font-size: 16px; font-weight: 600; }
+.tu-point-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tu-point-depuis { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+@media print {
+  .tu-app { height: auto; overflow: visible; min-height: 0; padding: 0; background: none; }
+  .tu-app .tu-vue, .tu-app .tu-point { height: auto; overflow: visible; }
+  .tu-barre, .tu-etat, .tu-point-actions, .tu-logo { display: none; }
+  .tu-point .tu-synth-bloc { break-inside: avoid; border-color: var(--border-strong); }
+}

@@ -38,8 +38,8 @@ export function vueTravail(app, actions) {
     r.sansPersonne.length ? sansPersonne(r.sansPersonne, actions) : null);
 }
 
-export function barreTravail(app, actions, droite) {
+export function barreTravail(app, actions, droite, { titre = t('travail.titre'), pictogramme = 'personne' } = {}) {
   return h('header', { class: 'tu-barre tu-barre-travail' },
-    h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'travail-retour' }, title: t('travail.retourTitre'), on: { click: () => actions.fermerTravail() } }, icone('gauche', 14), h('span', { class: 'tu-btn-texte' }, t('travail.retour'))),
-    h('h2', { class: 'tu-travail-nom' }, icone('personne', 16), t('travail.titre')), h('span', { class: 'tu-espace' }), ...droite);
+    h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'travail-retour' }, title: t('travail.retourTitre'), on: { click: () => actions.fermerEcran() } }, icone('gauche', 14), h('span', { class: 'tu-btn-texte' }, t('travail.retour'))),
+    h('h2', { class: 'tu-travail-nom' }, icone(pictogramme, 16), titre), h('span', { class: 'tu-espace' }), ...droite);
 }

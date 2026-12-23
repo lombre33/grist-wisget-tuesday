@@ -1,10 +1,11 @@
 // L'état de Tuesday et ses gestes : projet ouvert, tâches calculées, écritures optimistes avec retour arrière, historique. Aucun DOM ici : les vues écoutent `abonner` et appellent les méthodes.
 import { GfsLink } from '../kit/js/gfs-link.js';
-import { aujourdhui } from './core/dates.js';
+import { aujourdhui, ajouterJours, estValide } from './core/dates.js';
 import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Travail } from './travail.js';
+import { point } from './core/point.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
 import { construire, arbre as faireArbre } from './core/taches.js';
@@ -32,7 +33,7 @@ export class App {
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
     this.rows = []; this.rowsParId = new Map(); this.refs = {}; this.courriels = {}; this.identite = null; this.taches = []; this.arbre = faireArbre([]);
-    this.reglages = lireReglages(''); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'projet'; this.attenteAcces = false; this.sectionTable = null;
+    this.reglages = lireReglages(''); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'projet'; this.pointDepuis = null; this.attenteAcces = false; this.sectionTable = null;
     this.message = null; this.occupe = 0;
     // L'outil est complet dès le premier affichage : vide, sur l'aperçu du modèle, tant que la mise en place n'est pas faite (cahier de l'onboarding, 3).
     this.confirme = false; this.initTermine = false; this.tacheEnAttente = null; this.miseEnPlace = { ouverte: false, etape: 'table' };
@@ -246,6 +247,7 @@ export class App {
   async surChangementExterieur() {
     if (this.occupe || this.estApercu) return;
     if (this.ecran === 'travail') { await this.travail.lire(); this.emettre(); return; }
+    if (this.ecran === 'point') { await this.lire(); this.emettre(); return; }
     if (this.ecran !== 'projet') return;
     if (this.enSaisie?.()) { this.enAttente = true; return; }
     await this.lire();
@@ -264,6 +266,19 @@ export class App {
     return true;
   }
   async ouvrirProjetDeTravail(projet) { await this.ouvrirProjet(projet.ref); }
+  // ---------- le point d'équipe : une page en lecture, à montrer ou à imprimer ----------
+  get raisonPoint() { return this.estApercu || !this.taches.length ? 'point.aucuneTache' : null; }
+  get depuisPoint() { return this.pointDepuis ?? ajouterJours(this.aujourdhui, -7); }
+  get lePoint() { return point(this.taches, this.aujourdhui, { depuis: this.depuisPoint }); }
+  ouvrirPoint() {
+    const raison = this.raisonPoint;
+    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
+    this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'point';
+    this.emettre();
+    return true;
+  }
+  poserDepuisPoint(iso) { this.pointDepuis = estValide(iso) ? iso : null; this.emettre(); }
+  fermerEcran() { if (this.ecran === 'projet') return; this.ecran = 'projet'; this.emettre(); }
   fermerTravail() { if (this.ecran !== 'travail') return; this.ecran = 'projet'; this.emettre(); }
   // Une tâche de « Mon travail » : le projet s'ouvre sur sa fiche.
   async ouvrirTacheDeTravail(projet, id) {

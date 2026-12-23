@@ -617,6 +617,39 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('point d\'équipe : cinq rubriques, la date se règle, une tâche ouvre sa fiche, Copier et Imprimer répondent, sur papier la barre disparaît ; grisé sans tâche', async () => {
+    const p = await page();
+    await p.evaluate(() => { window.__imprime = 0; window.print = () => { window.__imprime += 1; }; });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Point d\'équipe' }).click();
+    await p.waitForSelector('.tu-point [data-rubrique]');
+    assert.equal(await p.locator('[data-rubrique]').count(), 5);
+    assert.match(await p.textContent('[data-chiffres="oui"]'), /12 tâches/);
+    assert.ok((await p.locator('[data-rubrique="enRetard"] .tu-travail-tache').count()) >= 1);
+    assert.ok((await p.locator('[data-rubrique="aVenir"] .tu-travail-tache').count()) >= 3);
+    await shot(p, 'point-clair');
+    const avant = await p.locator('[data-rubrique="termine"] .tu-travail-tache').count();
+    await p.fill('[data-geste="point-depuis"]', await p.evaluate(() => window.__tuesday.aujourdhui.slice(0, 4) + '-01-01'));
+    await p.waitForFunction(av => document.querySelectorAll('[data-rubrique="termine"] .tu-travail-tache').length >= av, avant);
+    await p.click('[data-geste="point-imprimer"]');
+    assert.equal(await p.evaluate(() => window.__imprime), 1);
+    await p.click('[data-geste="point-copier"]');
+    await p.waitForSelector('.tu-etat');
+    await p.emulateMedia({ media: 'print' });
+    assert.equal(await p.locator('.tu-barre').first().evaluate(e => getComputedStyle(e).display), 'none');
+    assert.equal(await p.locator('.tu-point-actions').evaluate(e => getComputedStyle(e).display), 'none');
+    await p.emulateMedia({ media: 'screen' });
+    await p.locator('[data-rubrique="aVenir"] .tu-travail-tache').first().click();
+    await p.waitForSelector('.tu-fiche');
+    assert.equal(await p.evaluate(() => window.__tuesday.ecran), 'projet');
+    await p.context().close();
+    const q = await page({ demo: 'vide', ouvrir: false });
+    await q.keyboard.press('Escape');
+    await q.click('.tu-projet');
+    assert.equal(await q.getAttribute('.tu-menu-item:has-text("Point d\'équipe")', 'aria-disabled'), 'true');
+    await q.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

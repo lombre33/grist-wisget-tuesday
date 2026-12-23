@@ -14,6 +14,7 @@ import { vueCharge } from './charge.js';
 import { vueFiche } from './fiche.js';
 import { barreLot } from './lot.js';
 import { vueTravail, barreTravail } from './travail.js';
+import { vuePoint, texteDuPoint } from './point.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
@@ -25,7 +26,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.19';
+export const VERSION = '0.1.20';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -82,7 +83,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -102,6 +103,12 @@ export function monter(racine, app) {
     return app.commentaires.publier(tacheId, corps, t('msg.commentaire'));
   }
   function retirerCommentaire(id) { return app.commentaires.retirer(id, t('msg.commentaireRetire')); }
+  async function copierPoint() {
+    try { await navigator.clipboard.writeText(texteDuPoint(app)); app.notifier({ cle: 'point.copie', type: 'ok' }); } catch (e) { app.notifier({ cle: 'point.copieEchec', type: 'info' }); }
+  }
+  function imprimerPoint() {
+    try { window.print(); } catch (e) { app.notifier({ cle: 'point.imprimerEchec', type: 'info' }); }
+  }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }
   function retirerLien(id) { return app.liens.retirer(id, t('msg.delie')); }
   async function supprimer(id) {
@@ -123,6 +130,7 @@ export function monter(racine, app) {
     const raisonTravail = app.raisonTravail;
     const items = [
       { label: t('travail.menu'), valeur: ['travail'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
+      { label: t('point.menu'), valeur: ['point'], grise: Boolean(app.raisonPoint), raison: app.raisonPoint ? t(app.raisonPoint) : null },
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
       { label: t('projet.autreTable'), valeur: ['tables'] },
@@ -132,6 +140,7 @@ export function monter(racine, app) {
       if (type === 'projet') await app.ouvrirProjet(v);
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
       else if (type === 'travail') await app.ouvrirTravail();
+      else if (type === 'point') app.ouvrirPoint();
     }, { large: true, etiquette: t('barre.projet') });
   }
   const menuReglagesVers = ancre => menuReglages(ancre, app, VERSION);
@@ -139,7 +148,8 @@ export function monter(racine, app) {
   function rendre() {
     planifie = false;
     const etat = sauverEtat(racine);
-    const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+    const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)]
+      : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     racine.dataset.vue = app.reglages.vue;
@@ -193,7 +203,7 @@ function clavier(e, app, actions, racine) {
   else if (mod && !champ && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); app.retablir(); }
   else if (!mod && !champ && e.key === 'n') { e.preventDefault(); actions.nouvelleTache(); }
   else if (!mod && !champ && e.key === '/') { e.preventDefault(); racine.querySelector('.tu-recherche-champ')?.focus(); }
-  else if (e.key === 'Escape' && !champ && app.ecran === 'travail') { fermerMenu(); app.fermerTravail(); }
+  else if (e.key === 'Escape' && !champ && app.ecran !== 'projet') { fermerMenu(); app.fermerEcran(); }
   else if (e.key === 'Escape' && !champ && app.coches?.size && app.reglages.vue === 'tableau') { fermerMenu(); app.decocher(); }
   else if (e.key === 'Escape' && !champ && app.selection !== null) { fermerMenu(); actions.fermerFiche(); }
 }
