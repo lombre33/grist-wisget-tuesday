@@ -1,11 +1,12 @@
-// Tuesday 0.1.17 DANS GFS, mesuré dans la copie de GFS (consignes/TESTER-AVEC-GFS.md) : la vraie app, dans un vrai Grist (grist-static), à 700 × 400, à la vraie souris.
+// Tuesday DANS GFS, mesuré dans la copie de GFS (consignes/TESTER-AVEC-GFS.md) : la vraie app, dans un vrai Grist (grist-static), à 700 × 400, à la vraie souris.
 // À copier dans `prototype/labo/` d'une copie de GFS où `prototype/apps/tuesday` est un lien vers ce dépôt (+ `manifestes/tuesday.json` = `gfs.json`, une ligne de `js/apps/catalogue.js`
 // et `'grist-wisget-tuesday': 'tuesday'` dans SITES de `lab-setup.mjs`).
 //   1. « Nouveau › Projet » : le tuto de départ, la table de tâches créée avec trois exemples ; les tâches s'affichent.
 //   2. Commentaires : à l'accord, `Tuesday_Comments` naît par le courtier (AddTable), le commentaire s'écrit, se retire, Annuler le remet.
 //   2 bis. Journal : la colonne `Kind` s'ajoute à l'accord, par le courtier ; un statut se note dans la même demande ; Annuler l'enlève.
 //   3. Actions groupées : cocher deux tâches, un statut pour les deux ; Annuler.
-//   4. « Voir dans Grist » : le curseur du document ; aucun refus du courtier, aucune erreur de l'app.
+//   4. « Voir dans Grist » : le curseur du document.
+//   5 à 7. Colonnes du suivi, « + Statut » et page ouverte sur un projet : acceptés par le courtier ; aucun refus, aucune erreur de l'app.
 import { startLab } from './lab-setup.mjs';
 import { say, check } from './lab-common.mjs';
 import { installApp } from './lab-gestes.mjs';
@@ -78,6 +79,7 @@ check('la table de tâches est créée par le courtier avec ses trois exemples',
 check('rien n\'écrit Tuesday_Projects sans geste : le projet est gardé « pour vous » tant qu\'on n\'a pas cliqué', (await rowsOf('Tuesday_Projects')) === null, await rowsOf('Tuesday_Projects'));
 await app.locator('#pp-dialog-modal:not([hidden])').waitFor({ timeout: 20000 });
 check('la carte propose de créer Tuesday_Projects, rien n\'est créé avant le oui', (await rowsOf('Tuesday_Projects')) === null);
+check('la table proposée est dite en liste, avec son rôle', /^Tuesday_Projects/.test(await app.locator('#pp-dialog-modal .gf-tables li').first().textContent()));
 await lab.shotPanel(run, '1b-accord-projets', frame);
 await app.locator('#pp-dialog-modal .pp-modal-primary').click();
 await until(async () => (await rowsOf('Tuesday_Projects'))?.length === 1, 20000);
@@ -175,6 +177,35 @@ const grise = await app.locator('.tu-fiche [data-geste="voir-dans-grist"]').getA
 const raison = await app.locator('.tu-fiche [data-geste="voir-dans-grist"]').getAttribute('title');
 check('« Voir dans Grist » est grisé avec sa raison quand la vue n\'est pas sur la table de tâches (ou agit sinon)', grise !== 'true' || Boolean(raison), { grise, raison });
 await lab.shotPanel(run, '4-fiche', frame);
+
+say('--- 5. suivi : les colonnes du prévu et du temps passé, par le courtier ---');
+await app.locator('.tu-fiche [data-geste="colonnes-suivi"]').scrollIntoViewIfNeeded();
+await app.locator('.tu-fiche [data-geste="colonnes-suivi"]').click();
+await app.locator('#tu-options [data-geste="colonnes-ok"]').click();
+check('les trois colonnes naissent après l\'accord (AddVisibleColumn passe par le courtier)', Boolean(await until(async () => (await columnsOf(TACHES)).Temps_passe === 'Numeric', 20000)), await columnsOf(TACHES));
+await app.locator('.tu-fiche [aria-label="Fermer"], .tu-fiche [aria-label="Close"]').first().click();
+
+say('--- 6. kanban : « + Statut » écrit le choix dans la colonne ---');
+const choixStatut = () => frame.evaluate(async () => {
+  const col = await grist.docApi.fetchTable('_grist_Tables_column');
+  return col.widgetOptions.filter((_, i) => col.colId[i] === 'Statut').map(w => { try { return JSON.parse(w).choices.join(); } catch (e) { return ''; } });
+});
+await app.locator('.tu-onglet[data-vue="kanban"]').click();
+await app.locator('[data-geste="ajouter-statut"]').scrollIntoViewIfNeeded();
+await app.locator('[data-geste="ajouter-statut"]').click();
+await app.locator('#pp-dialog-modal input').fill('En attente');
+await app.locator('#pp-dialog-modal .pp-modal-primary').click();
+check('le statut ajouté est écrit dans la colonne (gristInterne du manifeste)', Boolean(await until(async () => (await choixStatut()).some(c => c.includes('En attente')), 20000)), await choixStatut());
+
+say('--- 7. « Ouvrir cette page sur ce projet » ---');
+await app.locator('.tu-onglet[data-vue="tableau"]').click();
+const fixer = () => app.locator('.tu-menu-item').filter({ hasText: fr ? 'Ouvrir cette page sur ce projet' : 'Open this page on this project' });
+await app.locator('.tu-barre .tu-projet').click();
+await fixer().click();
+await page.waitForTimeout(1500);
+await app.locator('.tu-barre .tu-projet').click();
+check('l\'entrée est cochée : GFS accepte le réglage `tuesday_project` de la vue', (await fixer().locator('.tu-menu-case.est-coche').count()) === 1, await fixer().innerHTML());
+await page.keyboard.press('Escape');
 
 check('aucun refus du courtier, aucune erreur de l\'app', refused().length === 0 && errors.length === 0, { refus: refused(), errors });
 await lab.browser.close();
