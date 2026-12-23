@@ -313,6 +313,53 @@ const taches = {
     assert.deepEqual(labo.violations, []);
   });
 
+  // Deux projets enregistrés dans Tuesday_Projects (écrits comme Tuesday les écrit), pour « Mon travail », les suivantes et le point d'équipe.
+  const deuxProjets = async () => {
+    const { COLONNES_PROJETS, versLigne } = await import('../../js/core/projet.js');
+    const avecDeps = nom => ({ id: nom, colonnes: [{ id: 'Titre', type: 'Text' }, { id: 'Statut', type: 'Choice', widgetOptions: { choices: ['À faire', 'En cours', 'Terminé'] } }, { id: 'Debut', type: 'Date' }, { id: 'Echeance', type: 'Date' }, { id: 'Predecesseurs', type: `RefList:${nom}` }],
+      lignes: { Titre: ['Fondations', 'Charpente', 'Toiture'], Statut: ['En cours', 'À faire', 'À faire'], Debut: [D('2026-12-20'), D('2026-12-22'), D('2026-12-30')], Echeance: [D('2026-12-24'), D('2026-12-23'), D('2026-12-31')], Predecesseurs: [null, ['L', 1], ['L', 2]] } });
+    const mapping = { titre: 'Titre', statut: 'Statut', debut: 'Debut', echeance: 'Echeance', predecesseurs: 'Predecesseurs' };
+    const lignes = ['Chantier', 'Marketing'].map(nom => versLigne({ nom, source: nom === 'Chantier' ? 'Chantier' : 'Marketing', mapping }, 1798000000));
+    const projets = { id: 'Tuesday_Projects', colonnes: COLONNES_PROJETS.map(([id, type]) => ({ id, type })), lignes: Object.fromEntries(COLONNES_PROJETS.map(([id]) => [id, lignes.map(l => l[id])])) };
+    return creerDocument(labo, { tables: [avecDeps('Chantier'), avecDeps('Marketing'), projets], tableWidget: 'Chantier' }).then(async doc => ({ doc, cadre: await ouvrir(labo, doc) }));
+  };
+
+  await essai('décaler les suivantes dans Grist : les dates de la suivante s\'écrivent en une demande, Ctrl+Z les remet', async () => {
+    const { doc, cadre } = await deuxProjets();
+    await cadre.waitForSelector('.tu-ligne[data-id="1"]');
+    await cadre.locator('.tu-ligne[data-id="1"]').focus();
+    await page.keyboard.press('Enter');
+    await cadre.waitForSelector('[data-geste="decaler-suivantes"]');
+    assert.match(await cadre.textContent('[data-geste="decaler-suivantes"]'), /\(1\)/, 'seule la charpente doit bouger : la toiture commence déjà bien après');
+    const dates = async id => { const r = (await doc.api.table(doc.id, 'Chantier')).find(x => x.id === id); return `${r.fields.Debut}/${r.fields.Echeance}`; };
+    await cadre.click('[data-geste="decaler-suivantes"]');
+    await pollEgal(() => dates(2), `${D('2026-12-25')}/${D('2026-12-26')}`);
+    assert.equal(await dates(3), `${D('2026-12-30')}/${D('2026-12-31')}`, 'la toiture commence après la nouvelle fin de la charpente : elle ne bouge pas');
+    await page.keyboard.press('Control+z');
+    await pollEgal(() => dates(2), `${D('2026-12-22')}/${D('2026-12-23')}`);
+  });
+
+  await essai('mon travail et point d\'équipe dans Grist : les deux projets sont lus sans rien écrire, un projet s\'ouvre depuis la page, le point se montre', async () => {
+    const { doc, cadre } = await deuxProjets();
+    await cadre.waitForSelector('.tu-ligne[data-id="1"]');
+    const avant = JSON.stringify([await doc.api.table(doc.id, 'Chantier'), await doc.api.table(doc.id, 'Marketing'), await doc.api.table(doc.id, 'Tuesday_Projects')]);
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await cadre.waitForSelector('[data-bloc="sans-personne"]');
+    assert.equal(await cadre.locator('[data-bloc="sans-personne"] [data-geste="travail-ouvrir-projet"]').count(), 2, 'sans adresse ni « Je suis… », les deux projets le disent');
+    await shot(cadre, 'mon-travail');
+    await cadre.locator('[data-geste="travail-ouvrir-projet"]', { hasText: 'Marketing' }).click();
+    await cadre.waitForSelector('.tu-tableau');
+    assert.equal(await cadre.textContent('.tu-projet-nom'), 'Marketing');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Point d\'équipe' }).click();
+    await cadre.waitForSelector('.tu-point [data-rubrique]');
+    assert.equal(await cadre.locator('[data-rubrique]').count(), 5);
+    assert.match(await cadre.textContent('[data-chiffres="oui"]'), /3 tâches/);
+    await shot(cadre, 'point');
+    assert.equal(JSON.stringify([await doc.api.table(doc.id, 'Chantier'), await doc.api.table(doc.id, 'Marketing'), await doc.api.table(doc.id, 'Tuesday_Projects')]), avant, 'rien n\'a été écrit');
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);
