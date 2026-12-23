@@ -67,6 +67,7 @@ function ligneTache(app, ligne, cols, actions, ordre) {
 // Le contexte qu'une tâche ajoutée dans ce groupe reçoit : le statut, la priorité, le responsable ou le groupe de la section.
 function contexteGroupe(app, groupe) {
   const par = app.reglages.regroupement;
+  if (groupe.sans && par === 'statut') return { statut: '' }; // ajoutée sous « Sans statut » : elle y reste
   if (groupe.sans || par === 'aucun' || groupe.cle === undefined) return {};
   if (par === 'statut' || par === 'priorite' || (par === 'groupe' && app.colonne('groupe') && app.colonne('groupe').type === 'Choice')) return { [par]: groupe.cle };
   if (par === 'responsable') return { responsable: app.colonne('responsable')?.type.startsWith('RefList') ? [groupe.cle] : groupe.cle };

@@ -1,6 +1,7 @@
 // Menu flottant ancré à un bouton : liste d'éléments (choix simple, cases à cocher, séparateurs), clavier (flèches, Entrée, Échap), fermeture au clic ailleurs. Un seul menu à la fois.
 import { h } from '../../kit/js/dom.js';
 import { Layers } from '../../kit/js/layers.js';
+import { icone } from './icones.js';
 
 let ouvert = null;
 
@@ -25,6 +26,13 @@ function placer(el, ancre) {
   el.style.setProperty('top', `${Math.max(4, Math.min(haut, window.innerHeight - hauteur - 4))}px`);
 }
 
+// Un groupe replié (`enfants`) : une ligne qui les montre d'un clic ; un seul ouvert à la fois, pour que le menu tienne sans défiler.
+function enteteRepli(item, deplie, basculer) {
+  const ouvertIci = deplie === item.cle;
+  return h('button', { type: 'button', class: 'tu-menu-item tu-menu-repli', role: 'menuitem', tabindex: '-1', 'aria-expanded': String(ouvertIci), dataset: { repli: item.cle }, on: { click: () => basculer(item.cle) } },
+    icone(ouvertIci ? 'bas' : 'droite', 12), h('span', { class: 'tu-menu-texte' }, item.label), item.aide ? h('span', { class: 'tu-menu-aide' }, item.aide) : null);
+}
+
 function ligne(item, choisir) {
   if (item.separateur) return h('div', { class: 'tu-menu-sep', role: 'separator' });
   if (item.titre) return h('div', { class: 'tu-menu-titre gf-section-title' }, item.titre);
@@ -47,7 +55,18 @@ export function ouvrirMenu(ancre, items, onChoix, { gardeOuvert = false, large =
   if (dejaCeluiLa) return;
   const liste = () => (typeof items === 'function' ? items() : items);
   const el = h('div', { class: `tu-menu${large ? ' est-large' : ''}`, role: 'menu', 'aria-label': etiquette || null });
-  const remplir = () => el.replaceChildren(...liste().map(i => ligne(i, choisir)));
+  let deplie = null;
+  const basculer = cle => {
+    deplie = deplie === cle ? null : cle;
+    remplir();
+    el.querySelector(`[data-repli="${cle}"]`)?.focus();
+    placer(el, ancre);
+  };
+  const remplir = () => el.replaceChildren(...liste().flatMap(i => {
+    if (!i.enfants) return [ligne(i, choisir)];
+    const entete = enteteRepli(i, deplie, basculer);
+    return deplie === i.cle ? [entete, ...i.enfants.map(enfant => { const l = ligne(enfant, choisir); l.classList.add('est-enfant'); return l; })] : [entete];
+  }));
   function choisir(item) {
     onChoix(item);
     if (!gardeOuvert) { fermerMenu(); return; }

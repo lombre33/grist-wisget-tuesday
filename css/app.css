@@ -25,7 +25,7 @@ button { cursor: pointer; }
 .tu-vues { flex: none; border-bottom: 0; overflow: visible; align-self: stretch; margin-block: -4px; } /* les onglets prennent toute la hauteur de la barre : le soulignement est au ras du bord */
 .tu-vues .gf-tab { display: inline-flex; align-items: center; gap: 6px; height: auto; margin: 0; padding: 0 8px; }
 .tu-annuler { display: inline-flex; flex: none; gap: 2px; }
-.tu-app .gf-greyed, .tu-menu .gf-greyed { border-width: var(--bw, 1px); }
+.tu-app .gf-greyed, .tu-menu .gf-greyed { border: var(--bw, 1px) dashed var(--text-muted); } /* même les contrôles sans bord (« border: 0 ») prennent le pointillé */
 .tu-menu-item.gf-greyed { margin-block: 1px; }
 .tu-suppression #pp-dialog-modal .pp-modal-actions button.pp-modal-primary { background: transparent; color: var(--danger-ink); border-color: var(--danger); }
 .tu-suppression #pp-dialog-modal .pp-modal-actions button:not(.pp-modal-primary) { order: 1; }
@@ -46,7 +46,7 @@ button { cursor: pointer; }
 .tu-barre:has(.tu-recherche:focus-within, .tu-recherche.est-remplie) .gf-tab.est-nomme .tu-onglet-texte { display: none; } /* la recherche ouverte prend la place */
 
 /* ---------- Menus ---------- */
-.tu-menu { position: fixed; z-index: var(--z-menu); min-width: 190px; max-width: 320px; max-height: min(70vh, 380px); overflow: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md, 10px); box-shadow: var(--shadow-float); padding: 4px; }
+.tu-menu { position: fixed; z-index: var(--z-menu); min-width: 190px; max-width: 320px; max-height: min(calc(100vh - 8px), 420px); overflow: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md, 10px); box-shadow: var(--shadow-float); padding: 4px; }
 .tu-menu.est-large { min-width: 230px; }
 .tu-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: var(--radius-xs, 6px); padding: 6px 8px; }
 .tu-menu-item:hover, .tu-menu-item:focus-visible { background: var(--surface-sunken); outline: 0; }
@@ -55,6 +55,8 @@ button { cursor: pointer; }
 .tu-menu-texte { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tu-menu-aide { color: var(--text-muted); font-size: 12px; }
 .tu-menu-titre { padding: 6px 8px 2px; }
+.tu-menu-repli svg { flex: none; }
+.tu-menu-item.est-enfant { padding-left: 26px; }
 .tu-menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
 .tu-menu-case { width: 14px; height: 14px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-xs, 4px); flex: none; }
 .tu-menu-case.est-coche { background: var(--accent-solid); border-color: var(--accent-solid); box-shadow: inset 0 0 0 2px var(--surface); }

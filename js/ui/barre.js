@@ -17,7 +17,7 @@ function onglets(app) {
     return h('button', {
       type: 'button', role: 'tab', class: `gf-tab tu-onglet${actif ? ' est-actif' : ''}`, 'aria-selected': String(actif), 'aria-disabled': raison ? 'true' : null,
       title: raison ? t(raison) : t(`vue.${vue}`), dataset: { vue },
-      on: { click: () => (raison ? app.notifier({ cle: raison, type: 'info' }) : app.regler({ vue })) },
+      on: { click: () => (raison ? app.notifier({ cle: raison, type: 'info', relier: !app.lectureSeule }) : app.regler({ vue })) },
     }, icone(vue), h('span', { class: 'tu-onglet-texte' }, t(`vue.${vue}`)));
   }));
 }
@@ -38,11 +38,12 @@ function boutonFiltres(app) {
 function itemsAffichage(app) {
   const r = app.reglages;
   const role = (cle, v) => (v === 'aucun' || v === 'manuel' ? true : cle === 'tri' && v === 'echeance' ? Boolean(app.mapping.echeance || app.mapping.debut) : Boolean(app.mapping[v]));
-  const groupe = (titre, liste, cle) => [{ titre }, ...liste.map(v => {
+  // Trois réglages repliés, chacun avec sa valeur du moment : le menu tient dans le panneau.
+  const groupe = (titre, liste, cle) => ({ cle, label: titre, aide: t(`${cle}.${r[cle]}`), enfants: liste.map(v => {
     const ok = role(cle, v);
     return { label: t(`${cle}.${v}`), valeur: [cle, v], actif: r[cle] === v, coche: r[cle] === v, grise: !ok, raison: ok ? null : t('raison.relier', { role: t(`role.${v === 'echeance' ? 'echeance' : v}`) }) };
-  })];
-  return [...itemsVues(app), ...groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), { separateur: true }, ...groupe(t('affichage.trier'), TRIS, 'tri'), { separateur: true }, ...groupe(t('affichage.colorier'), COLORIER, 'colorier')];
+  }) });
+  return [...itemsVues(app), groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), groupe(t('affichage.trier'), TRIS, 'tri'), groupe(t('affichage.colorier'), COLORIER, 'colorier')];
 }
 
 // Les vues enregistrées par l'équipe, en tête du menu : un clic applique ses réglages ; on enregistre l'affichage en cours, ou on retire la vue qu'il montre.

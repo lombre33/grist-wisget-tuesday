@@ -395,7 +395,8 @@ async function essai(nom, fn) {
 
   await essai('Garder pour l\'équipe : accord nommant ce qui est créé, puis le projet est enregistré', async () => {
     const p = await page();
-    await p.click('[data-geste="garder"]');
+    assert.equal(await p.locator('.tu-bandeau').count(), 0, 'après « Plus tard », plus de bandeau : une seule demande');
+    await p.click('.tu-projet'); await p.click('.tu-menu-item:has-text("Garder pour l\'équipe")');
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForSelector('#pp-dialog-modal:not([hidden]) .pp-dialog-message:not([hidden])');
@@ -403,7 +404,8 @@ async function essai(nom, fn) {
     assert.match(await p.textContent('#pp-dialog-modal .tu-details'), /Tuesday_Projects/);
     await p.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
     await p.waitForFunction(() => window.__tuesday.projets.length === 1);
-    await p.waitForSelector('[data-geste="garder"]', { state: 'detached' });
+    await p.click('.tu-projet'); await p.waitForSelector('.tu-menu');
+    assert.equal(await p.locator('.tu-menu-item:has-text("Garder pour l\'équipe")').count(), 0, 'gardé : l\'entrée disparaît');
     await p.context().close();
   });
 
@@ -745,7 +747,7 @@ async function essai(nom, fn) {
     await shot(p, 'type-fiche');
     await p.keyboard.press('Escape');
     await p.click('.tu-barre button[title="Filtres"]');
-    await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await p.click('.tu-menu [data-repli="types"]'); await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => document.querySelectorAll('.tu-ligne[data-id]:not(.est-contexte)').length === 2);
     await shot(p, 'type-filtre');
@@ -1066,7 +1068,9 @@ async function essai(nom, fn) {
     const p = await page();
     await p.click('[data-geste="reglages"]');
     const textes = await p.locator('.tu-menu-item, .tu-menu-titre').allTextContents();
-    for (const attendu of ['Je suis', 'Français', 'English', 'Automatiser', 'Crédits']) assert.ok(textes.some(x => x.includes(attendu)), attendu);
+    for (const attendu of ['Pour moi', 'Je suis', 'Langue', 'Thème', 'Pour ce document', 'Table et colonnes', 'Automatiser', 'Crédits']) assert.ok(textes.some(x => x.includes(attendu)), attendu);
+    await p.click('.tu-menu [data-repli="langue"]');
+    for (const langue of ['Français', 'English']) assert.equal(await p.locator('.tu-menu-item.est-enfant', { hasText: langue }).count(), 1, langue);
     assert.equal(await p.locator('.tu-menu-item').filter({ hasText: 'Automatiser' }).getAttribute('aria-disabled'), 'true');
     await p.locator('.tu-menu-item').filter({ hasText: 'Crédits' }).click();
     const credits = await p.textContent('#pp-dialog-message');
@@ -1286,6 +1290,9 @@ async function essai(nom, fn) {
     const releve = q => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).map(e => { const c = getComputedStyle(e); return { nom: e.textContent.trim() || e.getAttribute('aria-label'), bord: c.borderTopStyle, largeur: parseFloat(c.borderTopWidth), opacite: c.opacity, grise: e.classList.contains('gf-greyed') }; }), q);
     const controle = (liste, ou) => { assert.ok(liste.length > 0, `${ou} : aucun contrôle grisé à vérifier`); for (const e of liste) assert.deepEqual([e.grise, e.bord, e.largeur > 0, e.opacite], [true, 'dashed', true, '1'], `${ou} : ${e.nom}`); };
     controle(await releve('.tu-barre [aria-disabled="true"]'), 'barre'); // Rétablir : rien à rétablir
+    await p.click('.tu-roue');
+    controle(await releve('.tu-menu [aria-disabled="true"]'), 'menu');
+    await p.keyboard.press('Escape');
     await p.evaluate(() => { window.__tuesday.port.lectureSeule = true; window.__tuesday.emettre(); });
     await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche [aria-disabled="true"]');
     controle(await releve('.tu-fiche button[aria-disabled="true"]:not(.tu-pastille):not(.tu-cellule-bouton):not(.tu-case)'), 'fiche en lecture seule');
@@ -1369,6 +1376,112 @@ async function essai(nom, fn) {
     const resume = await q.textContent('[data-carte="existante"]');
     assert.doesNotMatch(resume, /(Titre|Statut|Échéance) : \1/);
     await q.context().close();
+  });
+
+  // ---- Audit de l'interface, lot 4 : les parcours et les quatre défauts ----
+  await essai('première ouverture : une seule fenêtre à la fois, sans message derrière ; « Plus tard » ne laisse pas de bandeau, même à la réouverture', async () => {
+    const p = await page({ ouvrir: false });
+    await p.click('[data-geste="mep-principal"]');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden])');
+    assert.equal(await p.locator('.tu-etat').count(), 0, 'pas de message derrière la fenêtre');
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => window.__tuesday.pret); await p.waitForSelector('.tu-ligne[data-id]');
+    assert.equal(await p.locator('.tu-bandeau').count(), 0);
+    assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('.plustard'))), true, 'retenu par ce navigateur');
+    await p.context().close();
+  });
+
+  await essai('défaut : un clic sur une date du tableau ouvre la saisie de la date, pas la fiche', async () => {
+    const p = await page();
+    await p.click('.tu-ligne[data-id="3"] .tu-col-date .tu-date');
+    await p.waitForSelector('.tu-ligne[data-id="3"] input[type="date"]');
+    await p.click('.tu-ligne[data-id="3"] input[type="date"]');
+    assert.equal(await p.locator('.tu-fiche').count(), 0);
+    await p.context().close();
+  });
+
+  await essai('défaut : Échap dans la saisie de date de la fiche la referme sans erreur', async () => {
+    const p = await page();
+    const erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
+    await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche');
+    await p.click('.tu-fiche .tu-date >> nth=0'); await p.waitForSelector('.tu-fiche input[type="date"]');
+    await p.locator('.tu-fiche input[type="date"]').press('Escape');
+    if (await p.locator('.tu-fiche input[type="date"]').count()) await p.locator('.tu-fiche input[type="date"]').press('Escape'); // le sélecteur natif prend le premier Échap
+    await p.waitForSelector('.tu-fiche input[type="date"]', { state: 'detached' });
+    assert.equal(await p.locator('.tu-fiche').count(), 1, 'la fiche reste ouverte');
+    assert.deepEqual(erreurs, []);
+    await p.context().close();
+  });
+
+  await essai('défaut : l\'ajout rapide et le « + » donnent le même statut ; sous « Sans statut », la tâche y reste', async () => {
+    const p = await page();
+    const dernier = () => p.evaluate(() => { const a = window.__tuesday; return a.taches.reduce((m, x) => (x.id > m.id ? x : m)); });
+    await p.fill('.tu-ligne-ajout [data-ajout]', 'Par le champ'); await p.press('.tu-ligne-ajout [data-ajout]', 'Enter');
+    await p.waitForFunction(() => window.__tuesday.taches.some(x => x.titre === 'Par le champ'));
+    const premier = await p.evaluate(() => window.__tuesday.premierStatut());
+    assert.equal((await dernier()).statut, premier);
+    await p.click('[data-geste="nouvelle"]'); await p.waitForSelector('.tu-fiche');
+    assert.equal((await dernier()).statut, premier);
+    await p.context().close();
+  });
+
+  await essai('défaut : sans accès, l\'écran dit qu\'il manque l\'accès et comment faire, pas « Aucune tâche »', async () => {
+    const p = await page({ demo: 'vide', ouvrir: false });
+    await p.click('[data-geste="mep-plus-tard"]');
+    await p.evaluate(() => { window.__tuesday.attenteAcces = true; window.__tuesday.emettre(); });
+    await p.waitForSelector('.gf-empty-title:has-text("accès")');
+    await p.click('[data-geste="voir-acces"]'); await p.waitForSelector('.tu-mep-pas');
+    await p.context().close();
+  });
+
+  await essai('onglet grisé : le message propose « Relier une colonne », qui ouvre l\'étape des colonnes', async () => {
+    const p = await page();
+    await p.evaluate(() => { window.__tuesday.mapping = { ...window.__tuesday.mapping, statut: null }; window.__tuesday.emettre(); });
+    await p.waitForSelector('.tu-onglet[data-vue="kanban"][aria-disabled="true"]');
+    await p.click('.tu-onglet[data-vue="kanban"]', { force: true });
+    await p.click('.tu-etat [data-geste="relier"]');
+    await p.waitForSelector('.tu-roles');
+    assert.equal(await p.locator('.tu-role[data-role="statut"]').count(), 1);
+    await p.context().close();
+  });
+
+  await essai('page : #grist-theme est un <template> posé avant le script de Grist', async () => {
+    const source = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
+    const cible = source.indexOf('<template id="grist-theme"></template>');
+    assert.ok(cible > 0 && cible < source.indexOf('grist-plugin-api.js"></script>'));
+  });
+
+  await essai('menus : filtres et réglages tiennent dans le panneau de 400 px sans défiler, groupes repliés, un seul ouvert à la fois', async () => {
+    const p = await page();
+    const tient = () => p.evaluate(() => { const m = document.querySelector('.tu-menu'); const r = m.getBoundingClientRect(); return { defile: m.scrollHeight - m.clientHeight, dedans: r.top >= 0 && r.bottom <= innerHeight }; });
+    await p.click('.tu-barre button[title="Filtres"]');
+    assert.deepEqual(await tient(), { defile: 0, dedans: true }, 'filtres repliés');
+    await p.click('.tu-menu [data-repli="priorites"]');
+    await p.click('.tu-menu [data-repli="statuts"]');
+    assert.equal(await p.locator('.tu-menu [aria-expanded="true"]').count(), 1);
+    await p.locator('.tu-menu-item.est-enfant', { hasText: 'En cours' }).click();
+    assert.equal(await p.textContent('.tu-menu [data-repli="statuts"] .tu-menu-aide'), '1', 'le nombre de cases cochées se lit sur la ligne repliée');
+    await p.keyboard.press('Escape');
+    await p.click('.tu-barre button[title="Affichage"]');
+    assert.deepEqual(await tient(), { defile: 0, dedans: true }, 'affichage');
+    await p.click('.tu-menu [data-repli="tri"]'); await p.locator('.tu-menu-item.est-enfant', { hasText: 'Échéance' }).click();
+    await p.waitForFunction(() => window.__tuesday.reglages.tri === 'echeance');
+    await p.keyboard.press('Escape');
+    await p.click('.tu-roue');
+    assert.deepEqual(await tient(), { defile: 0, dedans: true }, 'réglages');
+    await p.click('.tu-menu .tu-menu-item:has-text("Table et colonnes")');
+    await p.waitForSelector('#tu-mep .tu-mep-box', { state: 'visible' });
+    await p.context().close();
+  });
+
+  await essai('dans GFS : le thème est grisé comme la langue, avec sa raison ; pas de titre « Je suis… » sans personne', async () => {
+    const p = await page();
+    const themes = await p.evaluate(async () => { const { elementsReglages } = await import('./js/ui/menu-reglages.js'); const groupe = elementsReglages(window.__tuesday, true).find(x => x.cle === 'theme');
+      return groupe.enfants.map(e => [e.grise, /se choisit dans Grist Factory Suite/.test(e.raison.replace('{nom.suite}', 'Grist Factory Suite'))]); });
+    assert.deepEqual(themes, [[true, true], [true, true], [true, true]]);
+    await p.evaluate(() => { const a = window.__tuesday; a.mapping = { ...a.mapping, responsable: null }; a.emettre(); });
+    await p.click('.tu-roue'); await p.waitForSelector('.tu-menu');
+    assert.equal(await p.locator('.tu-menu [data-repli="moi"]').count(), 0);
+    await p.context().close();
   });
 
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {

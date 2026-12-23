@@ -4,7 +4,7 @@ import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { ModalBase } from '../../kit/js/modal-base.js';
 import { TABLE_PROJETS } from '../core/projet.js';
-import { demanderGarde } from './accord.js';
+import { demanderGarde, remettreGarde } from './accord.js';
 import { icone } from './icones.js';
 import { figure } from './figures.js';
 import { ROLES, accepte } from '../core/mapping.js';
@@ -109,7 +109,9 @@ function etapeAcces() {
 // table reste mémorisée par le navigateur seulement, et la mise en place reviendra quand il oubliera.
 async function proposerMemoire(app) {
   if (!app.pret || app.projet || app.lectureSeule) return;
+  if (app.message?.cle === 'mep.pret') { app.message = null; app.emettre('message'); } // une seule chose à la fois : la fenêtre
   if (await demanderGarde({ tableExiste: Boolean(app.modele.tables[TABLE_PROJETS]) })) await app.enregistrerProjet(app.source);
+  else remettreGarde(app);
 }
 
 let enCours = false;

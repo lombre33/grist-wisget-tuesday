@@ -14,6 +14,10 @@ export function ecranVide({ nom, titre, texte, action }) {
 
 // Aucune tâche (ou aucune qui passe les filtres) : le même écran au Tableau et à la Chronologie.
 export function videTaches(app, actions, nom) {
+  if (app.attenteAcces) {
+    const voir = h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'voir-acces' }, on: { click: () => app.demanderMiseEnPlace({ etape: 'acces' }) } }, t('vide.accesBouton'));
+    return ecranVide({ nom: 'cadenas', titre: 'vide.acces', texte: 'vide.accesPhrase', action: voir });
+  }
   if (app.taches.length > 0) {
     const effacer = h('button', { type: 'button', class: 'gf-btn tu-btn', on: { click: () => actions.effacerFiltres() } }, t('filtre.effacer'));
     return ecranVide({ nom: 'filtre', titre: 'vide.filtres', texte: 'vide.filtresPhrase', action: effacer });

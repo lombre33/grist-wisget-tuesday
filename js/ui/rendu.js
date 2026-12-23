@@ -26,6 +26,7 @@ import { TABLE_COMMENTAIRES, COLONNES_COMMENTAIRES } from '../core/commentaires.
 import { FILTRES_VIDES } from '../core/regroupement.js';
 import { TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
+import { valeursParDefaut } from './ajout.js';
 import { demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
@@ -63,6 +64,7 @@ function toast(app) {
   if (!m) return null;
   return h('div', { class: `tu-etat est-${m.type}`, role: m.type === 'erreur' ? 'alert' : 'status', dataset: { message: m.id } },
     h('span', { class: 'tu-etat-texte' }, texteMessage(m), m.detail && m.type === 'erreur' ? h('small', null, ` (${m.detail})`) : null),
+    m.relier ? h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn tu-etat-annuler', dataset: { geste: 'relier' }, on: { click: () => { app.message = null; app.demanderMiseEnPlace({ etape: 'colonnes', choix: 'existante', table: app.source, mapping: app.mapping }); app.emettre(); } } }, t('raison.relierBouton')) : null,
     m.annulable && app.historique.peutAnnuler ? h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn tu-etat-annuler', dataset: { geste: 'annuler-toast' }, on: { click: () => app.annuler() } }, t('barre.annuler')) : null,
     h('button', { type: 'button', class: 'gf-btn gf-btn-sm gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), on: { click: () => { app.message = null; app.emettre('message'); } } }, icone('croix', 14)));
 }
@@ -110,7 +112,7 @@ export function monter(racine, app) {
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
-    const valeurs = { titre: t('champ.nouvelle'), ...(app.mapping.statut ? { statut: app.premierStatut() } : {}), ...contexte };
+    const valeurs = { titre: t('champ.nouvelle'), ...valeursParDefaut(app), ...contexte };
     const id = await app.ajouter(valeurs, t('msg.ajoutee'));
     if (id && fiche) { app.selection = id; focusPending = 'fiche:titre'; app.emettre(); }
   }
@@ -179,12 +181,14 @@ export function monter(racine, app) {
       { label: t('route.menu'), valeur: ['route'], grise: Boolean(app.raisonRoute), raison: app.raisonRoute ? t(app.raisonRoute) : null },
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
+      ...(app.projet ? [] : [{ label: t('garder.bouton'), valeur: ['garder'], grise: !app.pret || app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : app.pret ? null : t('mep.bandeau') }]),
       { label: t('projet.autreTable'), valeur: ['tables'] },
       { label: t('projet.depuisModele'), valeur: ['modele'], grise: app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : null },
     ];
     ouvrirMenu(ancre, items, async it => {
       const [type, v] = it.valeur;
       if (type === 'projet') await app.ouvrirProjet(v);
+      else if (type === 'garder') await garder();
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
       else if (type === 'modele') app.demanderMiseEnPlace({ etape: 'table', choix: 'creer', modele: 'comites', exemples: true });
       else if (type === 'travail') await app.ouvrirTravail();

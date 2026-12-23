@@ -126,6 +126,7 @@ export const TEXTES = {
   'cal.indisponibleTitre': { fr: 'Calendrier indisponible', en: 'Calendar unavailable' }, 'cal.indisponible': { fr: 'Le calendrier n\'a pas pu se charger. Rechargez la page ; les autres vues restent disponibles.', en: 'The calendar could not be loaded. Reload the page; the other views are still available.' },
 
   'vide.taches': { fr: 'Aucune tâche pour l\'instant.', en: 'No tasks yet.' }, 'vide.filtres': { fr: 'Aucune tâche ne correspond.', en: 'No task matches.' },
+  'vide.acces': { fr: 'Tuesday n\'a pas encore accès au document', en: 'Tuesday does not have access to the document yet' }, 'vide.accesPhrase': { fr: 'Vos tâches s\'afficheront dès que Grist aura accordé l\'accès complet.', en: 'Your tasks will show once Grist grants full access.' }, 'vide.accesBouton': { fr: 'Voir comment faire', en: 'Show me how' },
   'vide.tachesPhrase': { fr: 'Ajoutez la première : elle apparaîtra dans toutes les vues.', en: 'Add the first one: it will show in every view.' }, 'vide.filtresPhrase': { fr: 'La recherche ou les filtres cachent toutes les tâches.', en: 'The search or the filters hide every task.' },
 
   'msg.type': { fr: 'Type changé', en: 'Type changed' },
@@ -144,11 +145,13 @@ export const TEXTES = {
   'raison.statut': { fr: 'Reliez une colonne de statut pour voir le Kanban.', en: 'Link a status column to see the Kanban.' }, 'raison.dates': { fr: 'Reliez une colonne de date (début ou échéance) pour voir les dates.', en: 'Link a date column (start or due date) to see dates.' },
   'raison.ordre': { fr: 'Reliez une colonne Ordre (numérique) pour réordonner à la main.', en: 'Link a numeric Order column to reorder by hand.' }, 'raison.triManuel': { fr: 'Passez le tri en « Ordre manuel » pour réordonner.', en: 'Switch sorting to "Manual order" to reorder.' },
   'raison.relier': { fr: 'Reliez une colonne « {role} ».', en: 'Link a "{role}" column.' }, 'raison.termine': { fr: 'Aucun statut « terminé » n\'existe dans cette colonne.', en: 'There is no "done" status in this column.' },
+  'raison.relierBouton': { fr: 'Relier une colonne', en: 'Link a column' },
   'raison.statutDansGrist': { fr: 'Les statuts se nomment dans Grist (menu de la colonne). Ils apparaissent ici aussitôt.', en: 'Statuses are named in Grist (column menu). They appear here right away.' },
 
-  'projet.projets': { fr: 'Projets', en: 'Projects' }, 'projet.autreTable': { fr: 'Ouvrir une autre table…', en: 'Open another table…' }, 'projet.jeSuis': { fr: 'Je suis…', en: 'I am…' }, 'projet.personne': { fr: 'Personne', en: 'Nobody' }, 'projet.reconnue': { fr: 'Votre adresse vous reconnaît : ce choix ne sert que sans elle.', en: 'Your address identifies you: this choice is only used without it.' },
-  'projet.apparence': { fr: 'Langue et thème', en: 'Language and theme' }, 'projet.langueGfs': { fr: 'La langue se choisit dans {nom.suite}.', en: 'The language is chosen in {nom.suite}.' },
+  'projet.projets': { fr: 'Projets', en: 'Projects' }, 'projet.autreTable': { fr: 'Ouvrir une autre table…', en: 'Open another table…' }, 'projet.jeSuis': { fr: 'Je suis…', en: 'I am…' }, 'projet.personne': { fr: 'Personne', en: 'Nobody' }, 'projet.reconnue': { fr: 'Votre adresse vous reconnaît : ce choix ne sert que sans elle.', en: 'Your address identifies you: this choice is only used without it.' }, 'projet.themeGfs': { fr: 'Le thème se choisit dans {nom.suite}.', en: 'The theme is chosen in {nom.suite}.' }, 'projet.langueGfs': { fr: 'La langue se choisit dans {nom.suite}.', en: 'The language is chosen in {nom.suite}.' },
   'projet.clair': { fr: 'Thème clair', en: 'Light theme' }, 'projet.sombre': { fr: 'Thème sombre', en: 'Dark theme' }, 'projet.systeme': { fr: 'Thème du système', en: 'System theme' },
+  'reglages.pourMoi': { fr: 'Pour moi', en: 'For me' }, 'reglages.pourDocument': { fr: 'Pour ce document', en: 'For this document' }, 'reglages.colonnes': { fr: 'Table et colonnes…', en: 'Table and columns…' },
+  'projet.langue': { fr: 'Langue', en: 'Language' }, 'projet.theme': { fr: 'Thème', en: 'Theme' },
   'reglages.titre': { fr: 'Réglages', en: 'Settings' }, 'reglages.credits': { fr: 'Crédits', en: 'Credits' }, 'reglages.version': { fr: 'Version', en: 'Version' }, 'reglages.auteur': { fr: 'Auteur', en: 'Author' }, 'reglages.site': { fr: 'Site', en: 'Website' }, 'reglages.licence': { fr: 'Licence', en: 'License' }, 'reglages.logo': { fr: 'Grist Factory', en: 'Grist Factory' },
   'projet.aPropos': { fr: 'À propos', en: 'About' }, 'projet.version': { fr: 'Version {version} · {mode}', en: 'Version {version} · {mode}' },
 

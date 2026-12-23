@@ -202,7 +202,7 @@ const taches = {
   await essai('Garder pour l\'équipe : Tuesday_Projects créée après accord, identifiant réel relu, projet retrouvé à la réouverture', async () => {
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre);
-    await cadre.click('[data-geste="garder"]');
+    await cadre.click('.tu-projet'); await cadre.click('.tu-menu-item:has-text("Garder pour l\'équipe")');
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
     await cadre.fill('#pp-dialog-modal input', 'Lancement');
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');

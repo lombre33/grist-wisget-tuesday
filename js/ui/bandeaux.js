@@ -2,6 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
+import { gardeRemise, remettreGarde } from './accord.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -13,8 +14,8 @@ export function bandeauMiseEnPlace(app) {
 }
 
 export function bandeauGarder(app, actions) {
-  if (!app.pret || app.projet || app.lectureSeule || app.bandeauFerme) return null;
+  if (!app.pret || app.projet || app.lectureSeule || gardeRemise(app)) return null;
   return h('div', { class: 'tu-bandeau', role: 'status' }, icone('info', 14), h('span', { class: 'tu-bandeau-texte' }, app.port.mode === 'demo' ? `${t('demo.titre')} · ${t('demo.explique')}` : t('garder.texte')),
     h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'garder' }, on: { click: () => actions.garder() } }, t('garder.bouton')),
-    h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn', on: { click: () => { app.bandeauFerme = true; app.emettre(); } } }, t('garder.plusTard')));
+    h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn', on: { click: () => remettreGarde(app) } }, t('garder.plusTard')));
 }

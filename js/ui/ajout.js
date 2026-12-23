@@ -10,6 +10,8 @@ const t = (cle, vars) => I18n.t(cle, vars);
 export const provisoires = app => (app.ajoutsProvisoires ??= new Map());
 
 // Le titre provisoire déjà écrit pour ce champ, ou null : ce que `fermer` ne doit pas redemander.
+// Une tâche neuve prend le premier statut, quel que soit le chemin ; le contexte (colonne, groupe) l'emporte.
+export const valeursParDefaut = app => (app.mapping?.statut ? { statut: app.premierStatut() } : {});
 export const titreEcrit = (app, champ) => provisoires(app).get(champ.dataset.ajout)?.titre ?? null;
 
 export function lierAjout(champ, { app, actions, cle, valeurs, minuteur, arreter }) {
@@ -18,7 +20,7 @@ export function lierAjout(champ, { app, actions, cle, valeurs, minuteur, arreter
     const etat = provisoires(app).get(cle);
     if (!titre || !app.pret || app.lectureSeule) return;
     if (etat) { if (etat.titre !== titre && await app.modifier(etat.id, { titre }, t('msg.titre'))) etat.titre = titre; return; }
-    const id = await app.ajouter({ titre, ...valeurs() }, t('msg.ajoutee'));
+    const id = await app.ajouter({ titre, ...valeursParDefaut(app), ...valeurs() }, t('msg.ajoutee'));
     if (id) provisoires(app).set(cle, { id, titre });
   };
   const frappe = creerFrappe({ lire: () => champ.value, ecrire, suivre: d => { app.occupe += d; }, minuteur, arreter });
@@ -46,7 +48,7 @@ export function lierAjout(champ, { app, actions, cle, valeurs, minuteur, arreter
     frappe.annuler();
     actions.garderFocus(cle);
     await frappe.apres(async () => {
-      if (!app.pret) { await app.ajouter({ titre: titre.trim(), ...valeurs() }, t('msg.ajoutee')); return; } // avant la mise en place : la tâche attend (tacheEnAttente)
+      if (!app.pret) { await app.ajouter({ titre: titre.trim(), ...valeursParDefaut(app), ...valeurs() }, t('msg.ajoutee')); return; } // avant la mise en place : la tâche attend (tacheEnAttente)
       await ecrire(titre);
       provisoires(app).delete(cle);
     });

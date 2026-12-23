@@ -20,11 +20,17 @@ function items(app) {
   const moiOk = app.moi !== null;
   sortie.push({ label: t('filtre.mes'), valeur: ['mesTaches'], coche: f.mesTaches, grise: !moiOk, raison: moiOk ? null : t('filtre.mesRaison'), aide: moiOk ? null : t('filtre.jeSuis') });
   sortie.push({ label: t('filtre.retard'), valeur: ['retard'], coche: f.retard });
-  if (app.mapping.statut) sortie.push({ separateur: true }, { titre: t('filtre.statuts') }, ...app.choix('statut').map(c => ({ label: c.valeur, valeur: ['statuts', c.valeur], coche: f.statuts.includes(c.valeur) })));
+  // Les listes de valeurs sont repliées, avec le nombre de cases cochées : le menu tient dans le panneau sans défiler.
+  const groupe = (cle, titre, choisis, enfants) => ({ cle, label: t(titre), aide: choisis.length ? String(choisis.length) : '', enfants });
+  const valeurs = (cle, liste, choisis) => liste.map(v => ({ label: v.label, valeur: [cle, v.valeur], coche: choisis.includes(v.valeur) }));
+  const duChoix = role => app.choix(role).map(c => ({ label: c.valeur, valeur: c.valeur }));
+  const groupes = [];
+  if (app.mapping.statut) groupes.push(groupe('statuts', 'filtre.statuts', f.statuts, valeurs('statuts', duChoix('statut'), f.statuts)));
   const gens = personnes(app);
-  if (app.mapping.responsable && gens.length) sortie.push({ separateur: true }, { titre: t('filtre.responsables') }, ...gens.map(g => ({ label: g.label, valeur: ['responsables', g.id], coche: f.responsables.includes(g.id) })));
-  if (app.mapping.priorite) sortie.push({ separateur: true }, { titre: t('filtre.priorites') }, ...app.choix('priorite').map(c => ({ label: c.valeur, valeur: ['priorites', c.valeur], coche: f.priorites.includes(c.valeur) })));
-  if (app.mapping.type) sortie.push({ separateur: true }, { titre: t('filtre.types') }, ...app.choix('type').map(c => ({ label: c.valeur, valeur: ['types', c.valeur], coche: f.types.includes(c.valeur) })));
+  if (app.mapping.responsable && gens.length) groupes.push(groupe('responsables', 'filtre.responsables', f.responsables, valeurs('responsables', gens.map(g => ({ label: g.label, valeur: g.id })), f.responsables)));
+  if (app.mapping.priorite) groupes.push(groupe('priorites', 'filtre.priorites', f.priorites, valeurs('priorites', duChoix('priorite'), f.priorites)));
+  if (app.mapping.type) groupes.push(groupe('types', 'filtre.types', f.types, valeurs('types', duChoix('type'), f.types)));
+  if (groupes.length) sortie.push({ separateur: true }, ...groupes);
   if (Object.entries(f).some(([k, v]) => k !== 'recherche' && (Array.isArray(v) ? v.length : v))) sortie.push({ separateur: true }, { label: t('filtre.effacer'), valeur: ['effacer'] });
   return sortie;
 }

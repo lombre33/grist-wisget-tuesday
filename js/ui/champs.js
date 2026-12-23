@@ -97,19 +97,23 @@ export function celluleDate(app, tache, role) {
   const texte = valeur ? etiquette(valeur, lang) : '—';
   const retard = role === 'echeance' && tache.enRetard;
   const bouton = h('button', { type: 'button', class: `tu-cellule-bouton tu-date${retard ? ' est-retard' : ''}${raison ? ' est-grisee' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ?? (retard ? t('champ.echeanceRetard') : t(`role.${role}`)), dataset: { champ: role },
-    on: { click: () => (raison ? app.notifier({ texte: raison, type: 'info' }) : editerDate(app, tache, role, bouton, valeur)) } },
+    on: { click: e => { e.stopPropagation(); if (raison) app.notifier({ texte: raison, type: 'info' }); else editerDate(app, tache, role, bouton, valeur); } } }, // la ligne n'ouvre pas la fiche
   retard ? icone('info', 12) : null, h('span', { class: 'tu-date-texte' }, texte), retard ? h('span', { class: 'tu-retard-texte' }, t('statut.retard')) : null);
   return bouton;
 }
 
 function editerDate(app, tache, role, bouton, valeur) {
   const champ = h('input', { type: 'date', class: 'tu-champ-date', value: valeur ?? '', 'aria-label': t(`role.${role}`) });
+  let fini = false; // retirer le champ lui fait perdre le focus : la sortie ne doit passer qu'une fois
   const fin = (commit) => {
+    if (fini) return;
+    fini = true;
     champ.replaceWith(bouton);
     app.enSaisie = null;
     if (commit && champ.value !== (valeur ?? '')) app.modifier(tache.id, { [role]: champ.value || null }, t('msg.date'));
     if (app.enAttente) app.rafraichir();
   };
+  champ.addEventListener('click', e => e.stopPropagation());
   champ.addEventListener('change', () => fin(true));
   champ.addEventListener('blur', () => fin(false));
   champ.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fin(false); } });
