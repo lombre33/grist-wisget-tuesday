@@ -265,6 +265,7 @@ const taches = {
     await shot(null, 'commentaires');
     await cadre.click('[data-geste="commentaire-retirer"]');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 0);
+    await cadre.waitForSelector('[data-geste="annuler"]:not([aria-disabled])'); // l'historique est prêt un instant après Grist
     await page.keyboard.press('Control+z');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 1);
   });
