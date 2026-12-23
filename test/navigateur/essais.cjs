@@ -161,7 +161,7 @@ async function essai(nom, fn) {
     await p.waitForSelector('.tu-menu-item');
     assert.equal(await p.locator('.tu-fiche').count(), 0, 'la fiche reste fermée');
     await p.keyboard.press('Escape');
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     await p.locator('.tu-fiche [data-champ="statut"] button, .tu-fiche button[data-champ="statut"]').first().click();
     await p.locator('.tu-menu-item', { hasText: 'En cours' }).click({ timeout: 3000 });
@@ -255,7 +255,8 @@ async function essai(nom, fn) {
     const dedans = await p.evaluate(() => { const l = document.querySelector('.tu-ch-auj').getBoundingClientRect(); return l.left >= 0 && l.left <= window.innerWidth; });
     assert.ok(dedans, 'la ligne du jour est dans le cadre à l\'ouverture');
     await shot(p, 'chronologie-clair');
-    await p.click('[data-zoom="annee"]');
+    await p.click('[data-geste="zoom"]');
+    await p.click('.tu-menu [data-valeur="annee"]');
     await p.waitForSelector('.tu-ch-entete .tu-ch-cel');
     assert.ok((await p.locator('.tu-ch-cel.est-haut').count()) >= 1);
     await p.context().close();
@@ -334,14 +335,14 @@ async function essai(nom, fn) {
 
   await essai('fiche : modifier le titre, Échap, sous-tâche ajoutée, suppression avec accord', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     await shot(p, 'fiche-clair');
     await p.fill('[data-focus="fiche:titre"]', 'Former toute l\'équipe'); await p.keyboard.press('Enter');
     await p.waitForFunction(() => window.__tuesday.tache(9).titre === 'Former toute l\'équipe');
     await p.fill('[data-ajout="sous:9"]', 'Réserver la salle'); await p.keyboard.press('Enter');
     await p.waitForFunction(() => window.__tuesday.taches.some(t => t.titre === 'Réserver la salle' && t.parentId === 9));
-    await p.click('.tu-fiche-pied .est-danger');
+    await p.click('.tu-fiche-tete [data-geste="supprimer"]');
     await p.waitForSelector('#pp-dialog-modal:not([hidden])');
     await p.click('#pp-dialog-modal .pp-modal-primary');
     await p.waitForFunction(() => window.__tuesday.tache(9) === null);
@@ -352,7 +353,7 @@ async function essai(nom, fn) {
 
   await essai('fiche : Échap la ferme', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     await p.locator('.tu-fiche-tete input').click();
     await p.keyboard.press('Escape');
@@ -418,7 +419,7 @@ async function essai(nom, fn) {
 
   await essai('entrées en attente de la suite : « Lier un fichier » (fiche) et « Automatiser… » (menu) grisées avec leur raison, jamais masquées', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     assert.equal(await p.getAttribute('[data-geste="lier"]', 'aria-disabled'), 'true');
     assert.ok((await p.getAttribute('[data-geste="lier"]', 'title')).length > 10);
@@ -476,7 +477,7 @@ async function essai(nom, fn) {
 
   await essai('fichiers liés : seule, la fiche montre « Aucun fichier lié » et « Lier un fichier » grisé avec sa raison', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     assert.match(await p.textContent('.tu-fiche-section:has([data-geste="lier"])'), /Aucun fichier lié/);
     assert.equal(await p.getAttribute('[data-geste="lier"]', 'aria-disabled'), 'true');
@@ -497,6 +498,7 @@ async function essai(nom, fn) {
     assert.equal(await p.locator('[data-conflit="oui"]').count(), 1);
     await p.click('.tu-fiche [data-champ="predecesseurs"]');
     await p.waitForSelector('.tu-menu [role^="menuitem"]');
+    assert.ok(await p.evaluate(() => { const m = document.querySelector('.tu-menu').getBoundingClientRect(); return m.top >= 0 && m.bottom <= innerHeight; }), 'le menu ouvert au milieu de la fiche reste entier dans le cadre');
     assert.ok((await p.locator('.tu-menu [role^="menuitem"]').count()) >= 10);
     await p.locator('.tu-menu [role^="menuitemcheckbox"]', { hasText: 'Livraison' }).click();
     await p.waitForFunction(() => window.__tuesday.tache(8).predecesseurs.includes(10));
@@ -516,7 +518,7 @@ async function essai(nom, fn) {
 
   await essai('commentaires : le fil est dans la fiche, le premier demande l\'accord pour créer la table, Ctrl + Entrée publie, le texte tapé survit à un rendu, on retire le sien, Annuler le remet', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="3"]').click();
+    await p.locator('.tu-ligne[data-id="3"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche [data-section="commentaires"]');
     assert.equal(await p.locator('.tu-commentaire').count(), 0);
     assert.equal(await p.evaluate(() => Boolean(window.__tuesday.modele.tables.Tuesday_Comments)), false, 'rien n\'est créé avant le premier commentaire');
@@ -588,12 +590,12 @@ async function essai(nom, fn) {
 
   await essai('fiche : « Voir dans Grist » place le curseur de Grist sur la ligne ; la fiche garde « Supprimer »', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="3"]').click();
+    await p.locator('.tu-ligne[data-id="3"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     assert.equal(await p.getAttribute('[data-geste="voir-dans-grist"]', 'aria-disabled'), null);
     await p.click('[data-geste="voir-dans-grist"]');
     await p.waitForFunction(() => window.__tuesday.port._etat.curseur?.id === 3);
-    assert.equal(await p.locator('.tu-fiche-pied .est-danger').count(), 1);
+    assert.equal(await p.locator('.tu-fiche-tete [data-geste="supprimer"]').count(), 1);
     await p.context().close();
   });
 
@@ -802,7 +804,7 @@ async function essai(nom, fn) {
 
   await essai('largeur réelle d\'un grand cadre (1000 × 640) : fiche à côté de la vue', async () => {
     const p = await page({ largeur: 1000, hauteur: 640 });
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     const [vue, fiche] = await p.evaluate(() => [document.querySelector('.tu-vue').getBoundingClientRect().right, document.querySelector('.tu-fiche').getBoundingClientRect().left]);
     assert.ok(vue <= fiche + 1, 'la vue ne passe pas sous la fiche');
@@ -943,7 +945,7 @@ async function essai(nom, fn) {
   await essai('fermer : rien n\'attend → oui tout de suite ; une saisie dont on n\'est pas sorti est enregistrée par sa sortie, sans question', async () => {
     const p = await page();
     assert.deepEqual(await fermer(p), { ferme: true });
-    await p.locator('.tu-ligne[data-id="1"]').click();
+    await p.locator('.tu-ligne[data-id="1"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche [data-focus="fiche:titre"]');
     await p.fill('.tu-fiche [data-focus="fiche:titre"]', 'Titre changé avant de partir');
     assert.deepEqual(await fermer(p), { ferme: true }, 'la saisie en cours est enregistrée, aucune question');
@@ -983,7 +985,7 @@ async function essai(nom, fn) {
   });
   await essai('toujours enregistré : le titre de la fiche est écrit 2,5 s après la première touche, sans quitter le champ ; Échap revient à la dernière valeur écrite', async () => {
     const p = await page();
-    await p.locator('.tu-ligne[data-id="9"]').click();
+    await p.locator('.tu-ligne[data-id="9"] .tu-titre').click();
     await p.waitForSelector('.tu-fiche');
     const champ = p.locator('[data-focus="fiche:titre"]');
     await champ.click(); await p.keyboard.press('End'); await p.keyboard.type(' (suite)');
@@ -1003,6 +1005,72 @@ async function essai(nom, fn) {
     assert.equal(await p.locator('#pp-dialog-modal button:has-text("Ajouter")').count(), 0);
     await p.click('#pp-dialog-modal button:has-text("Abandonner")');
     assert.deepEqual(await reponse, { ferme: true });
+    await p.context().close();
+  });
+
+  // ---- Audit de l'interface, lot 1 : la place au contenu (panneau de 700 × 400) ----
+  await essai('tableau à 700 × 400 : les titres ont la place (colonne de 200 px au moins), les lignes font 30 px, « En retard » ne les grandit pas', async () => {
+    const p = await page();
+    const m = await p.evaluate(() => {
+      const lignes = [...document.querySelectorAll('.tu-tableau .tu-ligne[data-id]')].map(l => l.getBoundingClientRect());
+      const entete = document.querySelector('.tu-entete').getBoundingClientRect();
+      return { colonne: document.querySelector('.tu-ligne[data-id] .tu-col-titre').getBoundingClientRect().width, hauteurs: [...new Set(lignes.map(r => Math.round(r.height)))], avant: Math.round(document.querySelector('.tu-barre').getBoundingClientRect().height + entete.height),
+        retards: document.querySelectorAll('.tu-ligne .tu-date.est-retard').length, motsRetardVisibles: [...document.querySelectorAll('.tu-ligne .tu-retard-texte')].filter(e => e.getBoundingClientRect().width > 2).length,
+        infobulle: document.querySelector('.tu-ligne .tu-date.est-retard')?.title, enteteResp: document.querySelector('.tu-entete .tu-col-resp')?.textContent, titreResp: document.querySelector('.tu-entete .tu-col-resp')?.title };
+    });
+    assert.ok(m.colonne >= 200, `colonne du titre : ${m.colonne} px`);
+    assert.deepEqual(m.hauteurs, [30]);
+    assert.ok(m.avant <= 62, `barre et en-tête : ${m.avant} px`);
+    assert.ok(m.retards >= 1, 'la démonstration a une tâche en retard');
+    assert.equal(m.motsRetardVisibles, 0);
+    assert.equal(m.infobulle, 'Échéance : en retard');
+    assert.equal(m.enteteResp, 'Resp.'); assert.equal(m.titreResp, 'Responsable');
+    await shot(p, 'lot1-tableau');
+    await p.context().close();
+  });
+
+  await essai('fiche : plus de pied ; « Voir dans Grist » et la corbeille sont dans l\'en-tête, nommés ; le corps gagne la place', async () => {
+    const p = await page();
+    await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter');
+    await p.waitForSelector('.tu-fiche');
+    assert.equal(await p.locator('.tu-fiche-pied').count(), 0);
+    assert.equal(await p.getAttribute('.tu-fiche-tete [data-geste="supprimer"]', 'aria-label'), 'Supprimer la tâche');
+    assert.equal(await p.getAttribute('.tu-fiche-tete [data-geste="voir-dans-grist"]', 'aria-label'), 'Voir dans Grist');
+    const m = await p.evaluate(() => { const c = document.querySelector('.tu-fiche-corps').getBoundingClientRect(); const f = document.querySelector('.tu-fiche').getBoundingClientRect(); return { corps: c.height, basCorps: Math.round(c.bottom), basFiche: Math.round(f.bottom) }; });
+    assert.ok(m.corps >= 320, `corps de la fiche : ${m.corps} px`);
+    assert.equal(m.basCorps, m.basFiche);
+    await shot(p, 'lot1-fiche');
+    await p.context().close();
+  });
+
+  await essai('chronologie : une seule barre au-dessus des dates ; l\'échelle se choisit dans le coin, « Aujourd\'hui » y reste', async () => {
+    const p = await page();
+    await p.click('[data-vue="chronologie"]');
+    await p.waitForSelector('.tu-chrono');
+    assert.equal(await p.locator('.tu-chrono-tete').count(), 0);
+    const m = await p.evaluate(() => { const e = document.querySelector('.tu-ch-entete').getBoundingClientRect(); const coin = document.querySelector('.tu-ch-coin'); return { avant: Math.round(document.querySelector('.tu-barre').getBoundingClientRect().height + e.height), deborde: coin.scrollWidth - coin.clientWidth, ligne: Math.round(document.querySelector('.tu-ch-ligne').getBoundingClientRect().height) }; });
+    assert.ok(m.avant <= 84, `barre et en-tête des dates : ${m.avant} px`);
+    assert.ok(m.deborde <= 0, `le coin déborde de ${m.deborde} px`);
+    assert.equal(m.ligne, 30);
+    await p.click('[data-geste="zoom"]');
+    assert.equal(await p.locator('.tu-menu [role="menuitem"]').count(), 4);
+    await p.click('.tu-menu [data-valeur="trimestre"]');
+    await p.waitForFunction(() => window.__tuesday.reglages.zoom === 'trimestre');
+    assert.ok((await p.evaluate(() => { const coin = document.querySelector('.tu-ch-coin'); return coin.scrollWidth - coin.clientWidth; })) <= 0, 'le coin tient aussi avec « Trimestre »');
+    await p.click('.tu-ch-coin [data-geste="aujourdhui"]');
+    await shot(p, 'lot1-chronologie');
+    await p.context().close();
+  });
+
+  await essai('kanban à 700 × 400 : trois colonnes entières ; le responsable est sur la ligne du titre', async () => {
+    const p = await page();
+    await p.click('[data-vue="kanban"]');
+    await p.waitForSelector('.tu-kanban .tu-carte');
+    const m = await p.evaluate(() => ({ entieres: [...document.querySelectorAll('.tu-colonne')].filter(c => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }).length,
+      respEnHaut: document.querySelectorAll('.tu-carte-haut .tu-carte-resp').length, respEnBas: document.querySelectorAll('.tu-carte-meta .tu-carte-resp').length, metaVides: [...document.querySelectorAll('.tu-carte-meta')].filter(x => !x.children.length).length }));
+    assert.ok(m.entieres >= 3, `${m.entieres} colonnes entières`);
+    assert.ok(m.respEnHaut >= 1); assert.equal(m.respEnBas, 0); assert.equal(m.metaVides, 0);
+    await shot(p, 'lot1-kanban');
     await p.context().close();
   });
 

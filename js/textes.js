@@ -20,7 +20,7 @@ export const TEXTES = {
   'charge.caseAria': { fr: '{n} tâches, {nom}, semaine du {debut}', en: '{n} tasks, {nom}, week of {debut}' }, 'charge.vide': { fr: 'Aucune tâche ouverte à répartir.', en: 'No open task to spread.' },
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
-  'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
+  'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.responsableCourt': { fr: 'Resp.', en: 'Owner' }, 'champ.echeanceRetard': { fr: 'Échéance : en retard', en: 'Due date: overdue' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
   'role.debut': { fr: 'Début', en: 'Start' }, 'role.echeance': { fr: 'Échéance', en: 'Due date' }, 'role.priorite': { fr: 'Priorité', en: 'Priority' }, 'role.etiquettes': { fr: 'Étiquettes', en: 'Labels' },
   'role.parent': { fr: 'Tâche parente', en: 'Parent task' }, 'role.groupe': { fr: 'Groupe', en: 'Group' }, 'role.avancement': { fr: 'Avancement', en: 'Progress' }, 'role.ordre': { fr: 'Ordre', en: 'Order' },
   'role.description': { fr: 'Description', en: 'Description' }, 'role.aucun': { fr: 'Aucun', en: 'None' }, 'role.manuel': { fr: 'Manuel', en: 'Manual' },
@@ -97,7 +97,7 @@ export const TEXTES = {
   'msg.lie': { fr: 'Fichier lié', en: 'File linked' }, 'msg.delie': { fr: 'Lien retiré', en: 'Link removed' },
   'projet.automatiser': { fr: 'Automatiser…', en: 'Automate…' },
   'projet.automatiserRaison': { fr: 'Prévu dans une prochaine version, avec Automation+.', en: 'Planned for a later version, with Automation+.' },
-  'fiche.titre': { fr: 'Fiche de la tâche', en: 'Task details' }, 'fiche.fermer': { fr: 'Fermer', en: 'Close' }, 'fiche.supprimer': { fr: 'Supprimer', en: 'Delete' },
+  'fiche.titre': { fr: 'Fiche de la tâche', en: 'Task details' }, 'fiche.fermer': { fr: 'Fermer', en: 'Close' }, 'fiche.supprimer': { fr: 'Supprimer', en: 'Delete' }, 'fiche.supprimerTache': { fr: 'Supprimer la tâche', en: 'Delete the task' },
   'fiche.supprimerTitre': { fr: 'Supprimer « {nom} » ?', en: 'Delete "{nom}"?' }, 'fiche.supprimerMessage': { fr: 'La ligne est retirée de la table. Vous pourrez l\'annuler.', en: 'The row is removed from the table. You can undo this.' },
 
   'chrono.aujourdhui': { fr: 'Aujourd\'hui', en: 'Today' }, 'chrono.sansDate': { fr: 'Sans date', en: 'No date' }, 'chrono.zoom': { fr: 'Échelle', en: 'Scale' },

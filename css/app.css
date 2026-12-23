@@ -1,5 +1,5 @@
 /* Tuesday : l'interface. Les couleurs et les couches viennent du kit (kit/css/tokens.css) ; ici seulement des variables et de la mise en page. Police du système, un seul bleu, icônes au trait. */
-:root { --z-l1: calc(var(--z-floating-toolbar) + 1); --z-l2: calc(var(--z-floating-toolbar) + 2); --z-l3: calc(var(--z-floating-toolbar) + 3); --z-l4: calc(var(--z-floating-toolbar) + 4); --z-l5: calc(var(--z-floating-toolbar) + 5); --h-barre: 44px; --bar-g: 0px; --bar-h: 0px; --bar-d: 0px; --bar-b: 0px; }
+:root { --z-l1: calc(var(--z-floating-toolbar) + 1); --z-l2: calc(var(--z-floating-toolbar) + 2); --z-l3: calc(var(--z-floating-toolbar) + 3); --z-l4: calc(var(--z-floating-toolbar) + 4); --z-l5: calc(var(--z-floating-toolbar) + 5); --h-barre: 36px; --bar-g: 0px; --bar-h: 0px; --bar-d: 0px; --bar-b: 0px; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -21,7 +21,7 @@ button { cursor: pointer; }
 .tu-barre.est-simple { padding-left: 12px; }
 .tu-nom-app { font-family: var(--font-head, inherit); font-size: var(--fs-head, 14px); font-weight: var(--fw-head, inherit); letter-spacing: var(--ls-head, normal); text-transform: var(--tt-head, none); }
 .tu-demo { font-size: 12px; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-pill, 999px); padding: 2px 9px; }
-.tu-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border: 1px solid transparent; border-radius: var(--radius-btn, var(--radius-sm)); background: transparent; color: var(--text); white-space: nowrap; flex: none; }
+.tu-btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid transparent; border-radius: var(--radius-btn, var(--radius-sm)); background: transparent; color: var(--text); white-space: nowrap; flex: none; }
 .tu-btn:hover { background: var(--surface-sunken); }
 .tu-btn.est-actif { background: var(--accent-soft); color: var(--accent-ink); }
 .tu-btn[aria-disabled="true"] { color: var(--text-muted); opacity: .75; }
@@ -40,7 +40,7 @@ button { cursor: pointer; }
 .tu-seg > button.est-actif { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
 .tu-seg > button.est-grise, .tu-seg > button[aria-disabled="true"] { color: var(--text-muted); opacity: .7; }
 .tu-annuler > button[aria-disabled="true"] { color: var(--text-muted); opacity: .5; }
-.tu-recherche { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); width: 140px; flex: 0 1 140px; min-width: 60px; }
+.tu-recherche { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); width: 140px; flex: 0 1 140px; min-width: 60px; }
 .tu-recherche:focus-within { border-color: var(--accent); }
 .tu-recherche-champ { border: 0; outline: 0; background: transparent; width: 100%; min-width: 0; }
 .tu-filtres-actifs { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -87,7 +87,11 @@ button.tu-pastille.est-grisee { opacity: .75; cursor: not-allowed; }
 .tu-cellule-bouton { display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; background: transparent; border-radius: var(--radius-sm); padding: 2px 4px; min-height: 24px; max-width: 100%; }
 .tu-cellule-bouton:hover { background: var(--surface-sunken); }
 .tu-cellule-bouton.est-grisee { color: var(--text-muted); }
+.tu-date { white-space: nowrap; }
 .tu-date.est-retard { color: var(--danger-ink); font-weight: 600; }
+/* Dans une ligne du tableau, la date en retard porte elle-même le fond rouge ; les mots « En retard » restent pour les lecteurs d'écran et dans l'infobulle. */
+.tu-ligne .tu-date.est-retard > .tu-date-texte { background: var(--danger-soft); border-radius: var(--radius-pill, 999px); padding: 0 6px; }
+.tu-ligne .tu-retard-texte { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tu-retard-texte { font-size: 11px; background: var(--danger-soft); border-radius: var(--radius-pill, 999px); padding: 0 6px; }
 .tu-champ-date { height: 26px; border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); padding: 0 4px; }
 .tu-case { width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-xs, 5px); background: var(--surface); display: inline-grid; place-items: center; padding: 0; color: var(--on-accent); flex: none; }
@@ -104,26 +108,26 @@ button.tu-pastille.est-grisee { opacity: .75; cursor: not-allowed; }
 /* ---------- Tableau ---------- */
 .tu-vue { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .tu-tableau { flex: 1; min-height: 0; overflow: auto; background: var(--surface); }
-.tu-ligne { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+.tu-ligne { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 30px; padding: 0 10px; border-bottom: 1px solid var(--border); }
 .tu-ligne:not(.tu-entete):not(.tu-ligne-ajout):hover { background: var(--surface-sunken); cursor: pointer; }
 .tu-ligne.est-selectionnee { background: var(--accent-soft); }
 .tu-ligne.est-contexte .tu-titre { color: var(--text-muted); }
-.tu-entete { position: sticky; top: 0; z-index: var(--z-l1); background: var(--surface); min-height: 28px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.tu-entete { position: sticky; top: 0; z-index: var(--z-l1); background: var(--surface); min-height: 24px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
 .tu-cell { min-width: 0; display: flex; align-items: center; gap: 6px; }
 .tu-col-case { flex: none; width: 22px; }
 .tu-col-titre { flex: 1 1 200px; min-width: 120px; padding-left: calc(var(--niveau, 0) * 18px); overflow: hidden; }
 .tu-col-titre .tu-titre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tu-col-statut { flex: none; width: 112px; }
-.tu-col-resp { flex: none; width: 92px; }
-.tu-col-date { flex: none; width: 124px; }
-.tu-col-prio { flex: none; width: 92px; }
-.tu-col-avance { flex: none; width: 70px; }
+.tu-col-statut { flex: none; width: 100px; }
+.tu-col-resp { flex: none; width: 48px; }
+.tu-col-date { flex: none; width: 92px; }
+.tu-col-prio { flex: none; width: 78px; }
+.tu-col-avance { flex: none; width: 48px; }
 @container (max-width: 560px) { .tu-col-resp, .tu-col-prio, .tu-col-avance { display: none; } .tu-col-date { width: 96px; } }
 .tu-twist { width: 18px; height: 18px; display: inline-grid; place-items: center; border: 0; background: transparent; padding: 0; color: var(--text-muted); flex: none; }
 .tu-twist .tu-i, button.tu-twist > .tu-i { transition: transform .12s; }
 .tu-twist.est-ouvert .tu-i { transform: rotate(90deg); }
 .tu-twist-vide { width: 18px; flex: none; }
-.tu-groupe-entete { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--border); background: var(--bg); padding: 6px 10px; text-align: left; position: sticky; top: 28px; z-index: var(--z-l1); }
+.tu-groupe-entete { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--border); background: var(--bg); padding: 4px 10px; text-align: left; position: sticky; top: 24px; z-index: var(--z-l1); }
 .tu-groupe-nom { font-weight: 600; }
 .tu-groupe-compte { color: var(--text-muted); font-size: 12px; margin-left: 6px; }
 .tu-ligne-ajout { color: var(--text-muted); }

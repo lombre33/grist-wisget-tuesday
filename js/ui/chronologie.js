@@ -8,6 +8,7 @@ import { echelle, barre, entetes, deplacer, redimensionner, xDe, ZOOMS } from '.
 import { lignesTableau } from '../core/vue.js';
 import { aretes, enConflit } from '../core/dependances.js';
 import { creerCalque, tracer } from './fleches.js';
+import { ouvrirMenu } from './menu.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -75,18 +76,20 @@ function ligneChrono(app, ech, ligne, actions) {
   return h('div', { class: `tu-ch-ligne${app.selection === ligne.tache.id ? ' est-selectionnee' : ''}`, dataset: { id: ligne.tache.id } }, etiquetteLigne(app, ligne, actions), h('div', { class: 'tu-ch-piste' }, b));
 }
 
-function enteteEchelle(ech, langue) {
+// Le coin de l'en-tête (au-dessus des titres) porte l'échelle et « Aujourd'hui » : la vue n'a plus de rangée à elle au-dessus des dates.
+function coin(app, actions) {
+  const zoom = h('button', { type: 'button', class: 'tu-btn tu-ch-zoom', 'aria-haspopup': 'menu', title: t('chrono.zoom'), dataset: { geste: 'zoom' },
+    on: { click: e => ouvrirMenu(e.currentTarget, ZOOMS.map(z => ({ label: t(`zoom.${z}`), valeur: z, actif: app.reglages.zoom === z })), item => app.regler({ zoom: item.valeur }), { etiquette: t('chrono.zoom') }) } },
+  t(`zoom.${app.reglages.zoom}`), icone('bas', 12));
+  return h('div', { class: 'tu-ch-label tu-ch-coin' }, zoom, h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'aujourdhui' }, on: { click: () => actions.versAujourdhui() } }, t('chrono.aujourdhui')));
+}
+
+function enteteEchelle(ech, langue, app, actions) {
   const e = entetes(ech, langue);
   const cellule = (c, classe) => h('div', { class: `tu-ch-cel ${classe}${c.weekend ? ' est-weekend' : ''}`, vars: { '--x': `${c.x}px`, '--l': `${c.largeur}px` } }, c.label);
   return h('div', { class: 'tu-ch-entete' },
-    h('div', { class: 'tu-ch-label tu-ch-coin' }, ''),
+    coin(app, actions),
     h('div', { class: 'tu-ch-piste' }, h('div', { class: 'tu-ch-niveau' }, e.haut.map(c => cellule(c, 'est-haut'))), h('div', { class: 'tu-ch-niveau' }, e.bas.map(c => cellule(c, 'est-bas')))));
-}
-
-function controles(app, actions) {
-  return h('div', { class: 'tu-chrono-tete' },
-    h('div', { class: 'tu-seg', role: 'group', 'aria-label': t('chrono.zoom') }, ZOOMS.map(z => h('button', { type: 'button', class: `tu-onglet${app.reglages.zoom === z ? ' est-actif' : ''}`, 'aria-pressed': String(app.reglages.zoom === z), dataset: { zoom: z }, on: { click: () => app.regler({ zoom: z }) } }, t(`zoom.${z}`)))),
-    h('button', { type: 'button', class: 'tu-btn', on: { click: () => actions.versAujourdhui() } }, t('chrono.aujourdhui')));
 }
 
 export function vueChronologie(app, actions) {
@@ -106,6 +109,6 @@ export function vueChronologie(app, actions) {
   const calque = fleches.length ? creerCalque() : null;
   const corpsEl = h('div', { class: 'tu-ch-corps' }, corps, dessus, calque);
   if (calque) requestAnimationFrame(() => { if (corpsEl.isConnected) tracer(calque, corpsEl, fleches); }); // les barres ont leur place une fois la page posée
-  const grille = h('div', { class: 'tu-ch-grille', vars: { '--px': ech.px, '--total': `${ech.jours * ech.px}px` }, dataset: { auj: xDe(app.aujourdhui, ech) } }, enteteEchelle(ech, I18n.language), corpsEl);
-  return h('div', { class: 'tu-chrono' }, controles(app, actions), h('div', { class: 'tu-ch-defile', dataset: { defile: 'chrono' } }, grille));
+  const grille = h('div', { class: 'tu-ch-grille', vars: { '--px': ech.px, '--total': `${ech.jours * ech.px}px` }, dataset: { auj: xDe(app.aujourdhui, ech) } }, enteteEchelle(ech, I18n.language, app, actions), corpsEl);
+  return h('div', { class: 'tu-chrono' }, h('div', { class: 'tu-ch-defile', dataset: { defile: 'chrono' } }, grille));
 }

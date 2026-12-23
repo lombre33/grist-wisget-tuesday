@@ -83,9 +83,9 @@ export function celluleDate(app, tache, role) {
   const lang = I18n.language;
   const texte = valeur ? etiquette(valeur, lang) : '—';
   const retard = role === 'echeance' && tache.enRetard;
-  const bouton = h('button', { type: 'button', class: `tu-cellule-bouton tu-date${retard ? ' est-retard' : ''}${raison ? ' est-grisee' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ?? t(`role.${role}`), dataset: { champ: role },
+  const bouton = h('button', { type: 'button', class: `tu-cellule-bouton tu-date${retard ? ' est-retard' : ''}${raison ? ' est-grisee' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ?? (retard ? t('champ.echeanceRetard') : t(`role.${role}`)), dataset: { champ: role },
     on: { click: () => (raison ? app.notifier({ texte: raison, type: 'info' }) : editerDate(app, tache, role, bouton, valeur)) } },
-  retard ? icone('info', 12) : null, h('span', null, texte), retard ? h('span', { class: 'tu-retard-texte' }, t('statut.retard')) : null);
+  retard ? icone('info', 12) : null, h('span', { class: 'tu-date-texte' }, texte), retard ? h('span', { class: 'tu-retard-texte' }, t('statut.retard')) : null);
   return bouton;
 }
 

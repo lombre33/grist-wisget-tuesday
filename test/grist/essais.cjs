@@ -63,7 +63,7 @@ const taches = {
     assert.equal(await cadre.locator('.tu-ligne[data-id]').count(), 4);
     assert.ok(!(await doc.api.tables(doc.id)).includes('Tuesday_Projects'), 'aucune table créée sans accord');
     // dates lues comme des jours civils (mesuré : onRecords rend des objets Date, fetchTable des secondes)
-    await cadre.locator('.tu-ligne[data-id="3"]').click();
+    await cadre.locator('.tu-ligne[data-id="3"] .tu-titre').click();
     await cadre.waitForSelector('.tu-fiche');
     assert.match(await cadre.textContent('.tu-fiche [data-champ="debut"]'), /9 nov/);
     await shot(cadre, 'tableau');
@@ -110,7 +110,7 @@ const taches = {
     assert.equal(await champ.inputValue(), 'Relire le cahier des charges', 'aucun caractère perdu');
     const id = (await lignes()).find(r => r.fields.Titre === 'Relire le cahier des charges').id;
     await champ.press('Enter');
-    await cadre.locator(`.tu-ligne[data-id="${id}"]`).click();
+    await cadre.locator(`.tu-ligne[data-id="${id}"] .tu-titre`).click();
     await cadre.waitForSelector('.tu-fiche');
     const titre = cadre.locator('[data-focus="fiche:titre"]');
     await titre.click(); await page.keyboard.press('End'); await page.keyboard.type(' (relu)');
@@ -125,9 +125,9 @@ const taches = {
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).some(r => r.fields.Titre === 'Livrer'), true);
     const id = (await doc.api.table(doc.id, 'Taches')).find(r => r.fields.Titre === 'Livrer').id;
     await cadre.waitForSelector(`.tu-ligne[data-id="${id}"]`);
-    await cadre.locator(`.tu-ligne[data-id="${id}"]`).click();
+    await cadre.locator(`.tu-ligne[data-id="${id}"] .tu-titre`).click();
     await cadre.waitForSelector('.tu-fiche');
-    await cadre.click('.tu-fiche-pied .est-danger');
+    await cadre.click('.tu-fiche-tete [data-geste="supprimer"]');
     await page.waitForSelector('#pp-dialog-modal:not([hidden])', { state: 'attached' }).catch(() => {});
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
     await cadre.click('#pp-dialog-modal .pp-modal-primary, #pp-dialog-modal button:last-child');
@@ -221,7 +221,7 @@ const taches = {
   await essai('fichiers liés : dans Grist seul (hors GFS), « Lier un fichier » est grisé avec sa raison, jamais masqué', async () => {
     const { cadre } = await ouvrirTuesday();
     await confirmer(cadre);
-    await cadre.locator('.tu-ligne[data-id="2"]').click();
+    await cadre.locator('.tu-ligne[data-id="2"] .tu-titre').click();
     await cadre.waitForSelector('.tu-fiche');
     assert.equal(await cadre.getAttribute('[data-geste="lier"]', 'aria-disabled'), 'true');
     assert.match(await cadre.getAttribute('[data-geste="lier"]', 'title'), /Grist Factory Suite/);
@@ -231,7 +231,7 @@ const taches = {
     const avec = { ...taches, colonnes: [...taches.colonnes, { id: 'Predecesseurs', type: 'RefList:Taches' }] };
     const { doc, cadre } = await ouvrirTuesday({ tables: [avec] });
     await confirmer(cadre);
-    await cadre.locator('.tu-ligne[data-id="3"]').click();
+    await cadre.locator('.tu-ligne[data-id="3"] .tu-titre').click();
     await cadre.waitForSelector('.tu-fiche [data-champ="predecesseurs"]');
     await cadre.click('.tu-fiche [data-champ="predecesseurs"]');
     await cadre.locator('.tu-menu [role^="menuitemcheckbox"]', { hasText: 'Maquettes' }).click();
@@ -247,7 +247,7 @@ const taches = {
   await essai('commentaires : la table Tuesday_Comments naît à l\'accord, ses colonnes ont les bons types, le commentaire est écrit puis retiré, Annuler le remet', async () => {
     const { doc, cadre } = await ouvrirTuesday();
     await confirmer(cadre);
-    await cadre.locator('.tu-ligne[data-id="2"]').click();
+    await cadre.locator('.tu-ligne[data-id="2"] .tu-titre').click();
     await cadre.waitForSelector('[data-section="commentaires"]');
     assert.equal((await doc.api.tables(doc.id)).includes('Tuesday_Comments'), false);
     await cadre.fill('[data-ajout="commentaire:2"]', 'Maquettes relues');
@@ -293,7 +293,7 @@ const taches = {
   await essai('Voir dans Grist : le curseur de Grist va sur la ligne de la tâche (Grist le redit au widget par onRecord)', async () => {
     const { cadre } = await ouvrirTuesday();
     await confirmer(cadre);
-    await cadre.locator('.tu-ligne[data-id="3"]').click();
+    await cadre.locator('.tu-ligne[data-id="3"] .tu-titre').click();
     await cadre.waitForSelector('.tu-fiche');
     assert.equal(await cadre.getAttribute('[data-geste="voir-dans-grist"]', 'aria-disabled'), null);
     await cadre.evaluate(() => { window.grist.onRecord(r => { window.__curseur = r?.id ?? null; }, { keepEncoded: true }); }); // le curseur de la vue, tel que Grist le donne au widget

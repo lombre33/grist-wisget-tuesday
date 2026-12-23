@@ -28,10 +28,10 @@ function enteteCoche(app, ordre, actions) {
 }
 
 function entete(cols, app, ordre, actions) {
-  const c = (cle, texte, classe = '') => h('div', { class: `tu-th ${classe}`.trim(), role: 'columnheader' }, texte);
+  const c = (cle, texte, classe = '', titre = null) => h('div', { class: `tu-th ${classe}`.trim(), role: 'columnheader', title: titre, 'aria-label': titre }, texte);
   return h('div', { class: 'tu-ligne tu-entete', role: 'row' },
     enteteCoche(app, ordre, actions), c('case', '', 'tu-col-case'), c('titre', t('role.titre'), 'tu-col-titre'),
-    cols.statut ? c('statut', t('role.statut'), 'tu-col-statut') : null, cols.responsable ? c('responsable', t('role.responsable'), 'tu-col-resp') : null,
+    cols.statut ? c('statut', t('role.statut'), 'tu-col-statut') : null, cols.responsable ? c('responsable', t('role.responsableCourt'), 'tu-col-resp', t('role.responsable')) : null,
     cols.echeance ? c('echeance', t('role.echeance'), 'tu-col-date') : null, cols.priorite ? c('priorite', t('role.priorite'), 'tu-col-prio') : null, cols.avancement ? c('avancement', '', 'tu-col-avance') : null);
 }
 

@@ -114,6 +114,8 @@ export function vueFiche(app, actions) {
     h('header', { class: 'tu-fiche-tete' },
       caseTermine(app, tache),
       saisie(app, tache.titre, v => app.modifier(tache.id, { titre: v }, t('msg.titre')), { cle: 'fiche:titre', etiquetteAria: t('role.titre'), placeholder: t('champ.sansTitre') }),
+      h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-disabled': app.raisonVoirDansGrist ? 'true' : null, 'aria-label': t('voir.bouton'), title: app.raisonVoirDansGrist ? t(app.raisonVoirDansGrist) : `${t('voir.bouton')} · ${t('voir.aide')}`, dataset: { geste: 'voir-dans-grist' }, on: { click: () => app.voirDansGrist(tache.id) } }, icone('lien', 14)),
+      app.lectureSeule ? null : h('button', { type: 'button', class: 'tu-btn tu-btn-icone est-danger', 'aria-label': t('fiche.supprimerTache'), title: t('fiche.supprimerTache'), dataset: { geste: 'supprimer' }, on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille')),
       h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), title: t('fiche.fermer'), on: { click: () => actions.fermerFiche() } }, icone('croix'))),
     h('div', { class: 'tu-fiche-corps', dataset: { defile: 'fiche' } },
       m.statut ? champ(t('role.statut'), celluleStatut(app, tache), 'statut') : null,
@@ -132,8 +134,5 @@ export function vueFiche(app, actions) {
       m.parent ? sousTaches(app, tache, actions) : null,
       fichiersLies(app, tache, actions),
       sectionCommentaires(app, actions, tache),
-      autresChamps(app, tache)),
-    h('footer', { class: 'tu-fiche-pied' },
-      h('button', { type: 'button', class: 'tu-btn', 'aria-disabled': app.raisonVoirDansGrist ? 'true' : null, title: app.raisonVoirDansGrist ? t(app.raisonVoirDansGrist) : t('voir.aide'), dataset: { geste: 'voir-dans-grist' }, on: { click: () => app.voirDansGrist(tache.id) } }, icone('lien', 14), t('voir.bouton')),
-      app.lectureSeule ? null : h('button', { type: 'button', class: 'tu-btn est-danger', on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille'), t('fiche.supprimer'))));
+      autresChamps(app, tache)));
 }

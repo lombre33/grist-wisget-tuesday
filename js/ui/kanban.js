@@ -17,6 +17,11 @@ function carte(app, tache, actions) {
   const parent = tache.parentId ? app.tache(tache.parentId) : null;
   const enfants = app.arbre.enfants.get(tache.id)?.length ?? 0;
   const prio = app.mapping.priorite && tache.priorite ? h('span', { class: `tu-prio est-rang-${Math.min(3, Math.max(0, app.choix('priorite').findIndex(x => x.valeur === tache.priorite)))}` }, h('span', { class: 'tu-prio-point', 'aria-hidden': 'true' }), tache.priorite) : null;
+  const meta = [
+    tache.fin ? h('span', { class: `tu-carte-date${tache.enRetard ? ' est-retard' : ''}` }, etiquette(tache.fin, I18n.language), tache.enRetard ? ` · ${t('statut.retard')}` : '') : null,
+    prio, enfants ? h('span', { class: 'tu-sous' }, `${app.arbre.enfants.get(tache.id).filter(x => x.termine).length}/${enfants}`) : null,
+    tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloquee') }, icone('cadenas', 12)) : null,
+    ...tache.etiquettes.slice(0, 2).map(puce)];
   return h('article', {
     class: `tu-carte${app.selection === tache.id ? ' est-selectionnee' : ''}${tache.termine ? ' est-terminee' : ''}`, draggable: app.lectureSeule ? null : 'true', tabindex: '0', dataset: { id: tache.id },
     vars: c?.fond ? { '--c-fond': c.fond } : {},
@@ -28,12 +33,8 @@ function carte(app, tache, actions) {
     },
   },
   parent ? h('div', { class: 'tu-carte-parent' }, icone('sous', 12), parent.titre || t('champ.sansTitre')) : null,
-  h('div', { class: 'tu-carte-titre' }, tache.titre || t('champ.sansTitre'), repereSuivi(app, tache.id)),
-  h('div', { class: 'tu-carte-meta' },
-    tache.fin ? h('span', { class: `tu-carte-date${tache.enRetard ? ' est-retard' : ''}` }, etiquette(tache.fin, I18n.language), tache.enRetard ? ` · ${t('statut.retard')}` : '') : null,
-    prio, enfants ? h('span', { class: 'tu-sous' }, `${app.arbre.enfants.get(tache.id).filter(x => x.termine).length}/${enfants}`) : null,
-    tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloquee') }, icone('cadenas', 12)) : null,
-    tache.etiquettes.slice(0, 2).map(puce), tache.responsables.length ? h('span', { class: 'tu-carte-resp' }, avatars(tache.responsables, 2)) : null));
+  h('div', { class: 'tu-carte-haut' }, h('div', { class: 'tu-carte-titre' }, tache.titre || t('champ.sansTitre'), repereSuivi(app, tache.id)), tache.responsables.length ? h('span', { class: 'tu-carte-resp' }, avatars(tache.responsables, 2)) : null),
+  meta.some(Boolean) ? h('div', { class: 'tu-carte-meta' }, meta) : null);
 }
 
 function indiceDepose(corps, y) {

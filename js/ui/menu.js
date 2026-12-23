@@ -20,7 +20,9 @@ function placer(el, ancre) {
   const gauche = Math.max(4, Math.min(r.left, window.innerWidth - largeur - 4));
   const bas = r.bottom + 4 + hauteur > window.innerHeight && r.top - 4 - hauteur > 0;
   el.style.setProperty('left', `${gauche}px`);
-  el.style.setProperty('top', `${Math.max(4, bas ? r.top - 4 - hauteur : r.bottom + 4)}px`);
+  // Ni la place dessous ni la place dessus (un champ au milieu d'un panneau de 400 px) : le menu reste entier dans le cadre, quitte à recouvrir son bouton.
+  const haut = bas ? r.top - 4 - hauteur : r.bottom + 4;
+  el.style.setProperty('top', `${Math.max(4, Math.min(haut, window.innerHeight - hauteur - 4))}px`);
 }
 
 function ligne(item, choisir) {
@@ -28,7 +30,7 @@ function ligne(item, choisir) {
   if (item.titre) return h('div', { class: 'tu-menu-titre' }, item.titre);
   const role = item.coche !== undefined ? 'menuitemcheckbox' : 'menuitem';
   return h('button', {
-    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}`, role, tabindex: '-1',
+    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}`, role, tabindex: '-1', dataset: typeof item.valeur === 'string' ? { valeur: item.valeur } : {},
     'aria-checked': item.coche === undefined ? null : String(Boolean(item.coche)), 'aria-disabled': item.grise ? 'true' : null, title: item.raison ?? null,
     on: { click: () => (item.grise ? null : choisir(item)) },
   },
