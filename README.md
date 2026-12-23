@@ -45,6 +45,6 @@ Voir [`SECURITY.md`](SECURITY.md). La page n'appelle que son propre site et le s
 
 ## Dépôt
 
-`kit/` est un sous-module : le kit commun de GFS (`lombre33/grist-factory-kit`, commit `ed0a575`, v0.27.0). Après un clone : `git submodule update --init`.
+`kit/` est un sous-module : le kit commun de GFS (`lombre33/grist-factory-kit`, commit `1eb83c1`, v0.52.0). Après un clone : `git submodule update --init`.
 
 Licence : GNU GPL 3.0 (voir `LICENSE`).
