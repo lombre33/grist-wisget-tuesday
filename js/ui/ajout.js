@@ -3,6 +3,7 @@
 // la page est redessinée après chaque écriture et le champ refait avec elle.
 import { I18n } from '../../kit/js/i18n.js';
 import { creerFrappe } from './frappe.js';
+import { lignesDepuisCollage } from '../core/collage.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -28,6 +29,15 @@ export function lierAjout(champ, { app, actions, cle, valeurs, minuteur, arreter
     const sortie = champ.isConnected && !app.rendant; // un champ retiré par un nouveau rendu n'est pas une sortie de la personne (le navigateur lui envoie quand même `blur`) : le titre provisoire reste celui du champ refait
     frappe.vider().then(() => { if (sortie) provisoires(app).delete(cle); });
     if (app.enAttente) app.rafraichir();
+  });
+  // Des lignes collées d'un tableur : une tâche par ligne, après un aperçu (une demande, un Annuler).
+  champ.addEventListener('paste', e => {
+    if (!app.pret || app.lectureSeule) return;
+    const collage = lignesDepuisCollage(e.clipboardData?.getData('text/plain') ?? '', { statuts: app.choix('statut').map(c => c.valeur) });
+    if (!collage.lignes.length) return;
+    e.preventDefault();
+    frappe.annuler();
+    actions.collerTaches(collage, valeurs());
   });
   champ.addEventListener('keydown', async e => {
     if (e.key !== 'Enter' || !champ.value.trim()) return;

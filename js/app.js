@@ -412,6 +412,33 @@ export class App {
     } finally { this.occupe--; this.emettre(); }
   }
 
+  // Plusieurs tâches d'un coup (collage d'un tableur) : une seule demande à Grist, un seul pas d'historique (Annuler les retire toutes). `liste` : [parRole] ; `commun` : ce qu'elles partagent (le contexte du groupe).
+  async ajouterLot(liste, libelle, commun = {}) {
+    if (this.verrou() || !liste.length) return null;
+    let actions;
+    let rang = this.mapping.ordre ? rangFin(this.taches) : null;
+    try {
+      actions = liste.map(parRole => {
+        const valeurs = { ...commun, ...parRole };
+        if (this.mapping.ordre && valeurs.ordre === undefined) { valeurs.ordre = rang; rang += 1024; }
+        return actionAjout(this.source, this.colsDe(valeurs), this.colonnes);
+      });
+    } catch (e) { this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message }); return null; }
+    this.occupe++;
+    try {
+      const retours = await this.port.appliquer(actions);
+      const ids = retours.map(r => (Array.isArray(r) ? r[0] : r));
+      this.historique.pousser({ libelle, ops: ids.map((id, i) => ({ type: 'ajout', table: this.source, id, valeurs: actions[i][3] })) });
+      await this.lire();
+      this.suivi.reconnaitre(ids);
+      this.notifier({ texte: libelle, type: 'ok', annulable: true });
+      return ids;
+    } catch (e) {
+      this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
+      return null;
+    } finally { this.occupe--; this.emettre(); }
+  }
+
   async supprimer(id, libelle) {
     if (this.verrou()) return false;
     const ligne = this.rowsParId.get(id);

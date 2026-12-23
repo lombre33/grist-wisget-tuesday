@@ -26,7 +26,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.21';
+export const VERSION = '0.1.22';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -83,7 +83,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -119,6 +119,14 @@ export function monter(racine, app) {
   async function supprimerLot(ids) {
     const ok = await Dialogs.confirm({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimerLot(ids, t('msg.lotSupprime', { n: ids.length }));
+  }
+  // Un tableur collé : l'aperçu dit combien de tâches naissent (et ce qui est laissé de côté), puis une seule demande.
+  async function collerTaches(collage, contexte = {}) {
+    const lignes = collage.lignes.map(l => ({ titre: l.titre, ...(l.statut && app.mapping.statut ? { statut: l.statut } : {}), ...(l.echeance && app.mapping.echeance ? { echeance: l.echeance } : {}) }));
+    const ecartees = collage.ignorees + collage.lignes.filter(l => (l.statut && !app.mapping.statut) || (l.echeance && !app.mapping.echeance)).length;
+    const apercu = lignes.slice(0, 5).map(l => `• ${l.titre}`).join('\n') + (lignes.length > 5 ? `\n${t('synth.etAutres', { n: lignes.length - 5 })}` : '');
+    const message = [apercu, ecartees ? t('collage.ecarte', { n: ecartees }) : '', collage.tronque ? t('collage.tronque', { n: lignes.length }) : ''].filter(Boolean).join('\n\n');
+    if (await Dialogs.confirm({ title: t('collage.titre', { n: lignes.length }), message, confirmLabel: t('collage.ajouter', { n: lignes.length }) })) await app.ajouterLot(lignes, t('msg.collees', { n: lignes.length }), contexte);
   }
   async function garder() {
     const nom = await Dialogs.prompt({ title: t('garder.titre'), label: t('garder.nom'), value: app.projet?.nom ?? app.source, confirmLabel: t('demarrage.suivant') });

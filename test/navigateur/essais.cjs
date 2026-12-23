@@ -674,6 +674,30 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('coller un tableur : trois lignes dans « Ajouter une tâche » → un aperçu, trois tâches en une demande, un Annuler ; une seule ligne se colle comme du texte', async () => {
+    const p = await page();
+    const coller = texte => p.evaluate(t => { const champ = document.querySelector('input[data-ajout]'); champ.focus(); const dt = new DataTransfer(); dt.setData('text/plain', t); champ.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, texte);
+    const avant = await p.evaluate(() => window.__tuesday.taches.length);
+    await coller('Une seule ligne');
+    await p.waitForTimeout(150);
+    assert.equal(await p.locator('#pp-dialog-modal:not([hidden])', { hasText: 'collées' }).count(), 0, 'une ligne seule n\'ouvre pas d\'aperçu');
+    await p.keyboard.press('Escape');
+    await coller('Collée A\tEn cours\t24/12/2027\nCollée B\tStatut bizarre\nCollée C');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("collées")');
+    assert.match(await p.textContent('#pp-dialog-modal'), /Ajouter 3 tâches collées/);
+    assert.match(await p.textContent('#pp-dialog-modal'), /Laissé de côté/);
+    await shot(p, 'collage-apercu');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForFunction(n => window.__tuesday.taches.length === n + 3, avant);
+    const collees = await p.evaluate(() => window.__tuesday.taches.filter(t => t.titre.startsWith('Collée')).map(t => [t.titre, t.statut, t.fin]));
+    assert.deepEqual(collees.map(x => x[0]), ['Collée A', 'Collée B', 'Collée C']);
+    assert.deepEqual(collees[0].slice(1), ['En cours', '2027-12-24']);
+    assert.notEqual(collees[1][1], 'Statut bizarre', 'le statut inconnu est laissé de côté');
+    await p.click('[data-geste="annuler"]');
+    await p.waitForFunction(n => window.__tuesday.taches.length === n, avant);
+    await p.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

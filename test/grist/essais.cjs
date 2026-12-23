@@ -360,6 +360,22 @@ const taches = {
     assert.equal(JSON.stringify([await doc.api.table(doc.id, 'Chantier'), await doc.api.table(doc.id, 'Marketing'), await doc.api.table(doc.id, 'Tuesday_Projects')]), avant, 'rien n\'a été écrit');
   });
 
+  await essai('coller un tableur dans Grist : trois lignes deviennent trois lignes de la table (statut et échéance écrits), Annuler les retire', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.waitForSelector('input[data-ajout]');
+    await cadre.evaluate(t => { const champ = document.querySelector('input[data-ajout]'); champ.focus(); const dt = new DataTransfer(); dt.setData('text/plain', t); champ.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, 'Collée A\tEn cours\t24/12/2027\nCollée B\nCollée C\tTerminé');
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("collées")');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    const lignes = async () => (await doc.api.table(doc.id, 'Taches')).filter(r => String(r.fields.Titre).startsWith('Collée'));
+    await pollEgal(async () => (await lignes()).length, 3);
+    const [a, b, c] = await lignes();
+    assert.deepEqual([a.fields.Statut, a.fields.Echeance, c.fields.Statut], ['En cours', D('2027-12-24'), 'Terminé']);
+    assert.equal(b.fields.Titre, 'Collée B');
+    await cadre.click('[data-geste="annuler"]');
+    await pollEgal(async () => (await lignes()).length, 0);
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);
