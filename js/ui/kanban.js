@@ -2,7 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
-import { pastille, avatars, puce } from './pastille.js';
+import { pastille, avatars, puce, repereSuivi } from './pastille.js';
 import { couleurTache } from './couleurs.js';
 import { colonnesKanban } from '../core/vue.js';
 import { planDeplacement } from '../core/rang.js';
@@ -28,7 +28,7 @@ function carte(app, tache, actions) {
     },
   },
   parent ? h('div', { class: 'tu-carte-parent' }, icone('sous', 12), parent.titre || t('champ.sansTitre')) : null,
-  h('div', { class: 'tu-carte-titre' }, tache.titre || t('champ.sansTitre')),
+  h('div', { class: 'tu-carte-titre' }, tache.titre || t('champ.sansTitre'), repereSuivi(app, tache.id)),
   h('div', { class: 'tu-carte-meta' },
     tache.fin ? h('span', { class: `tu-carte-date${tache.enRetard ? ' est-retard' : ''}` }, etiquette(tache.fin, I18n.language), tache.enRetard ? ` · ${t('statut.retard')}` : '') : null,
     prio, enfants ? h('span', { class: 'tu-sous' }, `${app.arbre.enfants.get(tache.id).filter(x => x.termine).length}/${enfants}`) : null,

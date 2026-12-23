@@ -1,5 +1,6 @@
 // Petites pièces d'affichage : pastille de statut aux couleurs de Grist, avatar à initiales, repère de priorité, puce d'étiquette. Les couleurs du document passent par le CSSOM (variables),
 // jamais par un attribut style ni une couleur écrite ici.
+import { I18n } from '../../kit/js/i18n.js';
 import { h } from '../../kit/js/dom.js';
 import { initiales } from '../core/texte.js';
 
@@ -32,4 +33,11 @@ export const puce = texte => h('span', { class: 'tu-puce' }, texte);
 export function barreAvancement(valeur) {
   if (valeur === null) return null;
   return h('span', { class: 'tu-avance', role: 'img', 'aria-label': `${Math.round(valeur * 100)} %`, title: `${Math.round(valeur * 100)} %` }, h('span', { class: 'tu-avance-rempli', vars: { '--p': `${Math.round(valeur * 100)}%` } }));
+}
+
+// Le repère « Nouveau » ou « Modifié » depuis la dernière visite : un petit texte (jamais la couleur seule), ou rien.
+export function repereSuivi(app, id) {
+  const marque = app.suivi.marque(id);
+  if (!marque) return null;
+  return h('span', { class: `tu-suivi est-${marque}`, dataset: { suivi: marque }, title: I18n.t(`suivi.${marque}Aide`) }, I18n.t(`suivi.${marque}`));
 }

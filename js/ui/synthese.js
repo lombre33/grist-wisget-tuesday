@@ -42,6 +42,17 @@ function liste(app, actions, cle, taches) {
     taches.length > 8 ? h('p', { class: 'tu-vide' }, t('synth.etAutres', { n: taches.length - 8 })) : null);
 }
 
+// Depuis la dernière visite : les tâches nouvelles ou changées, un clic ouvre la fiche, « Tout marquer comme vu » éteint le repère (dans ce navigateur seulement).
+function depuisVisite(app, actions) {
+  const taches = app.suivi.liste;
+  return h('section', { class: 'tu-synth-bloc', dataset: { bloc: 'depuis-visite' } },
+    h('h3', null, t('suivi.titre'), h('span', { class: 'tu-groupe-compte' }, String(taches.length)),
+      h('button', { type: 'button', class: 'tu-btn tu-suivi-vu', 'aria-disabled': taches.length ? null : 'true', title: taches.length ? t('suivi.toutVuAide') : t('suivi.rien'), dataset: { geste: 'suivi-tout-vu' }, on: { click: () => (taches.length ? app.suivi.toutVu() : null) } }, t('suivi.toutVu'))),
+    taches.length ? h('ul', { class: 'tu-synth-taches' }, taches.slice(0, 8).map(x => h('li', null, h('button', { type: 'button', class: 'tu-synth-tache', dataset: { id: String(x.id) }, on: { click: () => actions.ouvrirFiche(x.id) } },
+      h('span', { class: 'tu-synth-libelle' }, x.titre || t('champ.sansTitre')), h('span', { class: `tu-suivi est-${app.suivi.marque(x.id)}` }, t(`suivi.${app.suivi.marque(x.id)}`)))))) : h('p', { class: 'tu-vide' }, app.suivi.cle ? t('suivi.rien') : t('suivi.pasEncore')),
+    taches.length > 8 ? h('p', { class: 'tu-vide' }, t('synth.etAutres', { n: taches.length - 8 })) : null);
+}
+
 export function vueSynthese(app, actions) {
   const sel = selection(app.taches, app.arbre, app.reglages);
   const s = synthese(app.taches.filter(x => sel.passants.has(x.id)), app.aujourdhui, app.choix('statut').map(c => c.valeur));
@@ -53,5 +64,5 @@ export function vueSynthese(app, actions) {
       tuile('cetteSemaine', s.cetteSemaine, null),
       tuile('sansResponsable', s.sansResponsable, null),
       tuile('sansDate', s.sansDate, null)),
-    barreStatuts(app, s), parPersonne(s), liste(app, actions, 'enRetardListe', s.enRetardListe), liste(app, actions, 'aVenir', s.aVenir));
+    depuisVisite(app, actions), barreStatuts(app, s), parPersonne(s), liste(app, actions, 'enRetardListe', s.enRetardListe), liste(app, actions, 'aVenir', s.aVenir));
 }

@@ -37,7 +37,7 @@ Pages statiques sur GitHub Pages (`.nojekyll` à la racine), sans étape de cons
 
 ## Stockage du navigateur
 
-Tuesday garde des choix d'affichage dans `localStorage` (jamais le contenu d'un document, ni de tâche) : `tuesday_theme` et `tuesday_lang` (thème et langue), `tuesday.<document>.src.<table>` (la correspondance de colonnes de la dernière table choisie), `tuesday.<document>.derniere` (la dernière table ouverte) et `tuesday.<document>.<projet>` (les réglages de la vue). Dans GFS, ces choix partent chez GFS, qui héberge l'app. Tuesday n'écrit ni `sessionStorage`, ni IndexedDB, ni cookie. Tout accès est dans un `try/catch` : l'app marche sans.
+Tuesday garde des choix d'affichage dans `localStorage` (jamais le contenu d'un document, ni de tâche) : `tuesday_theme` et `tuesday_lang` (thème et langue), `tuesday.<document>.src.<table>` (la correspondance de colonnes de la dernière table choisie), `tuesday.<document>.derniere` (la dernière table ouverte), `tuesday.<document>.vu.<projet>` (une empreinte courte par tâche, pour le repère « depuis votre dernière visite » : aucun titre, aucun contenu) et `tuesday.<document>.<projet>` (les réglages de la vue). Dans GFS, ces choix partent chez GFS, qui héberge l'app. Tuesday n'écrit ni `sessionStorage`, ni IndexedDB, ni cookie. Tout accès est dans un `try/catch` : l'app marche sans.
 
 ## Sécurité
 

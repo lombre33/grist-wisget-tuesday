@@ -5,6 +5,7 @@ import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Travail } from './travail.js';
+import { Suivi } from './suivi.js';
 import { point } from './core/point.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
@@ -29,6 +30,7 @@ export class App {
     this.liens = new LiensFichiers(this, lien);
     this.commentaires = new Commentaires(this);
     this.travail = new Travail(this);
+    this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
@@ -152,10 +154,12 @@ export class App {
     const colonnes = this.modele.tables[tableId]?.colonnes ?? [];
     const v = verifier(mapping, colonnes, tableId);
     if (!v.ok) { this.demanderMiseEnPlace({ etape: 'colonnes', choix: 'existante', table: tableId, mapping: { ...reconnaitre(colonnes, tableId).mapping, ...mapping }, erreurs: v.erreurs }); return; }
+    this.suivi.sauver();
     this.source = tableId; this.mapping = mapping; this.projet = projet; this.historique = new Historique(); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.confirme = confirme;
     if (confirme) this.memoriser(tableId, mapping, { avertir: !projet });
     this.reglages = lireReglages(lireChoix(this.cleReglages()) ?? projet?.reglages ?? '');
     await this.lire();
+    this.suivi.charger();
     this.ecran = 'projet';
     this.emettre();
   }
@@ -174,6 +178,7 @@ export class App {
     await this.liens.lire();
     await this.commentaires.lire();
     this.recalculer();
+    this.suivi.calculer();
   }
 
   recalculer() {
@@ -353,6 +358,7 @@ export class App {
     this.occupe++;
     try {
       await this.port.appliquer(preparés.map(p => p.action));
+      this.suivi.reconnaitre(preparés.map(p => p.id));
       this.historique.pousser({ libelle, ops: preparés.map(p => ({ type: 'maj', table: this.source, id: p.id, avant: p.avant, apres: p.apres })) });
       this.notifier({ texte: libelle, type: 'ok', annulable: true });
       return true;
@@ -397,6 +403,7 @@ export class App {
       const id = Array.isArray(retours) ? retours[0] : retours;
       this.historique.pousser({ libelle, ops: [{ type: 'ajout', table: this.source, id, valeurs: action[3] }] });
       await this.lire();
+      this.suivi.reconnaitre([id]);
       this.notifier(this.rowsParId.has(id) ? { texte: libelle, type: 'ok', annulable: true } : { cle: 'msg.masquee', type: 'info' });
       return id;
     } catch (e) {
@@ -436,6 +443,7 @@ export class App {
       await this.port.appliquer(r.actions);
       this.historique.valider(sens);
       await this.lire();
+      this.suivi.reconnaitre((r.pas.ops ?? []).map(o => o.id));
       this.notifier({ cle: sens === 'annuler' ? 'msg.annule' : 'msg.retabli', libelle: r.pas.libelle, type: 'ok', annulable: false });
       return true;
     } catch (e) {

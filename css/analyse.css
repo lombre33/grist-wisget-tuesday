@@ -71,3 +71,8 @@ button.tu-charge-case:hover { border-color: var(--accent); }
   .tu-barre, .tu-etat, .tu-point-actions, .tu-logo { display: none; }
   .tu-point .tu-synth-bloc { break-inside: avoid; border-color: var(--border-strong); }
 }
+
+/* Depuis la dernière visite : un petit texte, jamais la couleur seule. */
+.tu-suivi { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 600; border-radius: var(--radius-pill, 999px); border: 1px solid var(--accent-soft-border); background: var(--accent-soft); color: var(--accent-ink, var(--text)); white-space: nowrap; vertical-align: middle; }
+.tu-suivi.est-modifiee { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-muted); }
+.tu-suivi-vu { margin-left: auto; }

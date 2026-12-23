@@ -2,7 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
-import { pastille, barreAvancement } from './pastille.js';
+import { pastille, barreAvancement, repereSuivi } from './pastille.js';
 import { caseTermine, celluleStatut, celluleResponsables, celluleDate, cellulePriorite } from './champs.js';
 import { lignesTableau } from '../core/vue.js';
 import { lierAjout } from './ajout.js';
@@ -44,7 +44,7 @@ function titreCellule(app, ligne, actions) {
   const sous = ligne.total ? h('span', { class: 'tu-sous', title: t('champ.sousTaches', { n: ligne.total }) }, `${ligne.faites}/${ligne.total}`) : null;
   const bloquee = tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloqueePar', { noms: tache.bloqueePar.map(id => app.tache(id)?.titre ?? id).join(', ') }) }, icone('cadenas', 12), t('champ.bloquee')) : null;
   return h('div', { class: 'tu-cell tu-col-titre', role: 'gridcell', vars: { '--niveau': ligne.profondeur } },
-    twist, h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}${tache.titre ? '' : ' est-vide'}` }, tache.titre || t('champ.sansTitre')), sous, bloquee);
+    twist, h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}${tache.titre ? '' : ' est-vide'}` }, tache.titre || t('champ.sansTitre')), repereSuivi(app, tache.id), sous, bloquee);
 }
 
 function ligneTache(app, ligne, cols, actions, ordre) {

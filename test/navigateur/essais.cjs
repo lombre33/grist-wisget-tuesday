@@ -650,6 +650,30 @@ async function essai(nom, fn) {
     await q.context().close();
   });
 
+  await essai('depuis la dernière visite : un autre change une tâche, le tableau et le kanban la marquent, la synthèse la liste, mon propre geste ne marque rien, Tout marquer comme vu éteint', async () => {
+    const p = await page();
+    await p.evaluate(() => window.__tuesday.port._exterieur([['UpdateRecord', 'Taches', 5, { Statut: 'Terminé' }], ['AddRecord', 'Taches', 77, { Titre: 'Venue d\'ailleurs', Statut: 'À faire' }]]));
+    await p.waitForSelector('.tu-ligne[data-id="5"] [data-suivi="modifiee"]');
+    assert.equal(await p.locator('.tu-ligne[data-id="77"] [data-suivi="nouvelle"]').textContent(), 'Nouveau');
+    await shot(p, 'suivi-tableau');
+    await p.click('[data-vue="kanban"]');
+    await p.waitForSelector('.tu-carte[data-id="5"] [data-suivi="modifiee"]');
+    await p.click('[data-vue="synthese"]');
+    await p.waitForSelector('[data-bloc="depuis-visite"] .tu-synth-tache');
+    assert.equal(await p.locator('[data-bloc="depuis-visite"] .tu-synth-tache').count(), 2);
+    await p.click('[data-vue="tableau"]');
+    await p.locator('.tu-ligne[data-id="8"] .tu-col-statut').click();
+    await p.locator('.tu-menu-item', { hasText: 'En cours' }).click();
+    await p.waitForFunction(() => window.__tuesday.tache(8).statut === 'En cours');
+    assert.equal(await p.locator('.tu-ligne[data-id="8"] [data-suivi]').count(), 0, 'mon propre geste ne marque rien');
+    await p.click('[data-vue="synthese"]');
+    await p.click('[data-geste="suivi-tout-vu"]');
+    await p.waitForFunction(() => document.querySelectorAll('[data-bloc="depuis-visite"] .tu-synth-tache').length === 0);
+    await p.click('[data-vue="tableau"]');
+    assert.equal(await p.locator('[data-suivi]').count(), 0);
+    await p.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

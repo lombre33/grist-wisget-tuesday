@@ -26,7 +26,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.20';
+export const VERSION = '0.1.21';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -171,6 +171,8 @@ export function monter(racine, app) {
   document.addEventListener('pointerup', relacher);
   document.addEventListener('pointercancel', relacher);
   document.addEventListener('keydown', e => clavier(e, app, actions, racine));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') app.suivi.sauver(); });
+  window.addEventListener('pagehide', () => app.suivi.sauver());
   app.abonner(quoi => { if (quoi === 'message') { planifier(); armerToast(app); } else planifier(); });
   I18n.onChange(() => planifier());
   monterMiseEnPlace(app, { texteMessage });
