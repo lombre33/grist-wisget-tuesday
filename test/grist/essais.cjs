@@ -482,6 +482,66 @@ const taches = {
     await pollEgal(async () => await vues(), '');
   });
 
+  await essai('suivi dans Grist : les colonnes du prévu et du temps naissent dans la table après accord, avec leurs types ; l\'écart se voit ; Annuler les retire tant qu\'elles sont vides', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    const colonnes = async () => Object.fromEntries((await doc.api.colonnes(doc.id, 'Taches')).map(c => [c.id, c.fields]));
+    await cadre.click('.tu-ligne[data-id="2"] .tu-col-titre');
+    await cadre.click('[data-geste="colonnes-suivi"]');
+    await cadre.click('#tu-options [data-geste="colonnes-ok"]');
+    await pollEgal(async () => Boolean((await colonnes()).Temps_passe), true);
+    const c = await colonnes();
+    assert.deepEqual([c.Debut_prevu.type, c.Echeance_prevue.type, c.Temps_passe.type, c.Echeance_prevue.label], ['Date', 'Date', 'Numeric', 'Échéance prévue']);
+    await cadre.click('[data-geste="annuler"]');
+    await pollEgal(async () => Boolean((await colonnes()).Temps_passe), false);
+    await cadre.click('[data-geste="retablir"]');
+    await pollEgal(async () => Boolean((await colonnes()).Temps_passe), true);
+    await cadre.click('[data-geste="reprendre-prevu"]');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches'))[1].fields.Echeance_prevue, D('2026-11-06'));
+    await doc.api.actions(doc.id, [['UpdateRecord', 'Taches', 2, { Echeance: D('2026-11-10') }]]);
+    await cadre.waitForSelector('.tu-ligne[data-id="2"] .tu-glisse:has-text("+4 j")');
+    await cadre.fill('.tu-previsions input[type="number"]', '2.5');
+    await cadre.press('.tu-previsions input[type="number"]', 'Enter');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches'))[1].fields.Temps_passe, 2.5);
+  });
+
+  await essai('structure dans Grist : la colonne « Statut » et la table renommées sont suivies sans rechargement ; une colonne supprimée est dite', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await doc.api.actions(doc.id, [['RenameColumn', 'Taches', 'Statut', 'Etat']]);
+    await doc.api.actions(doc.id, [['UpdateRecord', 'Taches', 2, { Titre: 'Après renommage' }]]);
+    await cadre.waitForSelector('.tu-ligne[data-id="2"]:has-text("Après renommage")');
+    await cadre.waitForSelector('.tu-ligne[data-id="2"] .tu-col-statut:has-text("En cours")', { timeout: 30000 });
+    await doc.api.actions(doc.id, [['RemoveColumn', 'Taches', 'Echeance']]);
+    await cadre.waitForSelector('[data-bandeau="relier"]', { timeout: 30000 });
+  });
+
+  await essai('copie dans Grist : dupliquer écrit une ligne de plus, avec les mêmes dates et statut, Annuler la retire', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.click('.tu-ligne[data-id="2"] .tu-col-titre');
+    await cadre.click('.tu-fiche [data-geste="dupliquer"]');
+    const lignes = () => doc.api.table(doc.id, 'Taches');
+    await pollEgal(async () => (await lignes()).length, 5);
+    const copie = (await lignes())[4].fields;
+    assert.deepEqual([copie.Titre, copie.Statut, copie.Debut, copie.Echeance], ['Maquettes (copie)', 'En cours', D('2026-11-02'), D('2026-11-06')]);
+    await cadre.click('[data-geste="annuler"]');
+    await pollEgal(async () => (await lignes()).length, 4);
+  });
+
+  await essai('ligne liée dans Grist : une colonne Référence se suit depuis la fiche, avec le retour', async () => {
+    const equipe = { id: 'Equipe', colonnes: [{ id: 'Nom', type: 'Text' }, { id: 'Metier', type: 'Text' }], lignes: { Nom: ['A. Test'], Metier: ['Pilote'] } };
+    const doc = await creerDocument(labo, { tables: [equipe, taches], tableWidget: 'Taches' });
+    await doc.api.actions(doc.id, [['AddVisibleColumn', 'Taches', 'Qui', { type: 'Ref:Equipe', isFormula: false }], ['UpdateRecord', 'Taches', 2, { Qui: 1 }]]);
+    const cadre = await ouvrir(labo, doc);
+    await confirmer(cadre);
+    await cadre.click('.tu-ligne[data-id="2"] .tu-col-titre');
+    await cadre.click('.tu-fiche [data-liee="Equipe:1"]');
+    await cadre.waitForSelector('.tu-liee:has-text("Pilote")');
+    await cadre.click('[data-fil="0"]');
+    await cadre.waitForSelector('.tu-liee', { state: 'detached' });
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);
