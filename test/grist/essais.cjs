@@ -279,12 +279,14 @@ const taches = {
     await cadre.locator('.tu-menu-item', { hasText: 'En cours' }).click();
     const statuts = async () => (await doc.api.table(doc.id, 'Taches')).filter(r => [3, 4].includes(r.id)).map(r => r.fields.Statut);
     await pollEgal(async () => JSON.stringify(await statuts()), '["En cours","En cours"]');
+    await cadre.waitForSelector('[data-geste="annuler"]:not([aria-disabled])');
     await page.keyboard.press('Control+z');
     await pollEgal(async () => JSON.stringify(await statuts()), '["À faire","À faire"]');
     await cadre.click('[data-geste="lot-supprimer"]');
     await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
     await cadre.click('#pp-dialog-modal .pp-modal-primary');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).length, 2);
+    await cadre.waitForSelector('[data-geste="annuler"]:not([aria-disabled])');
     await page.keyboard.press('Control+z');
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).length, 4);
     assert.deepEqual((await doc.api.table(doc.id, 'Taches')).map(r => r.fields.Titre).sort(), ['Cadrer le projet', 'Développer', 'Maquettes', 'Tester']);
@@ -440,6 +442,43 @@ const taches = {
     await shot(cadre, 'route');
     assert.equal(await colonnes(), avant);
     assert.deepEqual((await doc.api.tables(doc.id)).filter(n => n.startsWith('Tuesday_')), []);
+  });
+
+  await essai('modèle de départ dans Grist : « Projet avec comités » crée la table avec ses choix et ses 14 lignes, et Tuesday la montre avec ses jalons', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'depuis un modèle' }).click();
+    await cadre.waitForSelector('[data-mep="modele"]');
+    await cadre.fill('[data-mep="nom"]', 'Comites');
+    await cadre.click('[data-geste="mep-principal"]');
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Comites'), true);
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Comites')).length, 14);
+    const premiere = (await doc.api.table(doc.id, 'Comites'))[2].fields;
+    assert.deepEqual([premiere.Titre, premiere.Type, premiere.Phase], ['COPIL de lancement', 'Jalon', 'Cadrage']);
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
+    await cadre.press('body', 'Escape');
+    await cadre.waitForSelector('.tu-type[data-sens="jalon"]');
+    await shot(cadre, 'modele');
+  });
+
+  await essai('vues de l\'équipe dans Grist : la colonne « Views » naît à l\'accord dans Tuesday_Projects, la vue s\'y écrit, Annuler la retire', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre, { souvenir: true });
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Projects'), true);
+    const colonnes = async () => (await doc.api.colonnes(doc.id, 'Tuesday_Projects')).map(c => c.id);
+    assert.equal((await colonnes()).includes('Views'), false);
+    await cadre.click('.tu-barre button[title="Affichage"]');
+    await cadre.locator('.tu-menu-item', { hasText: 'Enregistrer cette vue' }).click();
+    await cadre.fill('#pp-dialog-modal input', 'Équipe');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("Views")');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    const vues = async () => (await doc.api.table(doc.id, 'Tuesday_Projects'))[0].fields.Views || '';
+    await pollEgal(async () => (await vues()).includes('Équipe'), true);
+    assert.ok((await colonnes()).includes('Views'));
+    await cadre.click('[data-geste="annuler"]');
+    await pollEgal(async () => await vues(), '');
   });
 
   await labo.fermer();

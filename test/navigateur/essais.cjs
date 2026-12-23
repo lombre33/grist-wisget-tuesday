@@ -784,6 +784,54 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('vues de l\'équipe : enregistrer garde d\'abord le projet, demande la colonne, la vue s\'applique d\'un clic et Annuler la retire', async () => {
+    const p = await page();
+    const affichage = () => p.click('.tu-barre button[title="Affichage"]');
+    await p.evaluate(() => window.__tuesday.regler({ regroupement: 'statut', tri: 'echeance' }));
+    await affichage();
+    await p.locator('.tu-menu-item', { hasText: 'Enregistrer cette vue' }).click();
+    await p.fill('#pp-dialog-modal input', 'Site');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForSelector('#pp-dialog-modal input');
+    await p.fill('#pp-dialog-modal input', 'Par statut');
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForSelector('#pp-dialog-modal:not([hidden]):has-text("Views")');
+    await shot(p, 'vues-accord');
+    assert.equal(await p.evaluate(() => window.__tuesday.vues.colonneExiste), false);
+    await p.click('#pp-dialog-modal .pp-modal-primary');
+    await p.waitForFunction(() => window.__tuesday.vues.liste.length === 1);
+    await p.evaluate(() => window.__tuesday.regler({ regroupement: 'aucun', tri: 'manuel' }));
+    await affichage();
+    await shot(p, 'vues-menu');
+    await p.locator('.tu-menu-item', { hasText: 'Par statut' }).first().click();
+    assert.deepEqual(await p.evaluate(() => [window.__tuesday.reglages.regroupement, window.__tuesday.reglages.tri]), ['statut', 'echeance']);
+    await p.keyboard.press('Escape');
+    await p.click('[data-geste="annuler"]');
+    await p.waitForFunction(() => window.__tuesday.vues.liste.length === 0);
+    await p.context().close();
+  });
+
+  await essai('modèles de départ : depuis le menu des projets, un projet avec comités naît garni, rangé par phases, avec ses jalons', async () => {
+    const p = await page();
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'depuis un modèle' }).click();
+    await p.waitForSelector('[data-mep="modele"]');
+    assert.equal(await p.inputValue('[data-mep="modele"]'), 'comites');
+    assert.equal(await p.isChecked('[data-mep="exemples"]'), true);
+    await shot(p, 'modeles-choix');
+    await p.fill('[data-mep="nom"]', 'Comites');
+    await p.click('[data-geste="mep-principal"]');
+    await p.waitForFunction(() => window.__tuesday.source === 'Comites' && window.__tuesday.taches.length === 14);
+    await p.press('body', 'Escape');
+    await p.waitForSelector('.tu-type[data-sens="jalon"]');
+    await shot(p, 'modeles-tableau');
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'chronologie' }));
+    await p.waitForSelector('.tu-barre-tache.est-jalon');
+    await shot(p, 'modeles-chrono');
+    await p.context().close();
+  });
+
   await essai('portefeuille : une ligne par projet (comptes, prochaine échéance), sans défilement de page en 700 × 400 ; un nom ouvre le projet, Échap revient', async () => {
     const p = await page();
     await p.evaluate(async () => {

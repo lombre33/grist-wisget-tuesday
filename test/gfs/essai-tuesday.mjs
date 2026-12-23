@@ -134,6 +134,19 @@ await page.waitForTimeout(800);
 await page.keyboard.press('Control+z');
 check('Annuler enlève le changement et sa note', Boolean(await until(async () => (await notes()).length === 0 && (await rowsOf(TACHES)).find(r => r.id === 2).Statut === 'En cours', 15000)), await notes());
 
+say('--- 2 ter. vues de l\'équipe : la colonne Views, à l\'accord, par le courtier ---');
+await app.locator('.tu-fiche [aria-label="Fermer"], .tu-fiche [aria-label="Close"]').first().click();
+await app.locator('.tu-barre button[title="Affichage"], .tu-barre button[title="Display"]').click();
+await app.locator('.tu-menu-item').filter({ hasText: /Enregistrer cette vue|Save this view/ }).click();
+await app.locator('#pp-dialog-modal input').fill('Équipe');
+await app.locator('#pp-dialog-modal .pp-modal-primary').click();
+await app.locator('#pp-dialog-modal:not([hidden])').filter({ hasText: 'Views' }).waitFor();
+await app.locator('#pp-dialog-modal .pp-modal-primary').click();
+const vues = async () => (await rowsOf('Tuesday_Projects'))[0].Views || '';
+check('la colonne Views naît et la vue s\'y écrit (AddColumn puis UpdateRecord passent par le courtier)', Boolean(await until(async () => (await vues()).includes('Équipe'), 20000)), await rowsOf('Tuesday_Projects'));
+await app.locator('.tu-ligne[data-id="2"]').focus();
+await page.keyboard.press('Enter');
+
 say('--- 3. actions groupées : cocher deux tâches, un statut pour les deux, Annuler ---');
 await page.keyboard.press('Escape');
 await app.locator('.tu-fiche').waitFor({ state: 'hidden' }).catch(() => {});

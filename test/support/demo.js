@@ -91,6 +91,11 @@ function construirePort(etat) {
       liste.splice(i, 1);
       return null;
     }
+    if (nom === 'AddColumn' && table === TABLE_PROJETS) {
+      const [colId, info] = reste;
+      (etat.colonnesProjets ??= []).push([colId, info.type]);
+      return { colRef: 0, colId };
+    }
     if (nom === 'AddColumn') {
       const tableMeta = etat.tablesMeta.find(t => t.tableId === table);
       const [colId, info] = reste;
@@ -115,7 +120,7 @@ function construirePort(etat) {
     async allerA(table, id) { etat.curseur = { table, id }; return true; },
     async modele() {
       const m = modele();
-      if (etat.creee) m.tables[TABLE_PROJETS] = { id: TABLE_PROJETS, ref: 99, colonnes: COLONNES_PROJETS.map(([id, type]) => ({ id, libelle: id, type, formule: false, choix: [], table: null, voir: null, ordre: 0 })) };
+      if (etat.creee) m.tables[TABLE_PROJETS] = { id: TABLE_PROJETS, ref: 99, colonnes: [...COLONNES_PROJETS, ...(etat.colonnesProjets ?? [])].map(([id, type]) => ({ id, libelle: id, type, formule: false, choix: [], table: null, voir: null, ordre: 0 })) };
       return m;
     },
     async lignes(table) { return structuredClone(lignesDe(table)); },
