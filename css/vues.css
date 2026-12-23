@@ -5,6 +5,11 @@
 .tu-colonne { flex: none; width: 218px; max-height: 100%; display: flex; flex-direction: column; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); }
 .tu-colonne.est-cible { border-color: var(--accent); background: var(--accent-soft); }
 .tu-colonne.est-repliee { width: 140px; }
+.tu-kanban.a-couloirs { flex-direction: column; align-items: stretch; }
+.tu-couloir { flex: none; display: grid; gap: 4px; }
+.tu-couloir .tu-groupe-entete { position: sticky; top: auto; left: 0; justify-self: start; width: auto; border-bottom: 0; }
+.tu-couloir-colonnes { display: flex; gap: 8px; align-items: stretch; width: max-content; }
+.tu-couloir-colonnes .tu-colonne { max-height: 360px; }
 .tu-colonne-plus { background: transparent; border-style: dashed; padding: 8px; width: 150px; }
 .tu-colonne-tete { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 2px; gap: 6px; }
 .tu-colonne-repli { border: 0; background: transparent; padding: 0; min-width: 0; min-height: 24px; text-align: left; }

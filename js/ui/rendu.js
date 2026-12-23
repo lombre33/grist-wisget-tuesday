@@ -232,7 +232,7 @@ export function monter(racine, app) {
     app.rendant = false;
     if (app.reglages.vue === 'chronologie' && app.chronoVu !== app.reglages.zoom) { app.chronoVu = app.reglages.zoom; actions.versAujourdhui(); }
     else if (app.reglages.vue !== 'chronologie') app.chronoVu = null;
-    if (pending === 'fiche:titre') racine.querySelector('[data-focus="fiche:titre"]')?.select?.();
+    if (pending === 'fiche:titre' || pending?.startsWith('titre:')) racine.querySelector(`[data-focus="${pending}"]`)?.select?.();
   }
   window.addEventListener('resize', () => nommerOnglet(racine));
   function planifier() {

@@ -59,8 +59,9 @@
 /* Suivi : l'écart au prévu (le signe et le nombre, jamais la seule couleur) et la fenêtre d'accord des colonnes. */
 .tu-glisse { flex: none; margin-left: 4px; padding: 0 4px; font-size: 11px; white-space: nowrap; color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); }
 .tu-glisse.est-plus { color: var(--danger-ink); border-color: var(--danger-ink); }
-.tu-suivi .tu-champ-valeur { display: flex; align-items: center; gap: 4px; }
-.tu-suivi-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tu-previsions .tu-champ { grid-template-columns: 112px minmax(0, 1fr); }
+.tu-previsions .tu-champ-valeur { display: flex; align-items: center; gap: 4px; }
+.tu-previsions-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .tu-options-choix { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; cursor: pointer; }
 .tu-options-choix strong, .tu-options-aide { display: block; }
 .tu-options-aide, .tu-options-liste { color: var(--text-muted); font-size: 13px; }

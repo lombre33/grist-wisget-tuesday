@@ -1544,6 +1544,104 @@ async function essai(nom, fn) {
     }
   });
 
+  // ---- Suite du cahier (23/12) : suivi du prévu et du temps, copie, ligne liée, renommer sur place, champs affichés, couloirs, structure ----
+  const app = (p, fn, arg) => p.evaluate(fn, arg);
+
+  await essai('suivi : les colonnes du prévu et du temps s\'ajoutent après un accord qui les nomme, puis l\'écart se voit ; Annuler les retire', async () => {
+    const p = await page();
+    await p.click('.tu-ligne[data-id="3"] .tu-col-titre'); await p.waitForSelector('.tu-fiche');
+    await p.click('[data-geste="colonnes-suivi"]'); await p.waitForSelector('#tu-options .pp-modal-box', { state: 'visible' });
+    assert.match(await p.locator('.tu-options-liste').innerText(), /Taches.*Début prévu, Échéance prévue, Temps passé/);
+    await p.uncheck('[data-groupe="temps"]');
+    assert.doesNotMatch(await p.locator('.tu-options-liste').innerText(), /Temps/);
+    await p.check('[data-groupe="temps"]');
+    await shot(p, 'suivi-accord');
+    await p.click('[data-geste="colonnes-ok"]');
+    await p.waitForFunction(() => window.__tuesday.mapping.tempsPasse);
+    await p.click('[data-geste="reprendre-prevu"]');
+    await p.waitForFunction(() => window.__tuesday.tache(3).finPrevue);
+    await p.evaluate(async () => { const a = window.__tuesday; const t = a.tache(3); const d = new Date(`${t.fin}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 4); await a.modifier(3, { echeance: d.toISOString().slice(0, 10) }, 'x'); });
+    await p.waitForSelector('.tu-ligne[data-id="3"] .tu-glisse');
+    assert.equal(await p.locator('.tu-ligne[data-id="3"] .tu-glisse').innerText(), '+4 j');
+    await p.fill('.tu-previsions input[type="number"]', '2.5'); await p.press('.tu-previsions input[type="number"]', 'Enter');
+    await p.waitForFunction(() => window.__tuesday.tache(3).tempsPasse === 2.5);
+    await shot(p, 'suivi-fiche');
+    await p.context().close();
+  });
+
+  await essai('copie et ligne liée : dupliquer ouvre la copie ; le responsable mène à sa ligne avec un fil d\'Ariane, et on revient', async () => {
+    const p = await page();
+    await p.click('.tu-ligne[data-id="3"] .tu-col-titre'); await p.waitForSelector('.tu-fiche');
+    await p.click('[data-geste="liee-responsable"]');
+    await p.waitForSelector('.tu-liee');
+    assert.match(await p.locator('.tu-liee').innerText(), /S\. Martin/);
+    await shot(p, 'ligne-liee');
+    await p.click('[data-fil="0"]'); await p.waitForSelector('.tu-liee', { state: 'detached' });
+    await p.click('.tu-fiche [data-geste="dupliquer"]');
+    await p.waitForFunction(() => window.__tuesday.selection > 12);
+    assert.match(await app(p, () => window.__tuesday.tache(window.__tuesday.selection).titre), /\(copie\)$/);
+    await p.context().close();
+  });
+
+  await essai('tableau au clavier : flèches entre les lignes, F2 renomme sur place, Entrée écrit, Échap annule ; le crayon fait de même', async () => {
+    const p = await page();
+    await p.focus('.tu-ligne[data-id="1"]');
+    await p.keyboard.press('ArrowDown');
+    const suivante = await app(p, () => Number(document.activeElement.dataset.id));
+    assert.ok(suivante && suivante !== 1);
+    await p.keyboard.press('F2'); await p.waitForSelector('.tu-titre-champ');
+    await p.keyboard.type('Titre revu'); await p.keyboard.press('Enter');
+    await p.waitForFunction(id => window.__tuesday.tache(id).titre === 'Titre revu', suivante);
+    await p.waitForSelector('.tu-titre-champ', { state: 'detached' });
+    await p.hover('.tu-ligne[data-id="1"]'); await p.click('.tu-ligne[data-id="1"] [data-geste="renommer"]');
+    await p.waitForSelector('.tu-titre-champ');
+    await p.keyboard.type('zzz'); await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-titre-champ', { state: 'detached' });
+    assert.equal(await app(p, () => window.__tuesday.tache(1).titre), 'Cadrer le projet');
+    assert.equal(await p.locator('.tu-fiche').count(), 0, 'renommer n\'ouvre pas la fiche');
+    await p.context().close();
+  });
+
+  await essai('champs affichés : cacher le statut l\'ôte du tableau, le remettre le rend', async () => {
+    const p = await page();
+    await p.click('.tu-barre [aria-haspopup="menu"][title="Affichage"]');
+    await p.click('.tu-menu [data-repli="champs"]');
+    await p.locator('.tu-menu-item.est-enfant', { hasText: 'Statut' }).click();
+    await p.waitForSelector('.tu-ligne .tu-col-statut', { state: 'detached' });
+    await p.locator('.tu-menu-item.est-enfant', { hasText: 'Statut' }).click();
+    await p.waitForSelector('.tu-ligne .tu-col-statut');
+    await p.context().close();
+  });
+
+  await essai('kanban par personne : un couloir par responsable ; glisser dans un autre couloir change la personne', async () => {
+    const p = await page();
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'kanban', regroupement: 'responsable' }));
+    await p.waitForSelector('.tu-couloir');
+    assert.ok(await p.locator('.tu-couloir').count() >= 4);
+    await shot(p, 'kanban-couloirs');
+    await p.evaluate(() => {
+      const carte = document.querySelector('.tu-couloir[data-couloir="3"] .tu-carte[data-id="5"]');
+      const cible = document.querySelector('.tu-couloir[data-couloir="1"] .tu-colonne[data-statut="En cours"]');
+      const dataTransfer = new DataTransfer();
+      for (const [el, type] of [[carte, 'dragstart'], [cible, 'dragover'], [cible, 'drop']]) el.dispatchEvent(new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true }));
+    });
+    await p.waitForFunction(() => window.__tuesday.tache(5).responsables.map(r => r.id).join() === '1');
+    await p.context().close();
+  });
+
+  await essai('structure : une colonne renommée dans Grist est suivie ; supprimée, un bandeau propose de la relier', async () => {
+    const p = await page();
+    await p.evaluate(async () => { const a = window.__tuesday; a.port.renommerColonne('Taches', 'Statut', 'Etat'); await a.rafraichir(); });
+    await p.waitForFunction(() => window.__tuesday.mapping.statut === 'Etat');
+    assert.ok(await p.locator('.tu-ligne[data-id="3"] .tu-col-statut').count());
+    await p.evaluate(async () => { const a = window.__tuesday; await a.port.appliquer([['RemoveColumn', 'Taches', 'Echeance']]); await a.rafraichir(); });
+    await p.waitForSelector('[data-bandeau="relier"]');
+    await shot(p, 'structure-colonne-perdue');
+    await p.click('[data-geste="relier"]');
+    await p.waitForSelector('#tu-mep .tu-mep-box', { state: 'visible' });
+    await p.context().close();
+  });
+
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {
     assert.deepEqual(violations, []);
   });

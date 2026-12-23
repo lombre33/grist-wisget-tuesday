@@ -164,3 +164,9 @@ button.tu-pastille.est-grisee, .tu-cellule-bouton.est-grisee { cursor: help; }
 }
 @keyframes tu-apparait { from { opacity: 0; } }
 @keyframes tu-glisse { from { opacity: .4; transform: translateX(24px); } }
+
+/* Renommer sur place : le crayon apparaît au survol et au focus ; au doigt, il reste visible. */
+.tu-renommer { flex: none; opacity: 0; }
+.tu-ligne:hover .tu-renommer, .tu-ligne:focus-within .tu-renommer { opacity: 1; }
+@media (hover: none) { .tu-renommer { opacity: 1; } }
+.tu-titre-champ { flex: 1; min-width: 0; height: 24px; }

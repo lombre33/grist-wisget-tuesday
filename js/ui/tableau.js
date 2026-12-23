@@ -7,13 +7,15 @@ import { pastille, barreAvancement, repereSuivi, repereType } from './pastille.j
 import { caseTermine, celluleStatut, celluleResponsables, celluleDate, cellulePriorite } from './champs.js';
 import { lignesTableau } from '../core/vue.js';
 import { lierAjout } from './ajout.js';
+import { saisie } from './saisie.js';
 import { repereGlisse } from './options.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
 function colonnesVisibles(app) {
   const m = app.mapping;
-  return { statut: Boolean(m.statut), responsable: Boolean(m.responsable), echeance: Boolean(m.echeance || m.debut), priorite: Boolean(m.priorite), avancement: Boolean(m.avancement) };
+  const vu = (cle, relie) => Boolean(relie) && !app.reglages.masques.includes(cle);
+  return { statut: vu('statut', m.statut), responsable: vu('responsable', m.responsable), echeance: vu('echeance', m.echeance || m.debut), priorite: vu('priorite', m.priorite), avancement: vu('avancement', m.avancement) };
 }
 
 // La case qui coche une tâche pour les actions groupées : discrète tant que rien n'est coché, toujours accessible au clavier. Maj + clic coche une plage.
@@ -45,15 +47,51 @@ function titreCellule(app, ligne, actions) {
     : h('span', { class: 'tu-twist-vide' });
   const sous = ligne.total ? h('span', { class: 'tu-sous', title: t('champ.sousTaches', { n: ligne.total }) }, `${ligne.faites}/${ligne.total}`) : null;
   const bloquee = tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloqueePar', { noms: tache.bloqueePar.map(id => app.tache(id)?.titre ?? id).join(', ') }) }, icone('cadenas', 12), t('champ.bloquee')) : null;
+  const texte = app.edition === tache.id ? champTitre(app, tache) : h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}${tache.titre ? '' : ' est-vide'}` }, tache.titre || t('champ.sansTitre'));
   return h('div', { class: 'tu-cell tu-col-titre', role: 'gridcell', vars: { '--niveau': ligne.profondeur } },
-    twist, repereType(tache), h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}${tache.titre ? '' : ' est-vide'}` }, tache.titre || t('champ.sansTitre')), repereSuivi(app, tache.id), sous, bloquee);
+    twist, repereType(tache), texte, repereSuivi(app, tache.id), sous, bloquee, app.edition === tache.id ? null : boutonRenommer(app, tache, actions));
+}
+
+// Renommer sur place (F2 ou le crayon) : Entrée ou la sortie du champ écrit, Échap annule la frappe en attente.
+function commencerEdition(app, id, actions) {
+  if (app.lectureSeule) return app.notifier({ cle: 'refus.lectureSeule', type: 'info' });
+  app.edition = id;
+  actions.garderFocus(`titre:${id}`); // le champ n'existe qu'au prochain rendu
+  app.emettre();
+  return null;
+}
+
+function champTitre(app, tache) {
+  const champ = saisie(app, tache.titre, v => app.modifier(tache.id, { titre: v }, t('msg.titre')), { cle: `titre:${tache.id}`, etiquetteAria: t('role.titre') });
+  champ.classList.add('tu-titre-champ');
+  champ.addEventListener('click', e => e.stopPropagation());
+  champ.addEventListener('keydown', e => e.stopPropagation());
+  // Un champ retiré par un nouveau rendu n'est pas quitté par la personne.
+  champ.addEventListener('blur', () => { if (!app.rendant && champ.isConnected) { app.edition = null; app.emettre(); } });
+  return champ;
+}
+
+const boutonRenommer = (app, tache, actions) => h('button', { type: 'button', class: 'gf-btn gf-btn-sm gf-btn-quiet tu-btn tu-btn-icone tu-renommer', 'aria-label': t('champ.renommer'), title: app.lectureSeule ? t('refus.lectureSeule') : `${t('champ.renommer')} (F2)`, 'aria-disabled': app.lectureSeule ? 'true' : null, dataset: { geste: 'renommer' },
+  on: { click: e => { e.stopPropagation(); commencerEdition(app, tache.id, actions); }, keydown: e => e.stopPropagation() } }, icone('crayon', 12));
+
+// Au clavier, dans le tableau : flèches entre les lignes, droite et gauche ouvrent et ferment les sous-tâches, F2 renomme, Entrée ouvre la fiche.
+function clavierLigne(e, app, ligne, actions) {
+  if (e.target !== e.currentTarget) return;
+  const { tache } = ligne;
+  if (e.key === 'Enter') actions.ouvrirFiche(tache.id);
+  else if (e.key === 'F2') { e.preventDefault(); commencerEdition(app, tache.id, actions); }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const lignes = [...e.currentTarget.closest('.tu-tableau').querySelectorAll('.tu-ligne[data-id]')];
+    lignes[lignes.indexOf(e.currentTarget) + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+  } else if ((e.key === 'ArrowRight' && ligne.replie) || (e.key === 'ArrowLeft' && !ligne.replie && ligne.total > 0)) { e.preventDefault(); actions.basculerRepli(tache.id); }
 }
 
 function ligneTache(app, ligne, cols, actions, ordre) {
   const { tache } = ligne;
   return h('div', {
-    class: `tu-ligne${app.selection === tache.id ? ' est-selectionnee' : ''}${ligne.contexte ? ' est-contexte' : ''}${ligne.profondeur ? ' est-sous' : ''}${app.coches.has(tache.id) ? ' est-cochee' : ''}`, role: 'row', tabindex: '0', dataset: { id: tache.id },
-    on: { click: () => actions.ouvrirFiche(tache.id), keydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) actions.ouvrirFiche(tache.id); } },
+    class: `tu-ligne${app.selection === tache.id ? ' est-selectionnee' : ''}${ligne.contexte ? ' est-contexte' : ''}${ligne.profondeur ? ' est-sous' : ''}${app.coches.has(tache.id) ? ' est-cochee' : ''}`, role: 'row', tabindex: '0', dataset: { id: tache.id, focus: `ligne:${tache.id}` },
+    on: { click: () => actions.ouvrirFiche(tache.id), keydown: e => clavierLigne(e, app, ligne, actions) },
   },
   caseCoche(app, tache, ordre, actions),
   h('div', { class: 'tu-cell tu-col-case', role: 'gridcell' }, caseTermine(app, tache)),

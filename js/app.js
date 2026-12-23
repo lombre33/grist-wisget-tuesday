@@ -48,7 +48,7 @@ export class App {
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
     this.rows = []; this.rowsParId = new Map(); this.refs = {}; this.courriels = {}; this.identite = null; this.taches = []; this.arbre = faireArbre([]);
-    this.reglages = lireReglages(''); this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'projet'; this.pointDepuis = null; this.attenteAcces = false; this.sectionTable = null;
+    this.reglages = lireReglages(''); this.selection = null; this.edition = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'projet'; this.pointDepuis = null; this.attenteAcces = false; this.sectionTable = null;
     this.message = null; this.occupe = 0;
     // L'outil est complet dès le premier affichage : vide, sur l'aperçu du modèle, tant que la mise en place n'est pas faite (cahier de l'onboarding, 3).
     this.confirme = false; this.initTermine = false; this.tacheEnAttente = null; this.miseEnPlace = { ouverte: false, etape: 'table' };

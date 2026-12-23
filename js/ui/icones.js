@@ -30,6 +30,7 @@ const TRACES = {
   risque: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'],
   deplacer: ['M4 8h14', 'M14 4l4 4-4 4', 'M20 16H6', 'M10 12l-4 4 4 4'],
   copie: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+  crayon: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
   info: ['M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16z', 'M12 11v5', 'M12 8h.01'],
 };
 

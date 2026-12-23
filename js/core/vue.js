@@ -1,6 +1,7 @@
 // Ce que les vues montrent : filtres, tri et regroupement appliqués aux tâches, sous-tâches rangées sous leur tâche, ancêtres gardés pour le contexte d'une sous-tâche trouvée.
 import { filtrer, filtresActifs, trier, grouper } from './regroupement.js';
 import { avecAncetres, compteSousTaches } from './taches.js';
+import { PAR_COULOIR } from './couloirs.js';
 
 // { passants, visibles, actif } : `visibles` ajoute les ancêtres des tâches trouvées (affichés grisés, `contexte`).
 export function selection(taches, arbre, reglages, moi = null) {
@@ -31,9 +32,23 @@ export function lignesTableau({ taches, arbre, reglages, choix, sans = {}, moi =
 }
 
 // Cartes du kanban et couloirs : à plat (sous-tâches comprises), seules les tâches qui passent les filtres.
+function cartesVisibles(taches, reglages, choix) {
+  const passants = filtresActifs(reglages.filtres ?? {}) ? filtrer(taches, reglages.filtres, reglages.moi) : null;
+  return trier(passants ? taches.filter(t => passants.has(t.id)) : taches, reglages.tri, (choix.priorite ?? []).map(c => c.valeur));
+}
+
 export function colonnesKanban({ taches, reglages, choix, sans = '' }) {
-  const sel = { passants: reglages.filtres ? filtrer(taches, reglages.filtres, reglages.moi) : new Set(taches.map(t => t.id)) };
-  const visibles = filtresActifs(reglages.filtres) ? taches.filter(t => sel.passants.has(t.id)) : taches;
-  const triees = trier(visibles, reglages.tri, (choix.priorite ?? []).map(c => c.valeur));
-  return grouper(triees, 'statut', { choix, sans, garderVides: true });
+  return grouper(cartesVisibles(taches, reglages, choix), 'statut', { choix, sans, garderVides: true });
+}
+
+// Une rangée de colonnes par personne, priorité ou groupe ; null si le regroupement choisi n'en fait pas. Les colonnes sont les mêmes d'un couloir à l'autre.
+export function couloirsKanban({ taches, reglages, choix, sans = {} }) {
+  const par = reglages.regroupement;
+  if (!PAR_COULOIR.includes(par)) return null;
+  const cartes = cartesVisibles(taches, reglages, choix);
+  const statuts = grouper(cartes, 'statut', { choix, sans: sans.statut ?? '', garderVides: true });
+  return grouper(cartes, par, { choix, sans: sans[par] ?? '' }).map(couloir => {
+    const ids = new Set(couloir.taches.map(t => t.id));
+    return { ...couloir, nombre: couloir.taches.length, colonnes: statuts.map(s => ({ ...s, taches: s.taches.filter(t => ids.has(t.id)) })) };
+  });
 }

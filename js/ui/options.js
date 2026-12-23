@@ -36,11 +36,11 @@ export function sectionSuivi(app, tache, actions) {
   const reprendre = app.options.present('prevu') && !app.lectureSeule && app.options.aReprendre([tache.id]).length
     ? h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', title: t('prevu.reprendreAide'), dataset: { geste: 'reprendre-prevu' }, on: { click: () => app.options.reprendre([tache.id], t('msg.prevuRepris')) } }, t('prevu.reprendre'))
     : null;
-  return h('section', { class: 'tu-fiche-section tu-suivi' }, h('h3', { class: 'gf-section-title' }, t('suivi.titre')),
+  return h('section', { class: 'tu-fiche-section tu-previsions' }, h('h3', { class: 'gf-section-title' }, t('suivi.titre')),
     m.debutPrevu ? champ(t('role.debutPrevu'), celluleDate(app, tache, 'debutPrevu'), 'debutPrevu') : null,
     m.echeancePrevue ? champ(t('role.echeancePrevue'), [celluleDate(app, tache, 'echeancePrevue'), repereGlisse(tache)], 'echeancePrevue') : null,
     m.tempsPasse ? champ(t('role.tempsPasse'), tempsPasse(app, tache), 'tempsPasse') : null,
-    reprendre || manquants.length ? h('div', { class: 'tu-suivi-actions' }, reprendre, manquants.length ? boutonAjouter(app, manquants, actions) : null) : null);
+    reprendre || manquants.length ? h('div', { class: 'tu-previsions-actions' }, reprendre, manquants.length ? boutonAjouter(app, manquants, actions) : null) : null);
 }
 
 let fenetre = null;

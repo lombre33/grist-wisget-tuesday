@@ -6,8 +6,10 @@ export const REGROUPEMENTS = ['aucun', 'statut', 'responsable', 'priorite', 'gro
 export const TRIS = ['manuel', 'echeance', 'priorite'];
 export const COLORIER = ['statut', 'priorite', 'groupe', 'responsable'];
 export const ZOOMS = ['semaine', 'mois', 'trimestre', 'annee'];
+// Les champs qu'on peut cacher dans le tableau et sur les cartes (le titre reste toujours).
+export const CHAMPS = ['statut', 'responsable', 'echeance', 'priorite', 'etiquettes', 'avancement'];
 
-export const PAR_DEFAUT = Object.freeze({ vue: 'tableau', regroupement: 'aucun', tri: 'manuel', zoom: 'mois', colorier: 'statut', replies: [], filtres: FILTRES_VIDES, moi: null });
+export const PAR_DEFAUT = Object.freeze({ vue: 'tableau', regroupement: 'aucun', tri: 'manuel', zoom: 'mois', colorier: 'statut', masques: [], replies: [], filtres: FILTRES_VIDES, moi: null });
 
 function condenser(texte) {
   let h = 5381;
@@ -34,7 +36,7 @@ export function lire(texte) {
     ...Object.fromEntries(Object.entries(brut).filter(([k]) => !connus.includes(k))),
     vue: dans(VUES, brut.vue, PAR_DEFAUT.vue), regroupement: dans(REGROUPEMENTS, brut.regroupement, PAR_DEFAUT.regroupement),
     tri: dans(TRIS, brut.tri, PAR_DEFAUT.tri), zoom: dans(ZOOMS, brut.zoom, PAR_DEFAUT.zoom), colorier: dans(COLORIER, brut.colorier, PAR_DEFAUT.colorier),
-    replies: textes(brut.replies), moi: typeof brut.moi === 'string' || typeof brut.moi === 'number' ? brut.moi : null,
+    masques: textes(brut.masques).filter(c => CHAMPS.includes(c)), replies: textes(brut.replies), moi: typeof brut.moi === 'string' || typeof brut.moi === 'number' ? brut.moi : null,
     filtres: {
       recherche: typeof f.recherche === 'string' ? f.recherche : '', statuts: textes(f.statuts), priorites: textes(f.priorites), types: textes(f.types), responsables: nombres(f.responsables),
       retard: f.retard === true, mesTaches: f.mesTaches === true,

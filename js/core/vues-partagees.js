@@ -4,7 +4,7 @@ import { lire as lireReglages } from './reglages.js';
 
 export const COLONNE_VUES = ['Views', 'Text'];
 export const MAX_VUES = 20;
-const CHAMPS = ['vue', 'regroupement', 'tri', 'zoom', 'colorier', 'filtres'];
+const CHAMPS = ['vue', 'regroupement', 'tri', 'zoom', 'colorier', 'masques', 'filtres'];
 
 export const extraire = reglages => Object.fromEntries(CHAMPS.map(k => [k, reglages[k]]));
 const propre = reglages => extraire(lireReglages(JSON.stringify(reglages ?? {})));

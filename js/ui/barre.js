@@ -5,7 +5,7 @@ import { icone } from './icones.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
 import { raisonGrise } from '../core/mapping.js';
 import { filtresActifs } from '../core/regroupement.js';
-import { VUES, REGROUPEMENTS, TRIS, COLORIER } from '../core/reglages.js';
+import { VUES, REGROUPEMENTS, TRIS, COLORIER, CHAMPS } from '../core/reglages.js';
 import { menuFiltres } from './filtres.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
@@ -43,7 +43,17 @@ function itemsAffichage(app) {
     const ok = role(cle, v);
     return { label: t(`${cle}.${v}`), valeur: [cle, v], actif: r[cle] === v, coche: r[cle] === v, grise: !ok, raison: ok ? null : t('raison.relier', { role: t(`role.${v === 'echeance' ? 'echeance' : v}`) }) };
   }) });
-  return [...itemsVues(app), groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), groupe(t('affichage.trier'), TRIS, 'tri'), groupe(t('affichage.colorier'), COLORIER, 'colorier')];
+  return [...itemsVues(app), groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), groupe(t('affichage.trier'), TRIS, 'tri'), groupe(t('affichage.colorier'), COLORIER, 'colorier'), champsAffiches(app)];
+}
+
+// Les champs montrés dans le tableau et sur les cartes ; un champ non relié reste là, grisé avec sa raison.
+function champsAffiches(app) {
+  const vus = CHAMPS.filter(c => !app.reglages.masques.includes(c)).length;
+  return { cle: 'champs', label: t('affichage.champs'), aide: `${vus}/${CHAMPS.length}`, enfants: CHAMPS.map(c => {
+    const role = c === 'echeance' && !app.mapping.echeance ? 'debut' : c;
+    const relie = Boolean(app.mapping[role]);
+    return { label: t(`role.${c}`), valeur: ['champ', c], coche: relie && !app.reglages.masques.includes(c), grise: !relie, raison: relie ? null : t('raison.relier', { role: t(`role.${c}`) }) };
+  }) };
 }
 
 // Les vues enregistrées par l'équipe, en tête du menu : un clic applique ses réglages ; on enregistre l'affichage en cours, ou on retire la vue qu'il montre.
@@ -57,7 +67,8 @@ function itemsVues(app) {
 }
 
 function choisirAffichage(app, actions, [type, valeur]) {
-  if (type === 'partagee') app.vues.appliquer(valeur);
+  if (type === 'champ') app.regler({ masques: app.reglages.masques.includes(valeur) ? app.reglages.masques.filter(c => c !== valeur) : [...app.reglages.masques, valeur] });
+  else if (type === 'partagee') app.vues.appliquer(valeur);
   else if (type === 'enregistrer') { fermerMenu(); actions.enregistrerVue(); } else if (type === 'retirer') { fermerMenu(); app.vues.retirer(valeur, t('msg.vueRetiree', { nom: valeur })); } else app.regler({ [type]: valeur });
 }
 
