@@ -64,6 +64,8 @@ export const TEXTES = {
   'portefeuille.projet': { fr: 'Projet', en: 'Project' }, 'portefeuille.ouvertes': { fr: 'Ouvertes', en: 'Open' }, 'portefeuille.faites': { fr: 'Terminées', en: 'Done' }, 'portefeuille.retard': { fr: 'En retard', en: 'Overdue' },
   'portefeuille.bloquees': { fr: 'Bloquées', en: 'Blocked' }, 'portefeuille.prochaine': { fr: 'Prochaine échéance', en: 'Next due' },
   'portefeuille.illisibles': { fr: 'Non lus (table absente ou illisible) : {liste}', en: 'Not read (table missing or unreadable): {liste}' },
+  'route.menu': { fr: 'Feuille de route', en: 'Roadmap' }, 'route.titre': { fr: 'Feuille de route', en: 'Roadmap' }, 'route.projet': { fr: 'Tout le projet', en: 'Whole project' }, 'route.sansGroupe': { fr: 'Sans groupe', en: 'No group' },
+  'route.sansDate': { fr: 'Sans date', en: 'No date' }, 'route.faites': { fr: 'Tâches terminées sur le total', en: 'Tasks done out of total' }, 'route.aucunJalon': { fr: 'Aucun jalon.', en: 'No milestone.' }, 'route.atteint': { fr: 'Atteint', en: 'Reached' },
   'travail.menu': { fr: 'Mon travail', en: 'My work' }, 'travail.titre': { fr: 'Mon travail', en: 'My work' }, 'travail.retour': { fr: 'Projet', en: 'Project' }, 'travail.retourTitre': { fr: 'Revenir au projet (Échap)', en: 'Back to the project (Esc)' },
   'travail.aucunProjet': { fr: 'Aucun projet à lire : reliez d\'abord une table de tâches, ou gardez le projet pour l\'équipe.', en: 'No project to read: link a task table first, or keep the project for the team.' },
   'travail.lecture': { fr: 'Lecture de vos projets…', en: 'Reading your projects…' }, 'travail.resume': { fr: '{n} tâches ouvertes vous sont confiées.', en: '{n} open tasks are assigned to you.' },

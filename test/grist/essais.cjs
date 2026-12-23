@@ -432,6 +432,12 @@ const taches = {
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Type, 'Risque');
     await cadre.waitForSelector('.tu-ligne[data-id="2"] .tu-type[data-sens="risque"]');
     await shot(cadre, 'type');
+    await cadre.press('body', 'Escape');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Feuille de route' }).click();
+    await cadre.waitForSelector('.tu-route-phase .tu-route-jalon');
+    assert.equal(await cadre.locator('.tu-route-jalon[data-id="3"]').count(), 1);
+    await shot(cadre, 'route');
     assert.equal(await colonnes(), avant);
     assert.deepEqual((await doc.api.tables(doc.id)).filter(n => n.startsWith('Tuesday_')), []);
   });

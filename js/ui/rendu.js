@@ -15,6 +15,7 @@ import { vueFiche } from './fiche.js';
 import { barreLot } from './lot.js';
 import { vueTravail, barreTravail } from './travail.js';
 import { vuePortefeuille } from './portefeuille.js';
+import { vueRoute } from './route.js';
 import { vuePoint, texteDuPoint } from './point.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
@@ -27,7 +28,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.25';
+export const VERSION = '0.1.26';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -110,6 +111,7 @@ export function monter(racine, app) {
   function imprimerPoint() {
     try { window.print(); } catch (e) { app.notifier({ cle: 'point.imprimerEchec', type: 'info' }); }
   }
+  function boutonImprimer() { return h('button', { type: 'button', class: 'tu-btn tu-point-actions', dataset: { geste: 'route-imprimer' }, on: { click: imprimerPoint } }, t('point.imprimer')); }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }
   function retirerLien(id) { return app.liens.retirer(id, t('msg.delie')); }
   async function supprimer(id) {
@@ -146,6 +148,7 @@ export function monter(racine, app) {
       { label: t('travail.menu'), valeur: ['travail'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
       { label: t('portefeuille.menu'), valeur: ['portefeuille'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
       { label: t('point.menu'), valeur: ['point'], grise: Boolean(app.raisonPoint), raison: app.raisonPoint ? t(app.raisonPoint) : null },
+      { label: t('route.menu'), valeur: ['route'], grise: Boolean(app.raisonRoute), raison: app.raisonRoute ? t(app.raisonRoute) : null },
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
       { label: t('projet.autreTable'), valeur: ['tables'] },
@@ -157,6 +160,7 @@ export function monter(racine, app) {
       else if (type === 'travail') await app.ouvrirTravail();
       else if (type === 'portefeuille') await app.ouvrirPortefeuille();
       else if (type === 'point') app.ouvrirPoint();
+      else if (type === 'route') app.ouvrirRoute();
     }, { large: true, etiquette: t('barre.projet') });
   }
   const menuReglagesVers = ancre => menuReglages(ancre, app, VERSION);
@@ -166,6 +170,7 @@ export function monter(racine, app) {
     const etat = sauverEtat(racine);
     const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)]
       : app.ecran === 'portefeuille' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('portefeuille.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'portefeuille' } }, vuePortefeuille(app, actions)), toast(app)]
+      : app.ecran === 'route' ? [barreTravail(app, actions, [boutonImprimer(), ...roueEtLogo(actions)], { titre: t('route.titre'), pictogramme: 'jalon' }), h('main', { class: 'tu-vue', dataset: { vue: 'route' } }, vueRoute(app)), toast(app)]
       : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));

@@ -1,15 +1,14 @@
 // L'état de Tuesday et ses gestes : projet ouvert, tâches calculées, écritures optimistes avec retour arrière, historique. Aucun DOM ici : les vues écoutent `abonner` et appellent les méthodes.
 import { GfsLink } from '../kit/js/gfs-link.js';
-import { aujourdhui, ajouterJours, estValide } from './core/dates.js';
+import { aujourdhui } from './core/dates.js';
 import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Journal } from './journal.js';
 import { Travail } from './travail.js';
-import { portefeuille } from './core/portefeuille.js';
+import { ECRANS } from './ecrans.js';
 import { colonneType } from './core/type-ligne.js';
 import { Suivi } from './suivi.js';
-import { point } from './core/point.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
 import { construire, arbre as faireArbre } from './core/taches.js';
@@ -257,47 +256,10 @@ export class App {
   async surChangementExterieur() {
     if (this.occupe || this.estApercu) return;
     if (this.ecran === 'travail' || this.ecran === 'portefeuille') { await this.travail.lire(); this.emettre(); return; }
-    if (this.ecran === 'point') { await this.lire(); this.emettre(); return; }
+    if (this.ecran === 'point' || this.ecran === 'route') { await this.lire(); this.emettre(); return; }
     if (this.ecran !== 'projet') return;
     if (this.enSaisie?.()) { this.enAttente = true; return; }
     await this.lire();
-    this.emettre();
-  }
-
-  // ---------- « Mon travail » : mes tâches ouvertes dans tous les projets (lecture seule) ----------
-  get raisonTravail() { return this.travail.disponible ? null : 'travail.aucunProjet'; }
-  async ouvrirTravail() { return this.ouvrirLecture('travail'); }
-  // Le portefeuille lit les mêmes projets que « Mon travail ».
-  get portefeuille() { return portefeuille(this.travail.entrees, this.aujourdhui); }
-  async ouvrirPortefeuille() { return this.ouvrirLecture('portefeuille'); }
-  async ouvrirLecture(ecran) {
-    const raison = this.raisonTravail;
-    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
-    this.selection = null; this.coches = new Set(); this.ancreCoche = null;
-    this.ecran = ecran;
-    await this.travail.lire();
-    this.emettre();
-    return true;
-  }
-  async ouvrirProjetDeTravail(projet) { await this.ouvrirProjet(projet.ref); }
-  // ---------- le point d'équipe : une page en lecture, à montrer ou à imprimer ----------
-  get raisonPoint() { return this.estApercu || !this.taches.length ? 'point.aucuneTache' : null; }
-  get depuisPoint() { return this.pointDepuis ?? ajouterJours(this.aujourdhui, -7); }
-  get lePoint() { return point(this.taches, this.aujourdhui, { depuis: this.depuisPoint }); }
-  ouvrirPoint() {
-    const raison = this.raisonPoint;
-    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
-    this.selection = null; this.coches = new Set(); this.ancreCoche = null; this.ecran = 'point';
-    this.emettre();
-    return true;
-  }
-  poserDepuisPoint(iso) { this.pointDepuis = estValide(iso) ? iso : null; this.emettre(); }
-  fermerEcran() { if (this.ecran === 'projet') return; this.ecran = 'projet'; this.emettre(); }
-  fermerTravail() { if (this.ecran !== 'travail') return; this.ecran = 'projet'; this.emettre(); }
-  // Une tâche de « Mon travail » : le projet s'ouvre sur sa fiche.
-  async ouvrirTacheDeTravail(projet, id) {
-    if ((projet.ref.id ?? null) !== (this.projet?.id ?? null) || projet.ref.source !== this.source) await this.ouvrirProjet(projet.ref);
-    this.ecran = 'projet'; this.selection = id;
     this.emettre();
   }
 
@@ -587,3 +549,6 @@ export class App {
   estTermineChoix() { return this.choix('statut').find(c => /^(termin|fini|fait|done|complet|clos|closed|livr)/.test(c.valeur.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()))?.valeur ?? null; }
   premierStatut() { return this.choix('statut').find(c => c.valeur !== this.estTermineChoix())?.valeur ?? this.choix('statut')[0]?.valeur ?? ''; }
 }
+
+// Les écrans de lecture (Mon travail, Portefeuille, Point d'équipe, Feuille de route) sont des gestes de l'app, rangés à part.
+Object.defineProperties(App.prototype, Object.getOwnPropertyDescriptors(ECRANS));

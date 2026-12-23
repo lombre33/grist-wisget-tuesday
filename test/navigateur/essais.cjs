@@ -755,6 +755,33 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('feuille de route : phases avec dates et jalons, Imprimer répond, sur papier la barre disparaît, Échap revient', async () => {
+    const p = await page();
+    await p.evaluate(async () => {
+      const app = window.__tuesday;
+      window.__imprime = 0; window.print = () => { window.__imprime += 1; };
+      await app.port.appliquer([['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions: JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] }) }], ['UpdateRecord', 'Taches', 1, { Type: 'Jalon' }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+      app.modele = await app.port.modele();
+      await app.lire();
+      app.emettre();
+    });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Feuille de route' }).click();
+    await p.waitForSelector('.tu-route-phase .tu-route-jalon');
+    assert.equal(await p.locator('.tu-barre-travail .tu-travail-nom').textContent(), 'Feuille de route');
+    assert.equal(await p.locator('.tu-route-jalon').count(), 2);
+    assert.equal(await p.locator('.tu-route button, .tu-route input').count(), 0, 'rien à modifier');
+    await shot(p, 'route-clair');
+    await p.click('[data-geste="route-imprimer"]');
+    assert.equal(await p.evaluate(() => window.__imprime), 1);
+    await p.emulateMedia({ media: 'print' });
+    assert.deepEqual(await p.evaluate(() => ['.tu-barre', '[data-geste="route-imprimer"]'].map(s => getComputedStyle(document.querySelector(s)).display)), ['none', 'none']);
+    await p.emulateMedia({ media: 'screen' });
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-tableau');
+    await p.context().close();
+  });
+
   await essai('portefeuille : une ligne par projet (comptes, prochaine échéance), sans défilement de page en 700 × 400 ; un nom ouvre le projet, Échap revient', async () => {
     const p = await page();
     await p.evaluate(async () => {
