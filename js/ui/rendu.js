@@ -29,7 +29,7 @@ import { menuReglages } from './menu-reglages.js';
 import { demanderGarde } from './accord.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.29';
+export const VERSION = '0.1.30';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
