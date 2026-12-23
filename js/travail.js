@@ -10,7 +10,7 @@ import { lireChoix } from './data/stockage.js';
 import { travail } from './core/travail.js';
 
 export class Travail {
-  constructor(app) { this.app = app; this.entrees = []; this.lu = false; }
+  constructor(app) { this.app = app; this.entrees = []; this.illisibles = []; this.lu = false; }
 
   // Les projets à lire : ceux qui sont enregistrés ; à défaut, la table ouverte et confirmée (la personne y est « chez elle » même sans projet enregistré).
   projets() {
@@ -24,10 +24,12 @@ export class Travail {
 
   async lire() {
     const entrees = [];
+    // Les projets dont la table a disparu du document sont dits, comme ceux dont la lecture échoue : une table illisible ne vide pas le reste.
+    const illisibles = this.app.projets.filter(p => !this.app.modele.tables[p.source]).map(p => p.nom || p.source);
     for (const p of this.projets()) {
-      try { entrees.push(await this.entree(p)); } catch (e) { /* une table illisible ne vide pas le reste : elle n'apparaît pas */ }
+      try { entrees.push(await this.entree(p)); } catch (e) { illisibles.push(p.nom); }
     }
-    this.entrees = entrees; this.lu = true;
+    this.entrees = entrees; this.illisibles = illisibles; this.lu = true;
   }
 
   async entree({ cle, nom, projet }) {

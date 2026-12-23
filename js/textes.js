@@ -57,6 +57,11 @@ export const TEXTES = {
   'voir.indisponible': { fr: 'Disponible dans Grist seulement.', en: 'Available inside Grist only.' }, 'voir.echec': { fr: 'Grist n\'a pas pu placer son curseur sur cette ligne.', en: 'Grist could not move its cursor to this row.' },
   'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'dep.conflit': { fr: 'Cette tâche commence avant la fin d\'un de ses prédécesseurs.', en: 'This task starts before one of its predecessors ends.' }, 'msg.predecesseurs': { fr: 'Prédécesseurs changés', en: 'Predecessors changed' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
 
+  'portefeuille.menu': { fr: 'Portefeuille', en: 'Portfolio' }, 'portefeuille.titre': { fr: 'Portefeuille', en: 'Portfolio' },
+  'portefeuille.resume': { fr: 'Projets : {n} · tâches ouvertes : {ouvertes} · en retard : {retard}', en: 'Projects: {n} · open tasks: {ouvertes} · overdue: {retard}' },
+  'portefeuille.projet': { fr: 'Projet', en: 'Project' }, 'portefeuille.ouvertes': { fr: 'Ouvertes', en: 'Open' }, 'portefeuille.faites': { fr: 'Terminées', en: 'Done' }, 'portefeuille.retard': { fr: 'En retard', en: 'Overdue' },
+  'portefeuille.bloquees': { fr: 'Bloquées', en: 'Blocked' }, 'portefeuille.prochaine': { fr: 'Prochaine échéance', en: 'Next due' },
+  'portefeuille.illisibles': { fr: 'Non lus (table absente ou illisible) : {liste}', en: 'Not read (table missing or unreadable): {liste}' },
   'travail.menu': { fr: 'Mon travail', en: 'My work' }, 'travail.titre': { fr: 'Mon travail', en: 'My work' }, 'travail.retour': { fr: 'Projet', en: 'Project' }, 'travail.retourTitre': { fr: 'Revenir au projet (Échap)', en: 'Back to the project (Esc)' },
   'travail.aucunProjet': { fr: 'Aucun projet à lire : reliez d\'abord une table de tâches, ou gardez le projet pour l\'équipe.', en: 'No project to read: link a task table first, or keep the project for the team.' },
   'travail.lecture': { fr: 'Lecture de vos projets…', en: 'Reading your projects…' }, 'travail.resume': { fr: '{n} tâches ouvertes vous sont confiées.', en: '{n} open tasks are assigned to you.' },

@@ -722,6 +722,40 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('portefeuille : une ligne par projet (comptes, prochaine échéance), sans défilement de page en 700 × 400 ; un nom ouvre le projet, Échap revient', async () => {
+    const p = await page();
+    await p.evaluate(async () => {
+      const { ajouterTableDemo } = await import('/test/support/demo.js');
+      const app = window.__tuesday;
+      ajouterTableDemo(app.port, 'Marketing', [{ id: 1, Titre: 'Plan de lancement du site public et de la campagne', Statut: 'En cours', Echeance: -3 }, { id: 2, Titre: 'Affiches', Echeance: 4 }, { id: 3, Titre: 'Bilan', Statut: 'Terminé' }]);
+      app.modele = await app.port.modele();
+      const mapping = app.mapping;
+      await app.enregistrerProjet('Site');
+      await app.ouvrir('Marketing', mapping, null);
+      await app.enregistrerProjet('Marketing');
+      await app.ouvrirProjet(app.projets.find(x => x.nom === 'Site'));
+    });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await p.waitForSelector('.tu-porte-table tbody tr');
+    assert.equal(await p.locator('.tu-barre-travail .tu-travail-nom').textContent(), 'Portefeuille');
+    assert.equal(await p.locator('.tu-porte-table tbody tr').count(), 2);
+    const marketing = p.locator('.tu-porte-table tbody tr', { hasText: 'Marketing' });
+    assert.deepEqual(await marketing.locator('td[data-colonne]').allTextContents().then(l => l.slice(0, 3)), ['2', '1', '1']);
+    assert.match(await marketing.locator('[data-colonne="prochaine"]').textContent(), /Affiches/);
+    assert.deepEqual(await p.evaluate(() => [document.documentElement.scrollWidth > window.innerWidth, document.querySelector('.tu-porte-bloc').scrollWidth > document.querySelector('.tu-porte-bloc').clientWidth]), [false, false]);
+    await shot(p, 'portefeuille-clair');
+    await p.locator('.tu-porte-nom', { hasText: 'Marketing' }).click();
+    await p.waitForSelector('.tu-tableau');
+    assert.equal(await p.textContent('.tu-projet-nom'), 'Marketing');
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await p.waitForSelector('.tu-porte');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-tableau');
+    await p.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

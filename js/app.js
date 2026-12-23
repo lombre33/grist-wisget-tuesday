@@ -6,6 +6,7 @@ import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Journal } from './journal.js';
 import { Travail } from './travail.js';
+import { portefeuille } from './core/portefeuille.js';
 import { Suivi } from './suivi.js';
 import { point } from './core/point.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
@@ -253,7 +254,7 @@ export class App {
 
   async surChangementExterieur() {
     if (this.occupe || this.estApercu) return;
-    if (this.ecran === 'travail') { await this.travail.lire(); this.emettre(); return; }
+    if (this.ecran === 'travail' || this.ecran === 'portefeuille') { await this.travail.lire(); this.emettre(); return; }
     if (this.ecran === 'point') { await this.lire(); this.emettre(); return; }
     if (this.ecran !== 'projet') return;
     if (this.enSaisie?.()) { this.enAttente = true; return; }
@@ -263,11 +264,15 @@ export class App {
 
   // ---------- « Mon travail » : mes tâches ouvertes dans tous les projets (lecture seule) ----------
   get raisonTravail() { return this.travail.disponible ? null : 'travail.aucunProjet'; }
-  async ouvrirTravail() {
+  async ouvrirTravail() { return this.ouvrirLecture('travail'); }
+  // Le portefeuille lit les mêmes projets que « Mon travail ».
+  get portefeuille() { return portefeuille(this.travail.entrees, this.aujourdhui); }
+  async ouvrirPortefeuille() { return this.ouvrirLecture('portefeuille'); }
+  async ouvrirLecture(ecran) {
     const raison = this.raisonTravail;
     if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
     this.selection = null; this.coches = new Set(); this.ancreCoche = null;
-    this.ecran = 'travail';
+    this.ecran = ecran;
     await this.travail.lire();
     this.emettre();
     return true;

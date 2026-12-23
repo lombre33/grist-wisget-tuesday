@@ -14,6 +14,7 @@ import { vueCharge } from './charge.js';
 import { vueFiche } from './fiche.js';
 import { barreLot } from './lot.js';
 import { vueTravail, barreTravail } from './travail.js';
+import { vuePortefeuille } from './portefeuille.js';
 import { vuePoint, texteDuPoint } from './point.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
@@ -26,7 +27,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.23';
+export const VERSION = '0.1.24';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -143,6 +144,7 @@ export function monter(racine, app) {
     const raisonTravail = app.raisonTravail;
     const items = [
       { label: t('travail.menu'), valeur: ['travail'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
+      { label: t('portefeuille.menu'), valeur: ['portefeuille'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
       { label: t('point.menu'), valeur: ['point'], grise: Boolean(app.raisonPoint), raison: app.raisonPoint ? t(app.raisonPoint) : null },
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
@@ -153,6 +155,7 @@ export function monter(racine, app) {
       if (type === 'projet') await app.ouvrirProjet(v);
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
       else if (type === 'travail') await app.ouvrirTravail();
+      else if (type === 'portefeuille') await app.ouvrirPortefeuille();
       else if (type === 'point') app.ouvrirPoint();
     }, { large: true, etiquette: t('barre.projet') });
   }
@@ -162,6 +165,7 @@ export function monter(racine, app) {
     planifie = false;
     const etat = sauverEtat(racine);
     const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)]
+      : app.ecran === 'portefeuille' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('portefeuille.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'portefeuille' } }, vuePortefeuille(app, actions)), toast(app)]
       : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));

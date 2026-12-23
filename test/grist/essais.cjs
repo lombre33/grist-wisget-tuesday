@@ -348,6 +348,17 @@ const taches = {
     await cadre.waitForSelector('[data-bloc="sans-personne"]');
     assert.equal(await cadre.locator('[data-bloc="sans-personne"] [data-geste="travail-ouvrir-projet"]').count(), 2, 'sans adresse ni « Je suis… », les deux projets le disent');
     await shot(cadre, 'mon-travail');
+    await cadre.click('[data-geste="travail-retour"]');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await cadre.waitForSelector('.tu-porte-table tbody tr');
+    assert.equal(await cadre.locator('.tu-porte-table tbody tr').count(), 2, 'les deux projets enregistrés ont leur ligne');
+    assert.equal(await cadre.locator('.tu-porte-table tbody tr', { hasText: 'Marketing' }).locator('[data-colonne="ouvertes"]').first().textContent(), String((await doc.api.table(doc.id, 'Marketing')).filter(r => r.fields.Statut !== 'Terminé').length));
+    await shot(cadre, 'portefeuille');
+    await cadre.click('[data-geste="travail-retour"]');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await cadre.waitForSelector('[data-bloc="sans-personne"]');
     await cadre.locator('[data-geste="travail-ouvrir-projet"]', { hasText: 'Marketing' }).click();
     await cadre.waitForSelector('.tu-tableau');
     assert.equal(await cadre.textContent('.tu-projet-nom'), 'Marketing');
