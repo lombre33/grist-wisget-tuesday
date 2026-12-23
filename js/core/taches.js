@@ -10,7 +10,7 @@ const listeDe = valeur => (Array.isArray(valeur) ? (valeur[0] === 'L' ? valeur.s
 const texteDe = valeur => (valeur === null || valeur === undefined ? '' : String(valeur));
 const nombreDe = valeur => (typeof valeur === 'number' && Number.isFinite(valeur) ? valeur : null);
 
-function personnes(valeur, col, refs) {
+export function personnes(valeur, col, refs) {
   if (!col) return [];
   if (baseType(col.type) === 'Text') return texteDe(valeur).split(/[,;]/).map(s => s.trim()).filter(Boolean).map(nom => ({ id: nom, label: nom }));
   return listeDe(valeur).filter(id => typeof id === 'number' && id > 0).map(id => ({ id, label: refs?.[col.id]?.get(id) ?? `#${id}` }));

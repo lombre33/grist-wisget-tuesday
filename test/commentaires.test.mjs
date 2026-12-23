@@ -10,7 +10,7 @@ test('la table et ses colonnes : noms anglais, préfixe de la suite, une colonne
 
 test('une ligne complète devient un commentaire ; l\'adresse est en minuscules, les textes sont rognés', () => {
   assert.deepEqual(commentaireDepuisLigne({ id: 3, Table: 'Taches', Row: 7, Author: ' Léa ', Email: ' Lea@Exemple.TEST ', Body: ' Bien reçu\nmerci ', CreatedAt: 1700000000 }),
-    { id: 3, table: 'Taches', ligne: 7, auteur: 'Léa', courriel: 'lea@exemple.test', corps: 'Bien reçu\nmerci', quand: 1700000000 });
+    { id: 3, table: 'Taches', ligne: 7, auteur: 'Léa', courriel: 'lea@exemple.test', corps: 'Bien reçu\nmerci', quand: 1700000000, genre: '' });
 });
 
 test('une ligne sans texte, sans tâche ou sans table n\'est pas un commentaire', () => {

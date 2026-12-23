@@ -4,6 +4,7 @@ import { aujourdhui, ajouterJours, estValide } from './core/dates.js';
 import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
+import { Journal } from './journal.js';
 import { Travail } from './travail.js';
 import { Suivi } from './suivi.js';
 import { point } from './core/point.js';
@@ -29,6 +30,7 @@ export class App {
     this.lien = lien;
     this.liens = new LiensFichiers(this, lien);
     this.commentaires = new Commentaires(this);
+    this.journal = new Journal(this);
     this.travail = new Travail(this);
     this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
@@ -353,13 +355,16 @@ export class App {
         preparés.push({ id, ligne, action, avant, apres: action[3] });
       }
     } catch (e) { this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message }); return false; }
+    const journal = this.journal.actionsPour(preparés); // avant de poser les valeurs : les noms des personnes d'avant se lisent encore
     for (const p of preparés) Object.assign(p.ligne, p.apres);
     this.recalculer(); this.emettre();
     this.occupe++;
     try {
-      await this.port.appliquer(preparés.map(p => p.action));
+      const retours = await this.port.appliquer([...preparés.map(p => p.action), ...journal.map(j => j.action)]);
       this.suivi.reconnaitre(preparés.map(p => p.id));
-      this.historique.pousser({ libelle, ops: preparés.map(p => ({ type: 'maj', table: this.source, id: p.id, avant: p.avant, apres: p.apres })) });
+      const notes = journal.map((j, i) => ({ type: 'ajout', table: TABLE_COMMENTAIRES, id: retours[preparés.length + i], valeurs: j.valeurs }));
+      this.historique.pousser({ libelle, ops: [...preparés.map(p => ({ type: 'maj', table: this.source, id: p.id, avant: p.avant, apres: p.apres })), ...notes] });
+      if (notes.length) { await this.commentaires.lire(); }
       this.notifier({ texte: libelle, type: 'ok', annulable: true });
       return true;
     } catch (e) {

@@ -115,7 +115,8 @@ Document Grist
  ├─ Table des tâches (la leur, existante)   ← « source », jamais copiée
  ├─ Tuesday_Projects  un projet par ligne : source + correspondance + réglages des vues
  └─ Tuesday_Links    liens d'une tâche vers des fichiers d'autres apps (facultative)
- └─ Tuesday_Comments commentaires d'une tâche : table, ligne, auteur, adresse, texte, instant (facultative, décision du 23/12/2026)
+ └─ Tuesday_Comments commentaires d'une tâche : table, ligne, auteur, adresse, texte, instant (facultative, décision du 23/12/2026) ;
+                    colonne Kind pour le journal des changements (ajoutée au seul accord, décision du 23/12/2026)
 
 Un projet montre sa source par des vues : Tableau · Kanban · Chronologie · Calendrier (intégré)
 ```
@@ -211,7 +212,7 @@ La source est la table de la **section** du widget (le choix naturel : « Sélec
 
 ### 5.5 Les tables `Tuesday_Projects` et `Tuesday_Links`, et le modèle de départ
 
-**Trois tables au plus** (la troisième, `Tuesday_Comments`, décidée par le porteur le 23/12/2026 pour les commentaires : `Table`, `Row`, `Author`, `Email`, `Body`, `CreatedAt`), créées avec l'accord de la personne : `Tuesday_Projects` (ci-dessous) et `Tuesday_Links` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
+**Trois tables au plus** (la troisième, `Tuesday_Comments`, décidée par le porteur le 23/12/2026 pour les commentaires : `Table`, `Row`, `Author`, `Email`, `Body`, `CreatedAt` ; le **journal des changements** vit dans la même table, avec une colonne `Kind` ajoutée au seul accord de la personne : `change` pour une entrée, et dans `Body` le champ changé avec sa valeur avant et après, en JSON, pour le statut, le responsable et l'échéance), créées avec l'accord de la personne : `Tuesday_Projects` (ci-dessous) et `Tuesday_Links` (liens d'une tâche vers des fichiers d'autres apps, `integration-suite.md`, 3.1).
 
 **Identité de la personne (décision du porteur, 03/11).** Tuesday doit vivre **seul et dans GFS**. Une seule forme côté app : `{ email, nom? }` (un module `identite` qui rend cette forme ou `null`). Deux sources : (1) **dans GFS**, c'est GFS qui la donne, avec les droits, pour toutes les apps de la suite (demande à GFS, `demandes-a-gfs.md`, section 8) ; (2) **seul**, Tuesday la lit lui-même par l'API de Grist : une petite table d'administration `Tuesday_Acces`, créée **avec l'accord de la personne**, dont une colonne `Email` se remplit à l'ajout d'une ligne par une formule de déclenchement Grist (`user.Email`, la formule la calcule, le widget ne calcule rien) ; Tuesday ajoute une ligne, relit l'email, la rattache à un responsable par l'email de la table des personnes. **À mesurer dans le Grist de test** (`test/grist/`) avant de coder : `user` est-il bien disponible dans une formule de déclenchement, quels droits faut-il pour ajouter la ligne, et la capacité `formules` du manifeste (création d'une colonne à formule, aujourd'hui exclue du noyau V1, 11.1) est-elle acceptée par GFS. Sans email ou sans accord, « Mes tâches » reste grisé avec sa raison, ou retombe sur « Je suis… » choisi une fois par navigateur. Rien n'est codé de cette partie avant la mesure.
 

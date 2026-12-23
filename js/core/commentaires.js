@@ -4,6 +4,11 @@ export const TABLE_COMMENTAIRES = 'Tuesday_Comments';
 export const COLONNES_COMMENTAIRES = [['Table', 'Text'], ['Row', 'Int'], ['Author', 'Text'], ['Email', 'Text'], ['Body', 'Text'], ['CreatedAt', 'DateTime:UTC']];
 export const LONGUEUR_MAX = 5000;
 
+// Le journal des changements (décision d'Antoine du 23/12/2026) vit dans la même table, avec une colonne de plus, `Kind` : vide pour un commentaire, `change` pour une entrée du journal. La colonne n'existe
+// qu'après l'accord de la personne : c'est elle qui dit que le journal est activé dans ce document.
+export const COLONNE_GENRE = ['Kind', 'Text'];
+export const GENRE_CHANGEMENT = 'change';
+
 const texte = v => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
 const minuscules = v => texte(v).toLowerCase();
 
@@ -13,12 +18,12 @@ export function commentaireDepuisLigne(row) {
   const [table, corps] = [texte(row.Table), typeof row.Body === 'string' ? row.Body.trim() : ''];
   if (!table || !corps || !Number.isInteger(ligne) || ligne <= 0) return null;
   const quand = typeof row.CreatedAt === 'number' && Number.isFinite(row.CreatedAt) ? row.CreatedAt : null;
-  return { id: row.id, table, ligne, auteur: texte(row.Author), courriel: minuscules(row.Email), corps, quand };
+  return { id: row.id, table, ligne, auteur: texte(row.Author), courriel: minuscules(row.Email), corps, quand, genre: texte(row.Kind) };
 }
 
 // Les commentaires d'une tâche, du plus ancien au plus récent (à égalité de date ou sans date : dans l'ordre d'écriture, celui des lignes).
 export function commentairesDe(commentaires, table, ligne) {
-  return commentaires.filter(c => c.table === table && c.ligne === ligne).sort((a, b) => (a.quand ?? 0) - (b.quand ?? 0) || a.id - b.id);
+  return commentaires.filter(c => c.genre !== GENRE_CHANGEMENT && c.table === table && c.ligne === ligne).sort((a, b) => (a.quand ?? 0) - (b.quand ?? 0) || a.id - b.id);
 }
 
 // Les valeurs de la ligne à écrire, ou null si le texte est vide ou trop long. `quand` : secondes.
@@ -37,4 +42,4 @@ export function peutRetirer(commentaire, courrielDeMoi) {
   return !moi;
 }
 
-export const nombreDe = (commentaires, table, ligne) => commentaires.reduce((n, c) => n + (c.table === table && c.ligne === ligne ? 1 : 0), 0);
+export const nombreDe = (commentaires, table, ligne) => commentairesDe(commentaires, table, ligne).length;
