@@ -171,3 +171,6 @@ button.tu-pastille.est-grisee, .tu-cellule-bouton.est-grisee { cursor: help; }
 .tu-ligne:hover .tu-renommer, .tu-ligne:focus-within .tu-renommer { opacity: 1; }
 @media (hover: none) { .tu-renommer { opacity: 1; } }
 .tu-titre-champ { flex: 1; min-width: 0; height: 24px; }
+/* Gros volumes (cahier 9.4) : le navigateur ne met en page et ne peint que les lignes et les cartes proches de l'écran. */
+.tu-tableau .tu-ligne[data-id] { content-visibility: auto; contain-intrinsic-size: auto 31px; }
+.tu-colonne-corps .tu-carte { content-visibility: auto; contain-intrinsic-size: auto 64px; }

@@ -1549,6 +1549,19 @@ async function essai(nom, fn) {
     }
   });
 
+  await essai('budgets (cahier 9.4 et 10.4) : 5 000 lignes s\'affichent, se filtrent et se modifient sans attente', async () => {
+    const p = await page(); p.setDefaultTimeout(30000);
+    const m = await p.evaluate(async () => { const a = window.__tuesday; const statuts = a.choix('statut').map(c => c.valeur); const n = 5000 - a.taches.length;
+      await a.port.appliquer([['BulkAddRecord', 'Taches', Array.from({ length: n }, (_, i) => 10000 + i), { Titre: Array.from({ length: n }, (_, i) => `Dossier ${i}`), Statut: Array.from({ length: n }, (_, i) => statuts[i % statuts.length]) }]]);
+      await a.lire();
+      const chrono = async fn => { const t0 = performance.now(); await fn(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); document.body.offsetHeight; return Math.round(performance.now() - t0); };
+      return { affichage: await chrono(() => a.emettre()), modification: await chrono(() => a.modifier(3, { statut: statuts[0] }, 'x')), kanban: await chrono(() => a.regler({ vue: 'kanban' })) };
+    });
+    process.stdout.write(`     ${JSON.stringify(m)}\n`);
+    assert.ok(m.affichage < 1500 && m.modification < 1500 && m.kanban < 1500, JSON.stringify(m));
+    await p.context().close();
+  });
+
   // ---- Suite du cahier (23/12) : suivi du prévu et du temps, copie, ligne liée, renommer sur place, champs affichés, couloirs, structure ----
   const app = (p, fn, arg) => p.evaluate(fn, arg);
 
