@@ -4,6 +4,7 @@ import { aujourdhui } from './core/dates.js';
 import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
+import { Travail } from './travail.js';
 import { LiensFichiers } from './liens-fichiers.js';
 import { construire, arbre as faireArbre } from './core/taches.js';
 import { reconnaitre, verifier, capacites } from './core/mapping.js';
@@ -25,6 +26,7 @@ export class App {
     this.lien = lien;
     this.liens = new LiensFichiers(this, lien);
     this.commentaires = new Commentaires(this);
+    this.travail = new Travail(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();
     this.modele = { tables: {} }; this.projets = []; this.projet = null; this.source = null; this.mapping = null;
@@ -241,9 +243,31 @@ export class App {
   lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : this.port.lire?.(table, id); }
 
   async surChangementExterieur() {
-    if (this.ecran !== 'projet' || this.occupe || this.estApercu) return;
+    if (this.occupe || this.estApercu) return;
+    if (this.ecran === 'travail') { await this.travail.lire(); this.emettre(); return; }
+    if (this.ecran !== 'projet') return;
     if (this.enSaisie?.()) { this.enAttente = true; return; }
     await this.lire();
+    this.emettre();
+  }
+
+  // ---------- « Mon travail » : mes tâches ouvertes dans tous les projets (lecture seule) ----------
+  get raisonTravail() { return this.travail.disponible ? null : 'travail.aucunProjet'; }
+  async ouvrirTravail() {
+    const raison = this.raisonTravail;
+    if (raison) { this.notifier({ cle: raison, type: 'info' }); return false; }
+    this.selection = null; this.coches = new Set(); this.ancreCoche = null;
+    this.ecran = 'travail';
+    await this.travail.lire();
+    this.emettre();
+    return true;
+  }
+  async ouvrirProjetDeTravail(projet) { await this.ouvrirProjet(projet.ref); }
+  fermerTravail() { if (this.ecran !== 'travail') return; this.ecran = 'projet'; this.emettre(); }
+  // Une tâche de « Mon travail » : le projet s'ouvre sur sa fiche.
+  async ouvrirTacheDeTravail(projet, id) {
+    if ((projet.ref.id ?? null) !== (this.projet?.id ?? null) || projet.ref.source !== this.source) await this.ouvrirProjet(projet.ref);
+    this.ecran = 'projet'; this.selection = id;
     this.emettre();
   }
 

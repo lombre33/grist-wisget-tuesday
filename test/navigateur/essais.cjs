@@ -597,6 +597,52 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
+    const p = await page();
+    await p.evaluate(async () => {
+      const { ajouterTableDemo } = await import('/test/support/demo.js');
+      const app = window.__tuesday;
+      ajouterTableDemo(app.port, 'Marketing', [{ id: 1, Titre: 'Plan de lancement', Statut: 'En cours', Responsable: [2], Echeance: -3 }, { id: 2, Titre: 'Affiches', Responsable: [2], Echeance: 4 }, { id: 3, Titre: 'Budget', Responsable: [3], Echeance: 1 }]);
+      app.modele = await app.port.modele();
+      const mapping = app.mapping;
+      await app.enregistrerProjet('Site');
+      await app.ouvrir('Marketing', mapping, null);
+      await app.enregistrerProjet('Marketing');
+      await app.ouvrirProjet(app.projets.find(x => x.nom === 'Site'));
+      app.poserIdentite({ email: 'm.dupont@exemple.test' });
+    });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await p.waitForSelector('.tu-travail [data-plage]');
+    assert.equal(await p.locator('.tu-barre-travail .tu-travail-nom').textContent(), 'Mon travail');
+    assert.ok((await p.locator('[data-plage="retard"] .tu-travail-tache').count()) >= 2);
+    assert.equal(await p.locator('[data-plage="semaine"] .tu-travail-tache', { hasText: 'Affiches' }).count(), 1);
+    assert.equal(await p.locator('.tu-travail-tache', { hasText: 'Budget' }).count(), 0, 'la tâche d\'une autre personne n\'y est pas');
+    await shot(p, 'mon-travail-clair');
+    await p.locator('.tu-travail-tache', { hasText: 'Affiches' }).click();
+    await p.waitForSelector('.tu-fiche');
+    assert.equal(await p.evaluate(() => window.__tuesday.source), 'Marketing');
+    assert.equal(await p.evaluate(() => window.__tuesday.ecran), 'projet');
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await p.waitForSelector('.tu-travail [data-plage]');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-tableau');
+    assert.equal(await p.evaluate(() => window.__tuesday.ecran), 'projet');
+    await p.click('[data-geste="annuler"]', { force: true });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await p.click('[data-geste="travail-retour"]');
+    await p.waitForSelector('.tu-tableau');
+    await p.context().close();
+    const q = await page({ demo: 'vide', ouvrir: false });
+    await q.keyboard.press('Escape');
+    await q.click('.tu-projet');
+    assert.equal(await q.getAttribute('.tu-menu-item:has-text("Mon travail")', 'aria-disabled'), 'true');
+    assert.match(await q.getAttribute('.tu-menu-item:has-text("Mon travail")', 'title'), /Aucun projet/);
+    await q.context().close();
+  });
+
   await essai('synthèse : cinq tuiles et des comptes, « En retard » mène au tableau filtré, une tâche à rattraper ouvre sa fiche', async () => {
     const p = await page();
     await p.click('[data-vue="synthese"]');

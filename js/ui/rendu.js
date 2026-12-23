@@ -3,7 +3,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { Dialogs } from '../../kit/js/dialogs.js';
-import { construireBarre } from './barre.js';
+import { construireBarre, roueEtLogo } from './barre.js';
 import { etiquettesFiltres } from './filtres.js';
 import { vueTableau } from './tableau.js';
 import { vueKanban } from './kanban.js';
@@ -13,6 +13,7 @@ import { vueSynthese } from './synthese.js';
 import { vueCharge } from './charge.js';
 import { vueFiche } from './fiche.js';
 import { barreLot } from './lot.js';
+import { vueTravail, barreTravail } from './travail.js';
 import { bandeauGarder, bandeauMiseEnPlace } from './bandeaux.js';
 import { monterMiseEnPlace } from './miseenplace.js';
 import { ouvrirMenu, fermerMenu } from './menu.js';
@@ -24,7 +25,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.17';
+export const VERSION = '0.1.18';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -81,7 +82,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -119,7 +120,10 @@ export function monter(racine, app) {
     if (await Dialogs.confirm({ title: t('demarrage.accordTitre'), message: cree, confirmLabel: t('garder.bouton') })) await app.enregistrerProjet(nom.trim());
   }
   function menuProjet(ancre) {
+    const raisonTravail = app.raisonTravail;
     const items = [
+      { label: t('travail.menu'), valeur: ['travail'], grise: Boolean(raisonTravail), raison: raisonTravail ? t(raisonTravail) : null },
+      { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
       { label: t('projet.autreTable'), valeur: ['tables'] },
     ];
@@ -127,6 +131,7 @@ export function monter(racine, app) {
       const [type, v] = it.valeur;
       if (type === 'projet') await app.ouvrirProjet(v);
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
+      else if (type === 'travail') await app.ouvrirTravail();
     }, { large: true, etiquette: t('barre.projet') });
   }
   const menuReglagesVers = ancre => menuReglages(ancre, app, VERSION);
@@ -134,7 +139,7 @@ export function monter(racine, app) {
   function rendre() {
     planifie = false;
     const etat = sauverEtat(racine);
-    const enfants = [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
+    const enfants = app.ecran === 'travail' ? [barreTravail(app, actions, roueEtLogo(actions)), h('main', { class: 'tu-vue', dataset: { vue: 'travail' } }, vueTravail(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
     racine.dataset.vue = app.reglages.vue;
@@ -188,6 +193,7 @@ function clavier(e, app, actions, racine) {
   else if (mod && !champ && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); app.retablir(); }
   else if (!mod && !champ && e.key === 'n') { e.preventDefault(); actions.nouvelleTache(); }
   else if (!mod && !champ && e.key === '/') { e.preventDefault(); racine.querySelector('.tu-recherche-champ')?.focus(); }
+  else if (e.key === 'Escape' && !champ && app.ecran === 'travail') { fermerMenu(); app.fermerTravail(); }
   else if (e.key === 'Escape' && !champ && app.coches?.size && app.reglages.vue === 'tableau') { fermerMenu(); app.decocher(); }
   else if (e.key === 'Escape' && !champ && app.selection !== null) { fermerMenu(); actions.fermerFiche(); }
 }

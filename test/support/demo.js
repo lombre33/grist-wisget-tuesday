@@ -131,3 +131,22 @@ function construirePort(etat) {
     _etat: etat,
   };
 }
+
+// Un deuxième projet pour les essais de « Mon travail » : une table de même forme que « Taches » (mêmes colonnes, mêmes personnes de « Equipe »), avec ses propres lignes. `lignes` : [{ id, Titre, Statut,
+// Responsable: [ids], Echeance: jours depuis aujourd'hui | null }]. Rend le port (le même) ; la table est visible du modèle tout de suite.
+export function ajouterTableDemo(port, table, lignes, { maintenant = new Date() } = {}) {
+  const etat = port._etat;
+  const modele = etat.tablesMeta.find(t => t.tableId === 'Taches');
+  const ref = Math.max(...etat.tablesMeta.map(t => t.id)) + 1;
+  etat.tablesMeta.push({ id: ref, tableId: table, summarySourceTable: 0 });
+  let id = Math.max(...etat.colonnesMeta.map(c => c.id)) + 1;
+  const copies = etat.colonnesMeta.filter(c => c.parentId === modele.id).map(c => ({ ...c, id: id++, parentId: ref, type: c.type.replace('Taches', table) }));
+  const titre = copies.find(c => c.colId === 'Titre');
+  for (const c of copies) { if (c.visibleCol && c.type.endsWith(`:${table}`)) c.visibleCol = titre.id; c.parentPos = c.id; }
+  etat.colonnesMeta.push(...copies);
+  const auj = jourCourant(maintenant);
+  etat.donnees[table] = lignes.map(l => ({ id: l.id, Titre: l.Titre, Statut: l.Statut ?? 'À faire', Responsable: ['L', ...(l.Responsable ?? [])], Debut: null, Echeance: l.Echeance === null || l.Echeance === undefined ? null : secondes(ajouterJours(auj, l.Echeance)),
+    Priorite: '', Parent: 0, Ordre: l.id, Description: '', Predecesseurs: ['L'] }));
+  etat.derniere[table] = Math.max(0, ...lignes.map(l => l.id));
+  return port;
+}

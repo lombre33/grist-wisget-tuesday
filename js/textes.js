@@ -57,6 +57,13 @@ export const TEXTES = {
   'voir.indisponible': { fr: 'Disponible dans Grist seulement.', en: 'Available inside Grist only.' }, 'voir.echec': { fr: 'Grist n\'a pas pu placer son curseur sur cette ligne.', en: 'Grist could not move its cursor to this row.' },
   'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'dep.conflit': { fr: 'Cette tâche commence avant la fin d\'un de ses prédécesseurs.', en: 'This task starts before one of its predecessors ends.' }, 'msg.predecesseurs': { fr: 'Prédécesseurs changés', en: 'Predecessors changed' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
 
+  'travail.menu': { fr: 'Mon travail', en: 'My work' }, 'travail.titre': { fr: 'Mon travail', en: 'My work' }, 'travail.retour': { fr: 'Projet', en: 'Project' }, 'travail.retourTitre': { fr: 'Revenir au projet (Échap)', en: 'Back to the project (Esc)' },
+  'travail.aucunProjet': { fr: 'Aucun projet à lire : reliez d\'abord une table de tâches, ou gardez le projet pour l\'équipe.', en: 'No project to read: link a task table first, or keep the project for the team.' },
+  'travail.lecture': { fr: 'Lecture de vos projets…', en: 'Reading your projects…' }, 'travail.resume': { fr: '{n} tâches ouvertes vous sont confiées.', en: '{n} open tasks are assigned to you.' },
+  'travail.rien': { fr: 'Aucune tâche ouverte ne vous est confiée.', en: 'No open task is assigned to you.' },
+  'travail.retard': { fr: 'En retard', en: 'Overdue' }, 'travail.aujourdhui': { fr: 'Aujourd\'hui', en: 'Today' }, 'travail.semaine': { fr: 'Cette semaine', en: 'This week' }, 'travail.plus': { fr: 'Plus tard', en: 'Later' }, 'travail.sansDate': { fr: 'Sans échéance', en: 'No due date' },
+  'travail.sansPersonneTitre': { fr: 'Projets qui ne vous reconnaissent pas', en: 'Projects that do not recognise you' },
+  'travail.sansPersonne': { fr: 'Ni votre adresse ni « Je suis… » ne désignent une personne de ces projets. Ouvrez-en un, choisissez « Je suis… » dans les filtres, puis revenez ici.', en: 'Neither your address nor “I am…” points to a person in these projects. Open one, choose “I am…” in the filters, then come back here.' },
   'liens.titre': { fr: 'Fichiers liés', en: 'Linked files' },
   'liens.lier': { fr: 'Lier un fichier', en: 'Link a file' },
   'liens.ouvrir': { fr: 'Ouvrir', en: 'Open' },

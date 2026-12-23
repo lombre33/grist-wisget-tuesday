@@ -67,7 +67,7 @@ function recherche(app) {
 const LOGO = new URL('../../img/grist-factory-logo.jpg?v=1', import.meta.url).href;
 
 // En haut à droite, la roue des Réglages puis le logo de Grist Factory, discret (charte : rond de 20 px, opacité .85) ; le logo n'est pas un bouton.
-function roueEtLogo(actions) {
+export function roueEtLogo(actions) {
   return [
     h('button', { type: 'button', class: 'tu-btn tu-btn-icone tu-roue', 'aria-haspopup': 'menu', 'aria-label': t('reglages.titre'), title: t('reglages.titre'), dataset: { geste: 'reglages' }, on: { click: e => actions.menuReglages(e.currentTarget) } }, icone('roue')),
     h('img', { class: 'tu-logo', src: LOGO, alt: t('reglages.logo'), width: 20, height: 20 }),
