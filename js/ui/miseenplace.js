@@ -9,7 +9,7 @@ import { icone } from './icones.js';
 import { figure } from './figures.js';
 import { ROLES, accepte } from '../core/mapping.js';
 import { etapesVisibles, recommandation } from '../core/miseenplace.js';
-import { STATUTS_DEPART } from '../core/modele-depart.js';
+import { STATUTS_DEPART, MODELES } from '../core/modele-depart.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 const ESSENTIELS = ['titre', 'statut'];
@@ -39,8 +39,17 @@ function carteCreer(app) {
   const actif = m.choix === 'creer';
   const nom = h('input', { class: 'tu-saisie', type: 'text', value: m.nom, 'aria-label': t('mep.table.nom'), autocomplete: 'off', spellcheck: 'false', dataset: { mep: 'nom' },
     on: { input: e => { m.nom = e.target.value; majPrincipal(app); }, keydown: e => { if (e.key === 'Enter') { e.preventDefault(); agir(app); } } } });
-  const exemples = h('label', { class: 'tu-mep-case' }, h('input', { type: 'checkbox', checked: m.exemples || null, dataset: { mep: 'exemples' }, on: { change: e => { m.exemples = e.target.checked; } } }), t('mep.table.exemples'));
-  return carte('creer', actif, false, t('mep.table.creer'), null, actif ? [h('label', { class: 'tu-role-nom' }, t('mep.table.nom')), nom, exemples, h('p', { class: 'tu-mep-aide' }, t('mep.table.creera', { statuts: STATUTS_DEPART.length }))] : null, () => app.majMiseEnPlace({ choix: 'creer' }), reco(app) === 'creer');
+  const exemples = h('label', { class: 'tu-mep-case' }, h('input', { type: 'checkbox', checked: m.exemples || null, dataset: { mep: 'exemples' }, on: { change: e => { m.exemples = e.target.checked; } } }), t(m.modele === 'simple' ? 'mep.table.exemples' : 'mep.table.exemplesModele'));
+  const aide = m.modele === 'simple' ? t('mep.table.creera', { statuts: STATUTS_DEPART.length }) : t(`modeles.${m.modele}.aide`);
+  return carte('creer', actif, false, t('mep.table.creer'), null, actif ? [h('label', { class: 'tu-role-nom' }, t('mep.table.modele')), choixModele(app), h('p', { class: 'tu-mep-aide' }, aide), exemples, h('label', { class: 'tu-role-nom' }, t('mep.table.nom')), nom] : null, () => app.majMiseEnPlace({ choix: 'creer' }), reco(app) === 'creer');
+}
+
+// Un modèle garni coche les exemples : sans eux, il ne garnirait rien.
+function choixModele(app) {
+  const select = h('select', { class: 'tu-saisie', 'aria-label': t('mep.table.modele'), dataset: { mep: 'modele' }, on: { change: e => app.majMiseEnPlace({ modele: e.target.value, ...(e.target.value === 'simple' ? {} : { exemples: true }) }) } },
+    MODELES.map(id => h('option', { value: id }, t(`modeles.${id}`))));
+  select.value = app.miseEnPlace.modele;
+  return select;
 }
 
 const reco = app => recommandation(app.tablesPossibles()).choix;
@@ -111,6 +120,7 @@ async function agir(app) {
   if (m.etape === 'acces') return window.location.reload();
   if (m.etape === 'table' && m.choix === 'existante' && !sur(app)) return app.majMiseEnPlace({ etape: 'colonnes' });
   const avant = app.message?.id;
+  m.langue = I18n.language;
   enCours = true; synchroniserBouton(app);
   try {
     const fait = await app.terminerMiseEnPlace();

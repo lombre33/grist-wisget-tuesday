@@ -5,6 +5,7 @@ import { TABLE_LIENS } from './core/liens.js';
 import { TABLE_COMMENTAIRES } from './core/commentaires.js';
 import { Commentaires } from './commentaires.js';
 import { Journal } from './journal.js';
+import { VuesPartagees } from './vues-partagees.js';
 import { Travail } from './travail.js';
 import { ECRANS } from './ecrans.js';
 import { colonneType } from './core/type-ligne.js';
@@ -22,7 +23,7 @@ import { depuisLigne, versLigne, idProjet, TABLE_PROJETS, COLONNES_PROJETS } fro
 import { etiquettesRefs, courrielsRefs } from './data/refs.js';
 import { reconnaitre as reconnaitrePersonne, moiEffectif } from './core/identite.js';
 import { baseType } from './core/colonnes.js';
-import { modeleDepart } from './core/modele-depart.js';
+import { modele } from './core/modele-depart.js';
 import { apercu, recommandation, etapeDepart, adapterTache, nomTable, ID_APERCU } from './core/miseenplace.js';
 import { lireChoix, ecrireChoix } from './data/stockage.js';
 
@@ -32,6 +33,7 @@ export class App {
     this.liens = new LiensFichiers(this, lien);
     this.commentaires = new Commentaires(this);
     this.journal = new Journal(this);
+    this.vues = new VuesPartagees(this);
     this.travail = new Travail(this);
     this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
@@ -181,6 +183,7 @@ export class App {
     this.mapping = { ...this.mapping, type: colonneType(this.colonnes, { ...this.mapping, type: null }) }; // détecté à chaque lecture, jamais enregistré
     await this.liens.lire();
     await this.commentaires.lire();
+    await this.vues.lire();
     this.recalculer();
     this.suivi.calculer();
   }
@@ -251,7 +254,7 @@ export class App {
   get reglagesVue() { return { ...this.reglages, moi: this.moi }; }
 
   tache(id) { return this.arbre.parId.get(id) ?? null; }
-  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : this.port.lire?.(table, id); }
+  lireLigne(table, id) { return table === this.source ? this.rowsParId.get(id) : table === TABLE_LIENS ? this.liens.ligne(id) : table === TABLE_COMMENTAIRES ? this.commentaires.ligne(id) : table === TABLE_PROJETS ? this.vues.ligne(id) : this.port.lire?.(table, id); }
 
   async surChangementExterieur() {
     if (this.occupe || this.estApercu) return;
@@ -470,6 +473,7 @@ export class App {
       const retours = await this.port.appliquer([['AddRecord', TABLE_PROJETS, null, ligne]]);
       this.projets = await this.lireProjets();
       this.projet = this.projets.find(p => p.id === (Array.isArray(retours) ? retours[0] : retours)) ?? this.projets.at(-1) ?? null;
+      await this.vues.lire();
       this.notifier({ cle: 'msg.enregistre', type: 'ok' });
       return true;
     } catch (e) {
@@ -480,17 +484,18 @@ export class App {
 
 
   // ---------- modèle de départ (facultatif, après accord : une table de la personne, pas une table Tuesday_) ----------
-  async creerModele(nom, { exemples = false } = {}) {
+  async creerModele(nom, { exemples = false, type = 'simple', langue = 'fr' } = {}) {
     if (this.verrouLecture('droit')) return false;
     this.occupe++;
     try {
-      const m = modeleDepart(this.aujourdhui);
+      const m = modele(type, this.aujourdhui, langue);
       const retours = await this.port.appliquer([['AddTable', nom, m.colonnes]]);
       const reel = retours?.[0]?.table_id ?? nom;
       if (exemples) await this.port.appliquer([['BulkAddRecord', reel, m.lignes.map((_, i) => i + 1), Object.fromEntries(m.colonnes.map(c => [c.id, m.lignes.map(l => l[c.id] ?? null)]))]]);
       this.modele = await this.port.modele();
       if (!this.modele.tables[reel]) throw new Error('table du modèle introuvable après création');
       await this.ouvrir(reel, reconnaitre(this.modele.tables[reel].colonnes, reel).mapping, null);
+      if (type !== 'simple' && this.pret) this.regler({ regroupement: 'groupe' }); // un modèle garni s'ouvre rangé par phases
       return this.pret;
     } catch (e) {
       this.notifier({ cle: raisonRefus(e), type: 'erreur', detail: e.message });
@@ -499,7 +504,7 @@ export class App {
   }
 
   // ---------- la mise en place : le pop-up de premier lancement ----------
-  // L'état du pop-up est ici, sans DOM : { ouverte, etape, choix: 'existante' | 'creer', table, nom, exemples, mapping, ambigus, erreurs }.
+  // L'état du pop-up est ici, sans DOM : { ouverte, etape, choix: 'existante' | 'creer', table, nom, exemples, modele, langue, mapping, ambigus, erreurs }.
   demanderMiseEnPlace(options = {}) {
     if (this.lectureSeule) return false;
     if (this.miseEnPlace.ouverte && !options.etape) return true; // déjà ouverte : on ne remet pas à zéro ce que la personne a choisi
@@ -510,7 +515,7 @@ export class App {
     const propose = table && colonnes.length ? reconnaitre(colonnes, table) : { mapping: {}, ambigus: {} };
     this.miseEnPlace = {
       ouverte: true, etape: options.etape ?? etapeDepart({ attenteAcces: this.attenteAcces }), choix: options.choix ?? reco.choix, table,
-      nom: avant.nom ?? nomTable('', Object.keys(this.modele.tables)), exemples: avant.exemples ?? false,
+      nom: avant.nom && !this.modele.tables[avant.nom] ? avant.nom : nomTable('', Object.keys(this.modele.tables)), exemples: options.exemples ?? avant.exemples ?? false, modele: options.modele ?? avant.modele ?? 'simple', langue: avant.langue ?? 'fr',
       mapping: options.mapping ?? propose.mapping, ambigus: options.mapping ? {} : propose.ambigus, erreurs: options.erreurs ?? [],
     };
     this.emettre('mep');
@@ -529,7 +534,7 @@ export class App {
   // Le geste qui termine : crée la table (après l'accord que le bouton nomme) ou relie la table choisie, puis rejoue la tâche tapée en attendant.
   async terminerMiseEnPlace() {
     const m = this.miseEnPlace;
-    if (m.choix === 'creer') await this.creerModele(nomTable(m.nom, Object.keys(this.modele.tables)), { exemples: m.exemples });
+    if (m.choix === 'creer') await this.creerModele(nomTable(m.nom, Object.keys(this.modele.tables)), { exemples: m.exemples, type: m.modele, langue: m.langue });
     else {
       const v = verifier(m.mapping, this.modele.tables[m.table]?.colonnes ?? [], m.table);
       if (!v.ok) { this.majMiseEnPlace({ erreurs: v.erreurs }); return false; }

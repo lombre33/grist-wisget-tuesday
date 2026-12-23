@@ -28,7 +28,7 @@ import { COLONNES_PROJETS, TABLE_PROJETS } from '../core/projet.js';
 import { menuReglages } from './menu-reglages.js';
 import { GfsLink } from '../../kit/js/gfs-link.js';
 
-export const VERSION = '0.1.27';
+export const VERSION = '0.1.28';
 const t = (cle, vars) => I18n.t(cle, vars);
 const VUES = { tableau: vueTableau, kanban: vueKanban, chronologie: vueChronologie, calendrier: vueCalendrier, synthese: vueSynthese, charge: vueCharge };
 
@@ -85,7 +85,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, enregistrerVue, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -110,6 +110,14 @@ export function monter(racine, app) {
   }
   function imprimerPoint() {
     try { window.print(); } catch (e) { app.notifier({ cle: 'point.imprimerEchec', type: 'info' }); }
+  }
+  // Enregistrer l'affichage pour l'équipe : le projet doit d'abord être gardé, et la colonne des vues n'est créée qu'avec l'accord de la personne.
+  async function enregistrerVue() {
+    if (!app.projet?.id) { await garder(); if (!app.projet?.id) return; }
+    const nom = await Dialogs.prompt({ title: t('vues.enregistrerTitre'), label: t('vues.nom'), value: app.vues.courante ?? '', confirmLabel: t('vues.garder') });
+    if (!nom?.trim()) return;
+    if (!app.vues.colonneExiste && !(await Dialogs.confirm({ title: t('vues.accordTitre'), message: t('vues.accordMessage', { table: TABLE_PROJETS }), confirmLabel: t('vues.creer') }))) return;
+    await app.vues.enregistrer(nom.trim(), t('msg.vueEnregistree', { nom: nom.trim() }));
   }
   function boutonImprimer() { return h('button', { type: 'button', class: 'tu-btn tu-point-actions', dataset: { geste: 'route-imprimer' }, on: { click: imprimerPoint } }, t('point.imprimer')); }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }
@@ -152,11 +160,13 @@ export function monter(racine, app) {
       { separateur: true },
       ...(app.projets.length ? [{ titre: t('projet.projets') }, ...app.projets.map(p => ({ label: p.nom || p.source, valeur: ['projet', p], actif: p === app.projet || p.id === app.projet?.id }))] : []),
       { label: t('projet.autreTable'), valeur: ['tables'] },
+      { label: t('projet.depuisModele'), valeur: ['modele'], grise: app.lectureSeule, raison: app.lectureSeule ? t('refus.lectureSeule') : null },
     ];
     ouvrirMenu(ancre, items, async it => {
       const [type, v] = it.valeur;
       if (type === 'projet') await app.ouvrirProjet(v);
       else if (type === 'tables') app.demanderMiseEnPlace({ etape: 'table' });
+      else if (type === 'modele') app.demanderMiseEnPlace({ etape: 'table', choix: 'creer', modele: 'comites', exemples: true });
       else if (type === 'travail') await app.ouvrirTravail();
       else if (type === 'portefeuille') await app.ouvrirPortefeuille();
       else if (type === 'point') app.ouvrirPoint();

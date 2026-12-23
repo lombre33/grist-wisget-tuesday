@@ -2,7 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
-import { ouvrirMenu } from './menu.js';
+import { ouvrirMenu, fermerMenu } from './menu.js';
 import { raisonGrise } from '../core/mapping.js';
 import { filtresActifs } from '../core/regroupement.js';
 import { VUES, REGROUPEMENTS, TRIS, COLORIER } from '../core/reglages.js';
@@ -42,11 +42,26 @@ function itemsAffichage(app) {
     const ok = role(cle, v);
     return { label: t(`${cle}.${v}`), valeur: [cle, v], actif: r[cle] === v, coche: r[cle] === v, grise: !ok, raison: ok ? null : t('raison.relier', { role: t(`role.${v === 'echeance' ? 'echeance' : v}`) }) };
   })];
-  return [...groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), { separateur: true }, ...groupe(t('affichage.trier'), TRIS, 'tri'), { separateur: true }, ...groupe(t('affichage.colorier'), COLORIER, 'colorier')];
+  return [...itemsVues(app), ...groupe(t('affichage.regrouper'), REGROUPEMENTS, 'regroupement'), { separateur: true }, ...groupe(t('affichage.trier'), TRIS, 'tri'), { separateur: true }, ...groupe(t('affichage.colorier'), COLORIER, 'colorier')];
 }
 
-function boutonAffichage(app) {
-  return h('button', { type: 'button', class: 'tu-btn', 'aria-haspopup': 'menu', title: t('barre.affichage'), on: { click: e => ouvrirMenu(e.currentTarget, () => itemsAffichage(app), it => it.valeur && app.regler({ [it.valeur[0]]: it.valeur[1] }), { gardeOuvert: true, etiquette: t('barre.affichage') }) } },
+// Les vues enregistrées par l'équipe, en tête du menu : un clic applique ses réglages ; on enregistre l'affichage en cours, ou on retire la vue qu'il montre.
+function itemsVues(app) {
+  const raison = app.lectureSeule ? t('refus.lectureSeule') : null;
+  const courante = app.vues.courante;
+  return [{ titre: t('vues.titre') }, ...app.vues.liste.map(v => ({ label: v.nom, valeur: ['partagee', v.nom], coche: v.nom === courante })),
+    { label: t('vues.enregistrer'), valeur: ['enregistrer'], grise: Boolean(raison), raison },
+    ...(courante ? [{ label: t('vues.retirer', { nom: courante }), valeur: ['retirer', courante], grise: Boolean(raison), raison, danger: true }] : []),
+    { separateur: true }];
+}
+
+function choisirAffichage(app, actions, [type, valeur]) {
+  if (type === 'partagee') app.vues.appliquer(valeur);
+  else if (type === 'enregistrer') { fermerMenu(); actions.enregistrerVue(); } else if (type === 'retirer') { fermerMenu(); app.vues.retirer(valeur, t('msg.vueRetiree', { nom: valeur })); } else app.regler({ [type]: valeur });
+}
+
+function boutonAffichage(app, actions) {
+  return h('button', { type: 'button', class: 'tu-btn', 'aria-haspopup': 'menu', title: t('barre.affichage'), on: { click: e => ouvrirMenu(e.currentTarget, () => itemsAffichage(app), it => it.valeur && choisirAffichage(app, actions, it.valeur), { gardeOuvert: true, etiquette: t('barre.affichage') }) } },
     icone('reglages'), h('span', { class: 'tu-btn-texte' }, t('barre.affichage')));
 }
 
@@ -78,7 +93,7 @@ export function construireBarre(app, actions) {
   const ecriture = app.lectureSeule;
   return h('header', { class: 'tu-barre' },
     boutonProjet(app, actions), onglets(app), h('span', { class: 'tu-espace' }),
-    recherche(app), boutonFiltres(app), boutonAffichage(app), annulerRetablir(app),
+    recherche(app), boutonFiltres(app), boutonAffichage(app, actions), annulerRetablir(app),
     h('button', { type: 'button', class: 'tu-btn tu-btn-principal', 'aria-disabled': ecriture ? 'true' : null, title: ecriture ? t('refus.lectureSeule') : t('barre.nouvelle'), dataset: { geste: 'nouvelle' }, on: { click: () => actions.nouvelleTache() } },
       icone('plus'), h('span', { class: 'tu-btn-texte' }, t('barre.nouvelle'))),
     ...roueEtLogo(actions));
