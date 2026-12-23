@@ -291,6 +291,8 @@ async function essai(nom, fn) {
   });
 
   // Un jour des semaines visibles de la grille, à au moins quatre jours de l'événement de la tâche : le déposer ailleurs que sur lui-même (les dates de la démonstration suivent l'horloge, la grille aussi).
+  // Le premier événement que le calendrier dessine et qui a une échéance, à son jour (le mois montré suit l'horloge).
+  const idVisible = p => p.evaluate(() => [...document.querySelectorAll('.cal-evt')].map(e => Number(e.dataset.id)).find(i => window.__tuesday.tache(i)?.fin));
   const jourLoin = async (p, t) => {
     const jours = await p.locator('.cal-num').evaluateAll(es => es.map(e => e.dataset.jour));
     return jours.slice(7, 28).find(j => Math.abs(Date.parse(j) - Date.parse(String(t.fin || t.debut).slice(0, 10))) >= 4 * 86400000);
@@ -302,11 +304,11 @@ async function essai(nom, fn) {
     assert.equal(await p.locator('.tu-cal-jour, .tu-cal-grille').count(), 0, 'la grille provisoire est partie');
     assert.ok((await p.locator('.cal-evt').count()) >= 5);
     await shot(p, 'calendrier-clair');
-    const t10 = await tache(p, 10);
-    
-    const cible = p.locator(`.cal-num[data-jour="${await jourLoin(p, t10)}"]`); // les dates de la démonstration suivent l'horloge : la cible est choisie loin de l'événement, sur le numéro du jour que les longues barres ne recouvrent pas
-    await p.locator('.cal-evt[data-id="10"]').first().dragTo(cible);
-    await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin !== fin, [10, t10.fin]);
+    const id = await idVisible(p); // les dates de la démonstration suivent l'horloge : l'événement glissé est un de ceux que le mois montré dessine
+    const t10 = await tache(p, id);
+    const cible = p.locator(`.cal-num[data-jour="${await jourLoin(p, t10)}"]`); // la cible est choisie loin de l'événement, sur le numéro du jour que les longues barres ne recouvrent pas
+    await p.locator(`.cal-evt[data-id="${id}"]`).first().dragTo(cible);
+    await p.waitForFunction(([i, fin]) => window.__tuesday.tache(i).fin !== fin, [id, t10.fin]);
     // le plateau « Sans date » : la tâche 12 n'a pas de date, la déposer sur un jour lui donne une échéance
     assert.equal((await tache(p, 12)).fin, null);
     await p.click('.tu-etat .tu-btn-icone'); // le message « Tâche déplacée » recouvre le bas du mois
@@ -320,12 +322,13 @@ async function essai(nom, fn) {
   await essai('calendrier du kit : un déplacement refusé revient à sa place (lecture seule d\'une colonne), Annuler défait le déplacement', async () => {
     const p = await page();
     await p.click('[data-vue="calendrier"]');
-    await p.waitForSelector('.cal-evt[data-id="10"]');
-    const avant = await tache(p, 10);
-    await p.locator('.cal-evt[data-id="10"]').first().dragTo(p.locator(`.cal-num[data-jour="${await jourLoin(p, avant)}"]`));
-    await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin !== fin, [10, avant.fin]);
+    await p.waitForSelector('.cal-evt');
+    const id = await idVisible(p);
+    const avant = await tache(p, id);
+    await p.locator(`.cal-evt[data-id="${id}"]`).first().dragTo(p.locator(`.cal-num[data-jour="${await jourLoin(p, avant)}"]`));
+    await p.waitForFunction(([i, fin]) => window.__tuesday.tache(i).fin !== fin, [id, avant.fin]);
     await p.keyboard.press('Control+z');
-    await p.waitForFunction(([id, fin]) => window.__tuesday.tache(id).fin === fin, [10, avant.fin]);
+    await p.waitForFunction(([i, fin]) => window.__tuesday.tache(i).fin === fin, [id, avant.fin]);
     await p.context().close();
   });
 
@@ -483,14 +486,14 @@ async function essai(nom, fn) {
 
   await essai('thème sombre et anglais : mêmes écrans, textes traduits', async () => {
     const p = await page({ sombre: true, locale: 'en-GB', ouvrir: false });
-    assert.match(await p.textContent('#tu-mep h3'), /Where should your tasks go\?/);
+    assert.match(await p.textContent('#tu-mep h2'), /Where should your tasks go\?/);
     await shot(p, 'mise-en-place-sombre');
     await p.click('[data-geste="mep-principal"]');
     await passerMemoire(p);
     await p.waitForFunction(() => window.__tuesday.pret);
     await p.waitForSelector('.tu-tableau');
     await shot(p, 'tableau-sombre');
-    assert.match(await p.textContent('.tu-btn-principal'), /New task/);
+    assert.match(await p.textContent('[data-geste="nouvelle"]'), /New task/);
     await p.click('[data-vue="kanban"]'); await shot(p, 'kanban-sombre');
     await p.click('[data-vue="chronologie"]'); await shot(p, 'chronologie-sombre');
     await p.context().close();
