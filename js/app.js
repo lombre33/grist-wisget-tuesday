@@ -7,6 +7,7 @@ import { Commentaires } from './commentaires.js';
 import { Journal } from './journal.js';
 import { Travail } from './travail.js';
 import { portefeuille } from './core/portefeuille.js';
+import { colonneType } from './core/type-ligne.js';
 import { Suivi } from './suivi.js';
 import { point } from './core/point.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
@@ -178,6 +179,7 @@ export class App {
     this.rows = rows; this.rowsParId = new Map(rows.map(r => [r.id, r]));
     this.refs = etiquettesRefs(this.modele, this.source, liees);
     this.courriels = courrielsRefs(this.modele, this.source, liees);
+    this.mapping = { ...this.mapping, type: colonneType(this.colonnes, { ...this.mapping, type: null }) }; // détecté à chaque lecture, jamais enregistré
     await this.liens.lire();
     await this.commentaires.lire();
     this.recalculer();

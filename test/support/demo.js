@@ -95,7 +95,7 @@ function construirePort(etat) {
       const tableMeta = etat.tablesMeta.find(t => t.tableId === table);
       const [colId, info] = reste;
       const id = Math.max(0, ...etat.colonnesMeta.map(c => c.id)) + 1;
-      etat.colonnesMeta.push(col(id, tableMeta.id, colId, info.type));
+      etat.colonnesMeta.push(col(id, tableMeta.id, colId, info.type, info));
       return { colRef: id, colId };
     }
     if (nom === 'AddTable') {

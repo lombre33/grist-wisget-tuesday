@@ -147,3 +147,8 @@ button.tu-pastille.est-grisee { opacity: .75; cursor: not-allowed; }
 .tu-lot-compte { font-weight: 600; color: var(--accent-ink); margin-right: 4px; }
 .tu-lot .tu-lot-date { height: 26px; width: auto; }
 .tu-lot .tu-btn[aria-disabled="true"] { cursor: not-allowed; }
+
+/* Jalon, décision, risque : la forme porte le sens, la couleur l'appuie. */
+.tu-type { display: inline-flex; flex: none; align-items: center; gap: 3px; margin-right: 4px; font-size: 11px; color: var(--text-muted); }
+.tu-type.est-risque { color: var(--danger-ink); }
+.tu-type.est-jalon, .tu-type.est-decision { color: var(--accent-ink, var(--text-muted)); }

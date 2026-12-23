@@ -29,7 +29,7 @@ function boutonProjet(app, actions) {
 }
 
 function boutonFiltres(app) {
-  const n = ['statuts', 'responsables', 'priorites'].reduce((s, k) => s + app.reglages.filtres[k].length, 0) + (app.reglages.filtres.retard ? 1 : 0) + (app.reglages.filtres.mesTaches ? 1 : 0);
+  const n = ['statuts', 'responsables', 'priorites', 'types'].reduce((s, k) => s + app.reglages.filtres[k].length, 0) + (app.reglages.filtres.retard ? 1 : 0) + (app.reglages.filtres.mesTaches ? 1 : 0);
   return h('button', { type: 'button', class: `tu-btn${n ? ' est-actif' : ''}`, 'aria-haspopup': 'menu', title: t('barre.filtres'), on: { click: e => menuFiltres(e.currentTarget, app) } },
     icone('filtre'), h('span', { class: 'tu-btn-texte' }, t('barre.filtres')), n ? h('span', { class: 'tu-compte' }, String(n)) : null);
 }

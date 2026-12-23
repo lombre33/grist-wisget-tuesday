@@ -24,6 +24,7 @@ function items(app) {
   const gens = personnes(app);
   if (app.mapping.responsable && gens.length) sortie.push({ separateur: true }, { titre: t('filtre.responsables') }, ...gens.map(g => ({ label: g.label, valeur: ['responsables', g.id], coche: f.responsables.includes(g.id) })));
   if (app.mapping.priorite) sortie.push({ separateur: true }, { titre: t('filtre.priorites') }, ...app.choix('priorite').map(c => ({ label: c.valeur, valeur: ['priorites', c.valeur], coche: f.priorites.includes(c.valeur) })));
+  if (app.mapping.type) sortie.push({ separateur: true }, { titre: t('filtre.types') }, ...app.choix('type').map(c => ({ label: c.valeur, valeur: ['types', c.valeur], coche: f.types.includes(c.valeur) })));
   if (Object.entries(f).some(([k, v]) => k !== 'recherche' && (Array.isArray(v) ? v.length : v))) sortie.push({ separateur: true }, { label: t('filtre.effacer'), valeur: ['effacer'] });
   return sortie;
 }
@@ -49,6 +50,7 @@ export function etiquettesFiltres(app) {
   if (f.retard) ajout(t('filtre.retard'), () => appliquer(app, ['retard']));
   for (const s of f.statuts) ajout(s, () => appliquer(app, ['statuts', s]));
   for (const p of f.priorites) ajout(p, () => appliquer(app, ['priorites', p]));
+  for (const v of f.types) ajout(v, () => appliquer(app, ['types', v]));
   for (const id of f.responsables) ajout(personnes(app).find(g => g.id === id)?.label ?? String(id), () => appliquer(app, ['responsables', id]));
   if (f.recherche) ajout(`« ${f.recherche} »`, () => app.regler({ filtres: { ...f, recherche: '' } }));
   return liste.length ? h('div', { class: 'tu-filtres-actifs', role: 'list', 'aria-label': t('filtre.actifs') }, liste) : null;

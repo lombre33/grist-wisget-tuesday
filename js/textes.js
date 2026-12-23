@@ -21,6 +21,7 @@ export const TEXTES = {
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
   'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
+  'role.type': { fr: 'Type', en: 'Type' },
   'role.debut': { fr: 'Début', en: 'Start' }, 'role.echeance': { fr: 'Échéance', en: 'Due date' }, 'role.priorite': { fr: 'Priorité', en: 'Priority' }, 'role.etiquettes': { fr: 'Étiquettes', en: 'Labels' },
   'role.parent': { fr: 'Tâche parente', en: 'Parent task' }, 'role.groupe': { fr: 'Groupe', en: 'Group' }, 'role.avancement': { fr: 'Avancement', en: 'Progress' }, 'role.ordre': { fr: 'Ordre', en: 'Order' },
   'role.description': { fr: 'Description', en: 'Description' }, 'role.aucun': { fr: 'Aucun', en: 'None' }, 'role.manuel': { fr: 'Manuel', en: 'Manual' },
@@ -31,6 +32,7 @@ export const TEXTES = {
   'colorier.statut': { fr: 'Statut', en: 'Status' }, 'colorier.priorite': { fr: 'Priorité', en: 'Priority' }, 'colorier.groupe': { fr: 'Groupe', en: 'Group' }, 'colorier.responsable': { fr: 'Responsable', en: 'Owner' },
 
   'filtre.mes': { fr: 'Mes tâches', en: 'My tasks' }, 'filtre.mesRaison': { fr: 'Dites qui vous êtes dans le menu du projet.', en: 'Say who you are in the project menu.' }, 'filtre.jeSuis': { fr: 'Qui êtes-vous ?', en: 'Who are you?' },
+  'filtre.types': { fr: 'Types', en: 'Types' },
   'filtre.retard': { fr: 'En retard', en: 'Overdue' }, 'filtre.statuts': { fr: 'Statuts', en: 'Statuses' }, 'filtre.responsables': { fr: 'Responsables', en: 'Owners' }, 'filtre.priorites': { fr: 'Priorités', en: 'Priorities' },
   'filtre.effacer': { fr: 'Effacer les filtres', en: 'Clear filters' }, 'filtre.retirer': { fr: 'Retirer ce filtre', en: 'Remove this filter' }, 'filtre.actifs': { fr: 'Filtres actifs', en: 'Active filters' },
 
@@ -117,6 +119,7 @@ export const TEXTES = {
 
   'vide.taches': { fr: 'Aucune tâche pour l\'instant.', en: 'No tasks yet.' }, 'vide.filtres': { fr: 'Aucune tâche ne correspond.', en: 'No task matches.' },
 
+  'msg.type': { fr: 'Type changé', en: 'Type changed' },
   'msg.statut': { fr: 'Statut changé', en: 'Status changed' }, 'msg.responsable': { fr: 'Responsable changé', en: 'Owner changed' }, 'msg.priorite': { fr: 'Priorité changée', en: 'Priority changed' }, 'msg.date': { fr: 'Date changée', en: 'Date changed' },
   'msg.parent': { fr: 'Tâche parente changée', en: 'Parent task changed' }, 'msg.etiquettes': { fr: 'Étiquettes changées', en: 'Labels changed' }, 'msg.titre': { fr: 'Titre changé', en: 'Title changed' }, 'msg.description': { fr: 'Description changée', en: 'Description changed' },
   'msg.champ': { fr: 'Champ changé', en: 'Field changed' }, 'msg.terminee': { fr: 'Tâche terminée', en: 'Task done' }, 'msg.rouverte': { fr: 'Tâche rouverte', en: 'Task reopened' },

@@ -722,6 +722,39 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('type de ligne : avec une colonne « Type », jalon, décision et risque se repèrent dans le tableau, la chronologie et le kanban ; la fiche le change ; le filtre ne garde que les risques', async () => {
+    const p = await page();
+    assert.equal(await p.locator('.tu-type').count(), 0, 'sans colonne, aucun repère');
+    await p.evaluate(async () => {
+      const app = window.__tuesday;
+      await app.port.appliquer([['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions: JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] }) }], ['UpdateRecord', 'Taches', 1, { Type: 'Risque' }], ['UpdateRecord', 'Taches', 2, { Type: 'Décision' }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+      app.modele = await app.port.modele();
+      await app.lire();
+      app.emettre();
+    });
+    await p.waitForSelector('.tu-ligne[data-id="1"] .tu-type[data-sens="risque"]');
+    assert.equal(await p.locator('.tu-ligne[data-id="2"] .tu-type').getAttribute('aria-label'), 'Décision');
+    await p.locator('.tu-ligne[data-id="4"]').focus();
+    await p.keyboard.press('Enter');
+    await p.click('.tu-fiche [data-champ="type"] button');
+    await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await p.waitForSelector('.tu-ligne[data-id="4"] .tu-type[data-sens="risque"]');
+    await shot(p, 'type-fiche');
+    await p.keyboard.press('Escape');
+    await p.click('.tu-barre button[title="Filtres"]');
+    await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-ligne[data-id]:not(.est-contexte)').length === 2);
+    await shot(p, 'type-filtre');
+    await p.click('.tu-etiquette-filtre');
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'chronologie' }));
+    await p.waitForSelector('.tu-ch-ligne[data-id="3"] .tu-barre-tache.est-jalon');
+    await shot(p, 'type-chrono');
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'kanban' }));
+    await p.waitForSelector('.tu-carte[data-id="1"] .tu-type');
+    await p.context().close();
+  });
+
   await essai('portefeuille : une ligne par projet (comptes, prochaine échéance), sans défilement de page en 700 × 400 ; un nom ouvre le projet, Échap revient', async () => {
     const p = await page();
     await p.evaluate(async () => {

@@ -1,19 +1,20 @@
 // Filtrer, trier, regrouper des tâches. Rien ne s'écrit : ce sont des choix d'affichage, mémorisés par projet. Les valeurs hors de la liste des choix restent visibles (grisées).
 import { correspond } from './texte.js';
 
-export const FILTRES_VIDES = Object.freeze({ recherche: '', statuts: [], responsables: [], priorites: [], retard: false, mesTaches: false });
+export const FILTRES_VIDES = Object.freeze({ recherche: '', statuts: [], responsables: [], priorites: [], types: [], retard: false, mesTaches: false });
 
 export function filtresActifs(f) {
-  return Boolean(f.recherche?.trim() || f.statuts?.length || f.responsables?.length || f.priorites?.length || f.retard || f.mesTaches);
+  return Boolean(f.recherche?.trim() || f.statuts?.length || f.responsables?.length || f.priorites?.length || f.types?.length || f.retard || f.mesTaches);
 }
 
 // Renvoie l'ensemble des identifiants qui passent tous les filtres. `moi` : identifiant de responsable de la personne (ou null).
 export function filtrer(taches, f = FILTRES_VIDES, moi = null) {
   const passants = new Set();
   for (const t of taches) {
-    if (f.recherche && !correspond(f.recherche, [t.titre, t.description, t.statut, t.priorite, t.groupe, ...t.responsables.map(r => r.label), ...t.etiquettes])) continue;
+    if (f.recherche && !correspond(f.recherche, [t.titre, t.description, t.statut, t.priorite, t.type, t.groupe, ...t.responsables.map(r => r.label), ...t.etiquettes])) continue;
     if (f.statuts?.length && !f.statuts.includes(t.statut)) continue;
     if (f.priorites?.length && !f.priorites.includes(t.priorite)) continue;
+    if (f.types?.length && !f.types.includes(t.type)) continue;
     if (f.responsables?.length && !t.responsables.some(r => f.responsables.includes(r.id))) continue;
     if (f.mesTaches && !(moi !== null && t.responsables.some(r => r.id === moi))) continue;
     if (f.retard && !t.enRetard) continue;

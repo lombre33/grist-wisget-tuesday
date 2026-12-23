@@ -2,7 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { ouvrirMenu } from './menu.js';
-import { pastille, avatars, priorite as repere } from './pastille.js';
+import { pastille, avatars, repereType, priorite as repere } from './pastille.js';
 import { icone } from './icones.js';
 import { baseType } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
@@ -75,6 +75,19 @@ export function cellulePriorite(app, tache) {
     return null;
   };
   return h('button', { type: 'button', class: `tu-cellule-bouton${raison ? ' est-grisee' : ''}`, 'aria-haspopup': 'menu', 'aria-disabled': raison ? 'true' : null, title: raison ?? t('role.priorite'), dataset: { champ: 'priorite' }, on: { click: ouvrir } }, repere(tache.priorite, rang));
+}
+
+export function celluleType(app, tache) {
+  const raison = grise(app, 'type');
+  const ouvrir = e => {
+    e.stopPropagation();
+    if (raison) return app.notifier({ texte: raison, type: 'info' });
+    ouvrirMenu(e.currentTarget, [...app.choix('type').map(c => ({ label: c.valeur, valeur: c.valeur, actif: c.valeur === tache.type })), { separateur: true }, { label: t('champ.aucune'), valeur: '' }],
+      it => it.valeur !== tache.type && app.modifier(tache.id, { type: it.valeur }, t('msg.type')), { etiquette: t('role.type') });
+    return null;
+  };
+  return h('button', { type: 'button', class: `tu-cellule-bouton${raison ? ' est-grisee' : ''}`, 'aria-haspopup': 'menu', 'aria-disabled': raison ? 'true' : null, title: raison ?? t('role.type'), dataset: { champ: 'type' }, on: { click: ouvrir } },
+    repereType(tache, { texte: true }) ?? (tache.type || h('span', { class: 'tu-vide' }, '—')));
 }
 
 export function celluleDate(app, tache, role) {

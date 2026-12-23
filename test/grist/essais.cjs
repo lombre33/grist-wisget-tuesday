@@ -416,6 +416,26 @@ const taches = {
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Statut, 'En cours');
   });
 
+  await essai('type de ligne dans Grist : une colonne « Type » se lit avec ses choix, la fiche écrit « Risque » dans la cellule, aucune table ni colonne créée', async () => {
+    const doc = await creerDocument(labo, { tables: [taches] });
+    const widgetOptions = JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] });
+    await doc.api.actions(doc.id, [['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+    const cadre = await ouvrir(labo, doc);
+    await confirmer(cadre);
+    await cadre.waitForSelector('.tu-ligne[data-id="3"] .tu-type[data-sens="jalon"]');
+    const colonnes = async () => (await doc.api.colonnes(doc.id, 'Taches')).map(c => c.id).join();
+    const avant = await colonnes();
+    await cadre.locator('.tu-ligne[data-id="2"]').focus();
+    await cadre.press('.tu-ligne[data-id="2"]', 'Enter');
+    await cadre.click('.tu-fiche [data-champ="type"] button');
+    await cadre.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Type, 'Risque');
+    await cadre.waitForSelector('.tu-ligne[data-id="2"] .tu-type[data-sens="risque"]');
+    await shot(cadre, 'type');
+    assert.equal(await colonnes(), avant);
+    assert.deepEqual((await doc.api.tables(doc.id)).filter(n => n.startsWith('Tuesday_')), []);
+  });
+
   await labo.fermer();
   const bons = resultats.filter(Boolean).length;
   process.stdout.write(`\n${bons}/${resultats.length} essais dans Grist\n`);
