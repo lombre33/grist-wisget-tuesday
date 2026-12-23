@@ -227,6 +227,48 @@ const taches = {
     assert.match(await cadre.getAttribute('[data-geste="lier"]', 'title'), /Grist Factory Suite/);
   });
 
+  await essai('dépendances : choisir un prédécesseur dans la fiche écrit la liste de références dans Grist, Ctrl+Z la défait, la chronologie trace la flèche', async () => {
+    const avec = { ...taches, colonnes: [...taches.colonnes, { id: 'Predecesseurs', type: 'RefList:Taches' }] };
+    const { doc, cadre } = await ouvrirTuesday({ tables: [avec] });
+    await confirmer(cadre);
+    await cadre.locator('.tu-ligne[data-id="3"]').click();
+    await cadre.waitForSelector('.tu-fiche [data-champ="predecesseurs"]');
+    await cadre.click('.tu-fiche [data-champ="predecesseurs"]');
+    await cadre.locator('.tu-menu [role^="menuitemcheckbox"]', { hasText: 'Maquettes' }).click();
+    await pollEgal(async () => JSON.stringify((await doc.api.table(doc.id, 'Taches')).find(r => r.id === 3).fields.Predecesseurs), '["L",2]');
+    await page.keyboard.press('Escape');
+    await cadre.click('[data-vue="chronologie"]');
+    await cadre.waitForSelector('.tu-fleche');
+    assert.equal(await cadre.locator('.tu-fleche').count(), 1);
+    await page.keyboard.press('Control+z');
+    await pollEgal(async () => JSON.stringify((await doc.api.table(doc.id, 'Taches')).find(r => r.id === 3).fields.Predecesseurs ?? null), 'null');
+  });
+
+  await essai('commentaires : la table Tuesday_Comments naît à l\'accord, ses colonnes ont les bons types, le commentaire est écrit puis retiré, Annuler le remet', async () => {
+    const { doc, cadre } = await ouvrirTuesday();
+    await confirmer(cadre);
+    await cadre.locator('.tu-ligne[data-id="2"]').click();
+    await cadre.waitForSelector('[data-section="commentaires"]');
+    assert.equal((await doc.api.tables(doc.id)).includes('Tuesday_Comments'), false);
+    await cadre.fill('[data-ajout="commentaire:2"]', 'Maquettes relues');
+    await cadre.press('[data-ajout="commentaire:2"]', 'Control+Enter');
+    await cadre.waitForSelector('#pp-dialog-modal:not([hidden])');
+    await cadre.click('#pp-dialog-modal .pp-modal-primary');
+    await pollEgal(async () => (await doc.api.tables(doc.id)).includes('Tuesday_Comments'), true);
+    const types = Object.fromEntries((await doc.api.colonnes(doc.id, 'Tuesday_Comments')).map(c => [c.id, c.fields.type]));
+    assert.deepEqual(types, { Table: 'Text', Row: 'Int', Author: 'Text', Email: 'Text', Body: 'Text', CreatedAt: 'DateTime:UTC' });
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 1);
+    const [ligne] = await doc.api.table(doc.id, 'Tuesday_Comments');
+    assert.equal(ligne.fields.Table, 'Taches'); assert.equal(ligne.fields.Row, 2); assert.equal(ligne.fields.Body, 'Maquettes relues');
+    assert.ok(Math.abs(ligne.fields.CreatedAt - Date.now() / 1000) < 120, 'l\'instant est celui de maintenant, en secondes');
+    await cadre.waitForSelector('.tu-commentaire');
+    await shot(null, 'commentaires');
+    await cadre.click('[data-geste="commentaire-retirer"]');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 0);
+    await page.keyboard.press('Control+z');
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Tuesday_Comments')).length, 1);
+  });
+
   await essai('accès non accordé : l\'écran d\'attente dit quoi faire', async () => {
     const { cadre } = await ouvrirTuesday({ acces: 'none' });
     await cadre.waitForSelector('#tu-mep .tu-mep-box', { state: 'visible', timeout: 15000 });
