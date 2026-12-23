@@ -4,7 +4,7 @@ import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
 import { ouvrirMenu } from './menu.js';
 import { barreAvancement } from './pastille.js';
-import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, cellulePredecesseurs, caseTermine } from './champs.js';
+import { celluleStatut, celluleResponsables, celluleDate, cellulePriorite, cellulePredecesseurs, caseTermine, celluleType } from './champs.js';
 import { enConflit } from '../core/dependances.js';
 import { sectionCommentaires } from './commentaires.js';
 import { sectionJournal } from './journal.js';
@@ -123,6 +123,7 @@ export function vueFiche(app, actions) {
       m.responsable ? champ(t('role.responsable'), celluleResponsables(app, tache), 'responsable') : null,
       m.debut ? champ(t('role.debut'), celluleDate(app, tache, 'debut'), 'debut') : null,
       m.echeance ? champ(t('role.echeance'), celluleDate(app, tache, 'echeance'), 'echeance') : null,
+      m.type ? champ(t('role.type'), celluleType(app, tache), 'type') : null,
       m.priorite ? champ(t('role.priorite'), cellulePriorite(app, tache), 'priorite') : null,
       m.etiquettes ? champ(t('role.etiquettes'), menuEtiquettes(app, tache), 'etiquettes') : null,
       m.parent ? champ(t('role.parent'), menuParent(app, tache), 'parent') : null,

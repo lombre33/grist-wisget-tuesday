@@ -3,6 +3,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
+import { repereType } from './pastille.js';
 import { couleurTache } from './couleurs.js';
 import { echelle, barre, entetes, deplacer, redimensionner, xDe, ZOOMS } from '../core/chronologie.js';
 import { lignesTableau } from '../core/vue.js';
@@ -67,7 +68,7 @@ function brancherGlisser(app, el, tache, ech, actions, ecriture) {
 function etiquetteLigne(app, ligne, actions) {
   const { tache } = ligne;
   return h('div', { class: `tu-ch-label${ligne.contexte ? ' est-contexte' : ''}`, vars: { '--niveau': ligne.profondeur }, on: { click: () => actions.ouvrirFiche(tache.id) } },
-    h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}` }, tache.titre || t('champ.sansTitre')),
+    repereType(tache), h('span', { class: `tu-titre${tache.termine ? ' est-termine' : ''}` }, tache.titre || t('champ.sansTitre')),
     tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloquee') }, icone('cadenas', 12)) : null);
 }
 

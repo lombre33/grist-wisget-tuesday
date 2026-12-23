@@ -1,5 +1,6 @@
 // Petites pièces d'affichage : pastille de statut aux couleurs de Grist, avatar à initiales, repère de priorité, puce d'étiquette. Les couleurs du document passent par le CSSOM (variables),
 // jamais par un attribut style ni une couleur écrite ici.
+import { icone } from './icones.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { h } from '../../kit/js/dom.js';
 import { initiales } from '../core/texte.js';
@@ -40,4 +41,10 @@ export function repereSuivi(app, id) {
   const marque = app.suivi.marque(id);
   if (!marque) return null;
   return h('span', { class: `tu-suivi est-${marque}`, dataset: { suivi: marque }, title: I18n.t(`suivi.${marque}Aide`) }, I18n.t(`suivi.${marque}`));
+}
+
+// Le repère d'un jalon, d'une décision ou d'un risque : une forme et le mot de la personne (jamais la couleur seule). Rien pour une tâche ordinaire.
+export function repereType(tache, { texte = false } = {}) {
+  if (!tache.sens) return null;
+  return h('span', { class: `tu-type est-${tache.sens}`, role: texte ? null : 'img', 'aria-label': texte ? null : tache.type, title: tache.type, dataset: { sens: tache.sens } }, icone(tache.sens, 12), texte ? tache.type : null);
 }

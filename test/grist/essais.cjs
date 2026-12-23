@@ -348,6 +348,17 @@ const taches = {
     await cadre.waitForSelector('[data-bloc="sans-personne"]');
     assert.equal(await cadre.locator('[data-bloc="sans-personne"] [data-geste="travail-ouvrir-projet"]').count(), 2, 'sans adresse ni « Je suis… », les deux projets le disent');
     await shot(cadre, 'mon-travail');
+    await cadre.click('[data-geste="travail-retour"]');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await cadre.waitForSelector('.tu-porte-table tbody tr');
+    assert.equal(await cadre.locator('.tu-porte-table tbody tr').count(), 2, 'les deux projets enregistrés ont leur ligne');
+    assert.equal(await cadre.locator('.tu-porte-table tbody tr', { hasText: 'Marketing' }).locator('[data-colonne="ouvertes"]').first().textContent(), String((await doc.api.table(doc.id, 'Marketing')).filter(r => r.fields.Statut !== 'Terminé').length));
+    await shot(cadre, 'portefeuille');
+    await cadre.click('[data-geste="travail-retour"]');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Mon travail' }).click();
+    await cadre.waitForSelector('[data-bloc="sans-personne"]');
     await cadre.locator('[data-geste="travail-ouvrir-projet"]', { hasText: 'Marketing' }).click();
     await cadre.waitForSelector('.tu-tableau');
     assert.equal(await cadre.textContent('.tu-projet-nom'), 'Marketing');
@@ -403,6 +414,32 @@ const taches = {
     await page.keyboard.press('Control+z');
     await pollEgal(async () => (await notes()).length, 0);
     await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Statut, 'En cours');
+  });
+
+  await essai('type de ligne dans Grist : une colonne « Type » se lit avec ses choix, la fiche écrit « Risque » dans la cellule, aucune table ni colonne créée', async () => {
+    const doc = await creerDocument(labo, { tables: [taches] });
+    const widgetOptions = JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] });
+    await doc.api.actions(doc.id, [['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+    const cadre = await ouvrir(labo, doc);
+    await confirmer(cadre);
+    await cadre.waitForSelector('.tu-ligne[data-id="3"] .tu-type[data-sens="jalon"]');
+    const colonnes = async () => (await doc.api.colonnes(doc.id, 'Taches')).map(c => c.id).join();
+    const avant = await colonnes();
+    await cadre.locator('.tu-ligne[data-id="2"]').focus();
+    await cadre.press('.tu-ligne[data-id="2"]', 'Enter');
+    await cadre.click('.tu-fiche [data-champ="type"] button');
+    await cadre.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await pollEgal(async () => (await doc.api.table(doc.id, 'Taches')).find(r => r.id === 2).fields.Type, 'Risque');
+    await cadre.waitForSelector('.tu-ligne[data-id="2"] .tu-type[data-sens="risque"]');
+    await shot(cadre, 'type');
+    await cadre.press('body', 'Escape');
+    await cadre.click('.tu-projet');
+    await cadre.locator('.tu-menu-item', { hasText: 'Feuille de route' }).click();
+    await cadre.waitForSelector('.tu-route-phase .tu-route-jalon');
+    assert.equal(await cadre.locator('.tu-route-jalon[data-id="3"]').count(), 1);
+    await shot(cadre, 'route');
+    assert.equal(await colonnes(), avant);
+    assert.deepEqual((await doc.api.tables(doc.id)).filter(n => n.startsWith('Tuesday_')), []);
   });
 
   await labo.fermer();

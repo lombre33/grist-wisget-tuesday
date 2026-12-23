@@ -295,6 +295,8 @@ Toutes les vues partagent la **barre du haut** : sélecteur de projet, onglets d
 - **Ligne du jour**, ouverture sur aujourd'hui, zoom **Semaine, Mois, Trimestre, Année** ; la plage suit les données (un projet sur deux années ne bute sur aucune borne) ; les **sous-tâches** s'affichent sous leur tâche.
 - Déplacer une barre ou tirer ses extrémités change les dates. Une tâche sans date est rangée dans le plateau « Sans date ».
 - **Jalons** : une tâche dont Début = Échéance s'affiche en losange.
+- **Feuille de route** (23/12/2026) : page de lecture imprimable, une carte par groupe (dates, faites sur total) avec ses jalons (type « jalon », sinon début et échéance le même jour).
+- **Type de ligne** (23/12/2026) : si la table a une colonne Choix « Type » ou « Nature » dont un choix est jalon, décision ou risque, la ligne porte un repère (forme et mot), se filtre par type et se change dans la fiche ; un jalon tient sur son échéance. Détecté à la lecture, jamais créé ni enregistré.
 - **Repère « Bloquée par… »** (V1, si la colonne Prédécesseurs est reliée) : pastille dans le tableau, la chronologie et la fiche, sans trait. Les flèches et le recalcul des dates sont V2 (le recalcul est une formule de Grist ou Automation+, jamais Tuesday).
 - **Dépendances** (flèches) : V2. Le bouton existe dès la V1, grisé, avec sa raison.
 

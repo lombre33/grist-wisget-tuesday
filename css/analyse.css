@@ -76,3 +76,29 @@ button.tu-charge-case:hover { border-color: var(--accent); }
 .tu-suivi { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 10px; line-height: 16px; font-weight: 600; border-radius: var(--radius-pill, 999px); border: 1px solid var(--accent-soft-border); background: var(--accent-soft); color: var(--accent-ink, var(--text)); white-space: nowrap; vertical-align: middle; }
 .tu-suivi.est-modifiee { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-muted); }
 .tu-suivi-vu { margin-left: auto; }
+
+/* Portefeuille : une ligne par projet. */
+.tu-porte-bloc { overflow-x: auto; }
+.tu-porte-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tu-porte-table th, .tu-porte-table td { padding: 5px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+.tu-porte-table tbody tr:last-child > * { border-bottom: 0; }
+.tu-porte-table thead th { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.tu-porte-table .tu-porte-nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.tu-porte-table thead th[data-colonne="ouvertes"], .tu-porte-table thead th[data-colonne="faites"], .tu-porte-table thead th[data-colonne="retard"], .tu-porte-table thead th[data-colonne="bloquees"] { text-align: right; }
+.tu-porte-nombre.est-retard { color: var(--danger-ink); font-weight: 600; }
+.tu-porte-nom { border: 0; padding: 0; background: none; color: var(--accent-ink, var(--text)); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.tu-porte-nom:hover { text-decoration: underline; }
+.tu-porte-prochaine { max-width: 0; width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Feuille de route : des phases et leurs jalons, sobres et imprimables. */
+.tu-route-phase h3 { display: flex; align-items: baseline; gap: 8px; }
+.tu-route-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tu-route-dates { font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.tu-route-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.tu-route-jalon { display: flex; align-items: center; gap: 8px; }
+.tu-route-jalon .tu-i { flex: none; color: var(--accent-ink, var(--text)); }
+.tu-route-jalon b { min-width: 52px; }
+.tu-route-titre { flex: 1; min-width: 0; }
+.tu-route-etat { font-size: 12px; color: var(--text-muted); }
+.tu-route-jalon.est-retard b, .tu-route-jalon.est-retard .tu-route-etat { color: var(--danger-ink); }
+@media print { .tu-route-phase { break-inside: avoid; } .tu-route { height: auto; overflow: visible; } }

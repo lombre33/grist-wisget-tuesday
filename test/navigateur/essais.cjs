@@ -724,6 +724,100 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  await essai('type de ligne : avec une colonne « Type », jalon, décision et risque se repèrent dans le tableau, la chronologie et le kanban ; la fiche le change ; le filtre ne garde que les risques', async () => {
+    const p = await page();
+    assert.equal(await p.locator('.tu-type').count(), 0, 'sans colonne, aucun repère');
+    await p.evaluate(async () => {
+      const app = window.__tuesday;
+      await app.port.appliquer([['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions: JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] }) }], ['UpdateRecord', 'Taches', 1, { Type: 'Risque' }], ['UpdateRecord', 'Taches', 2, { Type: 'Décision' }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+      app.modele = await app.port.modele();
+      await app.lire();
+      app.emettre();
+    });
+    await p.waitForSelector('.tu-ligne[data-id="1"] .tu-type[data-sens="risque"]');
+    assert.equal(await p.locator('.tu-ligne[data-id="2"] .tu-type').getAttribute('aria-label'), 'Décision');
+    await p.locator('.tu-ligne[data-id="4"]').focus();
+    await p.keyboard.press('Enter');
+    await p.click('.tu-fiche [data-champ="type"] button');
+    await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await p.waitForSelector('.tu-ligne[data-id="4"] .tu-type[data-sens="risque"]');
+    await shot(p, 'type-fiche');
+    await p.keyboard.press('Escape');
+    await p.click('.tu-barre button[title="Filtres"]');
+    await p.locator('.tu-menu-item', { hasText: 'Risque' }).click();
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.querySelectorAll('.tu-ligne[data-id]:not(.est-contexte)').length === 2);
+    await shot(p, 'type-filtre');
+    await p.click('.tu-etiquette-filtre');
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'chronologie' }));
+    await p.waitForSelector('.tu-ch-ligne[data-id="3"] .tu-barre-tache.est-jalon');
+    await shot(p, 'type-chrono');
+    await p.evaluate(() => window.__tuesday.regler({ vue: 'kanban' }));
+    await p.waitForSelector('.tu-carte[data-id="1"] .tu-type');
+    await p.context().close();
+  });
+
+  await essai('feuille de route : phases avec dates et jalons, Imprimer répond, sur papier la barre disparaît, Échap revient', async () => {
+    const p = await page();
+    await p.evaluate(async () => {
+      const app = window.__tuesday;
+      window.__imprime = 0; window.print = () => { window.__imprime += 1; };
+      await app.port.appliquer([['AddColumn', 'Taches', 'Type', { type: 'Choice', widgetOptions: JSON.stringify({ choices: ['Tâche', 'Jalon', 'Décision', 'Risque'] }) }], ['UpdateRecord', 'Taches', 1, { Type: 'Jalon' }], ['UpdateRecord', 'Taches', 3, { Type: 'Jalon' }]]);
+      app.modele = await app.port.modele();
+      await app.lire();
+      app.emettre();
+    });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Feuille de route' }).click();
+    await p.waitForSelector('.tu-route-phase .tu-route-jalon');
+    assert.equal(await p.locator('.tu-barre-travail .tu-travail-nom').textContent(), 'Feuille de route');
+    assert.equal(await p.locator('.tu-route-jalon').count(), 2);
+    assert.equal(await p.locator('.tu-route button, .tu-route input').count(), 0, 'rien à modifier');
+    await shot(p, 'route-clair');
+    await p.click('[data-geste="route-imprimer"]');
+    assert.equal(await p.evaluate(() => window.__imprime), 1);
+    await p.emulateMedia({ media: 'print' });
+    assert.deepEqual(await p.evaluate(() => ['.tu-barre', '[data-geste="route-imprimer"]'].map(s => getComputedStyle(document.querySelector(s)).display)), ['none', 'none']);
+    await p.emulateMedia({ media: 'screen' });
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-tableau');
+    await p.context().close();
+  });
+
+  await essai('portefeuille : une ligne par projet (comptes, prochaine échéance), sans défilement de page en 700 × 400 ; un nom ouvre le projet, Échap revient', async () => {
+    const p = await page();
+    await p.evaluate(async () => {
+      const { ajouterTableDemo } = await import('/test/support/demo.js');
+      const app = window.__tuesday;
+      ajouterTableDemo(app.port, 'Marketing', [{ id: 1, Titre: 'Plan de lancement du site public et de la campagne', Statut: 'En cours', Echeance: -3 }, { id: 2, Titre: 'Affiches', Echeance: 4 }, { id: 3, Titre: 'Bilan', Statut: 'Terminé' }]);
+      app.modele = await app.port.modele();
+      const mapping = app.mapping;
+      await app.enregistrerProjet('Site');
+      await app.ouvrir('Marketing', mapping, null);
+      await app.enregistrerProjet('Marketing');
+      await app.ouvrirProjet(app.projets.find(x => x.nom === 'Site'));
+    });
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await p.waitForSelector('.tu-porte-table tbody tr');
+    assert.equal(await p.locator('.tu-barre-travail .tu-travail-nom').textContent(), 'Portefeuille');
+    assert.equal(await p.locator('.tu-porte-table tbody tr').count(), 2);
+    const marketing = p.locator('.tu-porte-table tbody tr', { hasText: 'Marketing' });
+    assert.deepEqual(await marketing.locator('td[data-colonne]').allTextContents().then(l => l.slice(0, 3)), ['2', '1', '1']);
+    assert.match(await marketing.locator('[data-colonne="prochaine"]').textContent(), /Affiches/);
+    assert.deepEqual(await p.evaluate(() => [document.documentElement.scrollWidth > window.innerWidth, document.querySelector('.tu-porte-bloc').scrollWidth > document.querySelector('.tu-porte-bloc').clientWidth]), [false, false]);
+    await shot(p, 'portefeuille-clair');
+    await p.locator('.tu-porte-nom', { hasText: 'Marketing' }).click();
+    await p.waitForSelector('.tu-tableau');
+    assert.equal(await p.textContent('.tu-projet-nom'), 'Marketing');
+    await p.click('.tu-projet');
+    await p.locator('.tu-menu-item', { hasText: 'Portefeuille' }).click();
+    await p.waitForSelector('.tu-porte');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.tu-tableau');
+    await p.context().close();
+  });
+
   await essai('mon travail : deux projets, mes tâches ouvertes par échéance, une tâche ouvre son projet sur sa fiche, Échap revient ; grisé sans personne reconnue', async () => {
     const p = await page();
     await p.evaluate(async () => {

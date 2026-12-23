@@ -2,6 +2,7 @@
 import { jourDepuisGrist, maxIso, minIso } from './dates.js';
 import { baseType } from './colonnes.js';
 import { normaliser } from './texte.js';
+import { sensDe } from './type-ligne.js';
 
 const TERMINE = /^(termine|terminee|fini|finie|fait|faite|done|complete|completed|closed|clos|cloture|cloturee|livre|livree|archive|archivee|resolu|resolue)$/;
 export const estTermine = statut => TERMINE.test(normaliser(statut));
@@ -45,6 +46,7 @@ export function construire(rows, ctx) {
       responsables: personnes(valeur(row, 'responsable'), col('responsable'), refs),
       debut, fin, incoherente,
       debutEff: incoherente ? fin : debut ?? fin, finEff: incoherente ? fin : fin ?? debut,
+      type: texteDe(valeur(row, 'type')), sens: sensDe(texteDe(valeur(row, 'type'))),
       priorite: texteDe(valeur(row, 'priorite')), etiquettes: listeDe(valeur(row, 'etiquettes')).map(String),
       parentId: parent && parent > 0 && parent !== row.id ? parent : null,
       groupe: groupeDe(valeur(row, 'groupe'), col('groupe'), refs),
@@ -56,7 +58,9 @@ export function construire(rows, ctx) {
   });
   const parId = new Map(taches.map(t => [t.id, t]));
   for (const t of taches) {
-    t.jalon = Boolean(t.debutEff) && t.debutEff === t.finEff && (!t.debut || !t.fin || t.debut === t.fin);
+    // Une ligne de type « jalon » tient sur un jour : celui de son échéance.
+    if (t.sens === 'jalon' && t.finEff) t.debutEff = t.finEff;
+    t.jalon = Boolean(t.debutEff) && t.debutEff === t.finEff && (t.sens === 'jalon' || !t.debut || !t.fin || t.debut === t.fin);
     t.enRetard = Boolean(t.fin) && !t.termine && t.fin < aujourdhui;
     t.bloqueePar = t.predecesseurs.filter(id => parId.has(id) && !parId.get(id).termine);
     if (t.parentId && !parId.has(t.parentId)) t.parentId = null;

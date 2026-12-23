@@ -2,7 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
-import { pastille, avatars, puce, repereSuivi } from './pastille.js';
+import { pastille, avatars, puce, repereSuivi, repereType } from './pastille.js';
 import { couleurTache } from './couleurs.js';
 import { colonnesKanban } from '../core/vue.js';
 import { planDeplacement } from '../core/rang.js';
@@ -19,7 +19,7 @@ function carte(app, tache, actions) {
   const prio = app.mapping.priorite && tache.priorite ? h('span', { class: `tu-prio est-rang-${Math.min(3, Math.max(0, app.choix('priorite').findIndex(x => x.valeur === tache.priorite)))}` }, h('span', { class: 'tu-prio-point', 'aria-hidden': 'true' }), tache.priorite) : null;
   const meta = [
     tache.fin ? h('span', { class: `tu-carte-date${tache.enRetard ? ' est-retard' : ''}` }, etiquette(tache.fin, I18n.language), tache.enRetard ? ` · ${t('statut.retard')}` : '') : null,
-    prio, enfants ? h('span', { class: 'tu-sous' }, `${app.arbre.enfants.get(tache.id).filter(x => x.termine).length}/${enfants}`) : null,
+    repereType(tache, { texte: true }), prio, enfants ? h('span', { class: 'tu-sous' }, `${app.arbre.enfants.get(tache.id).filter(x => x.termine).length}/${enfants}`) : null,
     tache.bloqueePar.length ? h('span', { class: 'tu-bloquee', title: t('champ.bloquee') }, icone('cadenas', 12)) : null,
     ...tache.etiquettes.slice(0, 2).map(puce)];
   return h('article', {

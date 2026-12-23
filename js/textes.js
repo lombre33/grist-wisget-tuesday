@@ -21,6 +21,7 @@ export const TEXTES = {
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
   'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.responsableCourt': { fr: 'Resp.', en: 'Owner' }, 'champ.echeanceRetard': { fr: 'Échéance : en retard', en: 'Due date: overdue' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
+  'role.type': { fr: 'Type', en: 'Type' },
   'role.debut': { fr: 'Début', en: 'Start' }, 'role.echeance': { fr: 'Échéance', en: 'Due date' }, 'role.priorite': { fr: 'Priorité', en: 'Priority' }, 'role.etiquettes': { fr: 'Étiquettes', en: 'Labels' },
   'role.parent': { fr: 'Tâche parente', en: 'Parent task' }, 'role.groupe': { fr: 'Groupe', en: 'Group' }, 'role.avancement': { fr: 'Avancement', en: 'Progress' }, 'role.ordre': { fr: 'Ordre', en: 'Order' },
   'role.description': { fr: 'Description', en: 'Description' }, 'role.aucun': { fr: 'Aucun', en: 'None' }, 'role.manuel': { fr: 'Manuel', en: 'Manual' },
@@ -31,6 +32,7 @@ export const TEXTES = {
   'colorier.statut': { fr: 'Statut', en: 'Status' }, 'colorier.priorite': { fr: 'Priorité', en: 'Priority' }, 'colorier.groupe': { fr: 'Groupe', en: 'Group' }, 'colorier.responsable': { fr: 'Responsable', en: 'Owner' },
 
   'filtre.mes': { fr: 'Mes tâches', en: 'My tasks' }, 'filtre.mesRaison': { fr: 'Dites qui vous êtes dans le menu du projet.', en: 'Say who you are in the project menu.' }, 'filtre.jeSuis': { fr: 'Qui êtes-vous ?', en: 'Who are you?' },
+  'filtre.types': { fr: 'Types', en: 'Types' },
   'filtre.retard': { fr: 'En retard', en: 'Overdue' }, 'filtre.statuts': { fr: 'Statuts', en: 'Statuses' }, 'filtre.responsables': { fr: 'Responsables', en: 'Owners' }, 'filtre.priorites': { fr: 'Priorités', en: 'Priorities' },
   'filtre.effacer': { fr: 'Effacer les filtres', en: 'Clear filters' }, 'filtre.retirer': { fr: 'Retirer ce filtre', en: 'Remove this filter' }, 'filtre.actifs': { fr: 'Filtres actifs', en: 'Active filters' },
 
@@ -57,6 +59,13 @@ export const TEXTES = {
   'voir.indisponible': { fr: 'Disponible dans Grist seulement.', en: 'Available inside Grist only.' }, 'voir.echec': { fr: 'Grist n\'a pas pu placer son curseur sur cette ligne.', en: 'Grist could not move its cursor to this row.' },
   'champ.bloquee': { fr: 'Bloquée', en: 'Blocked' }, 'dep.conflit': { fr: 'Cette tâche commence avant la fin d\'un de ses prédécesseurs.', en: 'This task starts before one of its predecessors ends.' }, 'msg.predecesseurs': { fr: 'Prédécesseurs changés', en: 'Predecessors changed' }, 'champ.bloqueePar': { fr: 'Bloquée par : {noms}', en: 'Blocked by: {noms}' },
 
+  'portefeuille.menu': { fr: 'Portefeuille', en: 'Portfolio' }, 'portefeuille.titre': { fr: 'Portefeuille', en: 'Portfolio' },
+  'portefeuille.resume': { fr: 'Projets : {n} · tâches ouvertes : {ouvertes} · en retard : {retard}', en: 'Projects: {n} · open tasks: {ouvertes} · overdue: {retard}' },
+  'portefeuille.projet': { fr: 'Projet', en: 'Project' }, 'portefeuille.ouvertes': { fr: 'Ouvertes', en: 'Open' }, 'portefeuille.faites': { fr: 'Terminées', en: 'Done' }, 'portefeuille.retard': { fr: 'En retard', en: 'Overdue' },
+  'portefeuille.bloquees': { fr: 'Bloquées', en: 'Blocked' }, 'portefeuille.prochaine': { fr: 'Prochaine échéance', en: 'Next due' },
+  'portefeuille.illisibles': { fr: 'Non lus (table absente ou illisible) : {liste}', en: 'Not read (table missing or unreadable): {liste}' },
+  'route.menu': { fr: 'Feuille de route', en: 'Roadmap' }, 'route.titre': { fr: 'Feuille de route', en: 'Roadmap' }, 'route.projet': { fr: 'Tout le projet', en: 'Whole project' }, 'route.sansGroupe': { fr: 'Sans groupe', en: 'No group' },
+  'route.sansDate': { fr: 'Sans date', en: 'No date' }, 'route.faites': { fr: 'Tâches terminées sur le total', en: 'Tasks done out of total' }, 'route.aucunJalon': { fr: 'Aucun jalon.', en: 'No milestone.' }, 'route.atteint': { fr: 'Atteint', en: 'Reached' },
   'travail.menu': { fr: 'Mon travail', en: 'My work' }, 'travail.titre': { fr: 'Mon travail', en: 'My work' }, 'travail.retour': { fr: 'Projet', en: 'Project' }, 'travail.retourTitre': { fr: 'Revenir au projet (Échap)', en: 'Back to the project (Esc)' },
   'travail.aucunProjet': { fr: 'Aucun projet à lire : reliez d\'abord une table de tâches, ou gardez le projet pour l\'équipe.', en: 'No project to read: link a task table first, or keep the project for the team.' },
   'travail.lecture': { fr: 'Lecture de vos projets…', en: 'Reading your projects…' }, 'travail.resume': { fr: '{n} tâches ouvertes vous sont confiées.', en: '{n} open tasks are assigned to you.' },
@@ -112,6 +121,7 @@ export const TEXTES = {
 
   'vide.taches': { fr: 'Aucune tâche pour l\'instant.', en: 'No tasks yet.' }, 'vide.filtres': { fr: 'Aucune tâche ne correspond.', en: 'No task matches.' },
 
+  'msg.type': { fr: 'Type changé', en: 'Type changed' },
   'msg.statut': { fr: 'Statut changé', en: 'Status changed' }, 'msg.responsable': { fr: 'Responsable changé', en: 'Owner changed' }, 'msg.priorite': { fr: 'Priorité changée', en: 'Priority changed' }, 'msg.date': { fr: 'Date changée', en: 'Date changed' },
   'msg.parent': { fr: 'Tâche parente changée', en: 'Parent task changed' }, 'msg.etiquettes': { fr: 'Étiquettes changées', en: 'Labels changed' }, 'msg.titre': { fr: 'Titre changé', en: 'Title changed' }, 'msg.description': { fr: 'Description changée', en: 'Description changed' },
   'msg.champ': { fr: 'Champ changé', en: 'Field changed' }, 'msg.terminee': { fr: 'Tâche terminée', en: 'Task done' }, 'msg.rouverte': { fr: 'Tâche rouverte', en: 'Task reopened' },
