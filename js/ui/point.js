@@ -26,7 +26,7 @@ export function texteDuPoint(app) {
 
 function rubrique(cle, taches, libelle, actions) {
   return h('section', { class: 'tu-synth-bloc tu-point-bloc', dataset: { rubrique: cle } },
-    h('h3', null, libelle, h('span', { class: 'tu-groupe-compte' }, String(taches.length))),
+    h('h3', { class: 'gf-section-title' }, libelle, h('span', { class: 'tu-groupe-compte' }, String(taches.length))),
     taches.length ? h('ul', { class: 'tu-travail-liste' }, taches.map(x => h('li', null, h('button', { type: 'button', class: 'tu-travail-tache', dataset: { id: String(x.id) }, on: { click: () => actions.ouvrirTacheDuPoint(x.id) } },
       h('span', { class: 'tu-travail-titre' }, libelleTache(x)), x.statut ? h('span', { class: 'tu-travail-projet' }, x.statut) : null,
       x.fin ? h('span', { class: `tu-travail-date${cle === 'enRetard' ? ' est-retard' : ''}` }, quand(x)) : null, avatars(x.responsables, 2))))) : h('p', { class: 'tu-vide' }, t('point.rien')));
@@ -41,7 +41,7 @@ export function vuePoint(app, actions) {
       h('p', { class: 'tu-travail-resume', dataset: { chiffres: 'oui' } }, libelles.chiffres)),
     h('div', { class: 'tu-point-actions' },
       h('label', { class: 'tu-point-depuis' }, t('point.depuis'), h('input', { type: 'date', class: 'tu-champ', value: p.depuis, max: app.aujourdhui, dataset: { geste: 'point-depuis' }, on: { change: e => app.poserDepuisPoint(e.target.value) } })),
-      h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'point-copier' }, on: { click: () => actions.copierPoint() } }, icone('lien', 14), t('point.copier')),
-      h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'point-imprimer' }, on: { click: () => actions.imprimerPoint() } }, icone('tableau', 14), t('point.imprimer'))),
+      h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'point-copier' }, on: { click: () => actions.copierPoint() } }, icone('lien', 14), t('point.copier')),
+      h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'point-imprimer' }, on: { click: () => actions.imprimerPoint() } }, icone('tableau', 14), t('point.imprimer'))),
     RUBRIQUES.map(cle => rubrique(cle, p[cle], libelles[cle], actions)));
 }

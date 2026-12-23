@@ -55,7 +55,7 @@ function sousTaches(app, tache, actions) {
   const liste = app.arbre.enfants.get(tache.id) ?? [];
   const ajout = app.lectureSeule ? null : h('input', { class: 'tu-ajout-champ', type: 'text', placeholder: t('champ.ajouterSous'), 'aria-label': t('champ.ajouterSous'), autocomplete: 'off', dataset: { ajout: `sous:${tache.id}` } });
   if (ajout) lierAjout(ajout, { app, actions, cle: `sous:${tache.id}`, valeurs: () => ({ parent: tache.id }) });
-  return h('section', { class: 'tu-fiche-section' }, h('h3', null, t('champ.sousTachesTitre'), h('span', { class: 'tu-groupe-compte' }, String(liste.length))),
+  return h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('champ.sousTachesTitre'), h('span', { class: 'tu-groupe-compte' }, String(liste.length))),
     liste.map(s => h('div', { class: 'tu-fiche-sous', dataset: { id: s.id } }, caseTermine(app, s), h('button', { type: 'button', class: `tu-lien${s.termine ? ' est-termine' : ''}`, on: { click: () => actions.ouvrirFiche(s.id) } }, s.titre || t('champ.sansTitre')), s.fin ? h('span', { class: 'tu-vide' }, etiquette(s.fin, I18n.language)) : null)), ajout);
 }
 
@@ -79,13 +79,13 @@ function autresChamps(app, tache) {
   const reliees = new Set(Object.values(app.mapping).filter(Boolean));
   const autres = app.colonnes.filter(c => !reliees.has(c.id) && !['Attachments'].includes(baseType(c.type)));
   if (!autres.length) return null;
-  return h('section', { class: 'tu-fiche-section' }, h('h3', null, t('champ.autres')), autres.map(c => champ(c.libelle, editeurBrut(app, tache, c), `autre:${c.id}`)));
+  return h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('champ.autres')), autres.map(c => champ(c.libelle, editeurBrut(app, tache, c), `autre:${c.id}`)));
 }
 
 // Fichiers liés : chaque lien se voit toujours ; « Ouvrir » et « Lier un fichier » sont grisés avec leur raison quand Tuesday est seul, en lecture seule, ou quand le fichier est introuvable.
 function fichiersLies(app, tache, actions) {
   const L = app.liens;
-  const bouton = (geste, libelle, raison, clic, lien = null) => h('button', { type: 'button', class: 'tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : null, dataset: { geste, ...(lien ? { lien: String(lien.id) } : {}) },
+  const bouton = (geste, libelle, raison, clic, lien = null) => h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : null, dataset: { geste, ...(lien ? { lien: String(lien.id) } : {}) },
     on: { click: () => (raison ? app.notifier({ texte: t(raison), type: 'info' }) : clic()) } }, libelle);
   const liste = L.de(tache.id).map(lien => {
     const perdu = L.estIntrouvable(lien);
@@ -94,7 +94,7 @@ function fichiersLies(app, tache, actions) {
       bouton('lien-ouvrir', t('liens.ouvrir'), L.raison('ouvrir', lien), () => actions.ouvrirLien(lien), lien),
       bouton('lien-retirer', t('liens.retirer'), L.raison('retirer'), () => actions.retirerLien(lien.id), lien));
   });
-  return h('section', { class: 'tu-fiche-section' }, h('h3', null, t('liens.titre')),
+  return h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('liens.titre')),
     liste.length ? h('ul', { class: 'tu-liens' }, liste) : h('p', { class: 'tu-vide' }, t('liens.vide')),
     bouton('lier', t('liens.lier'), L.raison('lier'), () => actions.lierFichier(tache.id)));
 }
@@ -102,7 +102,7 @@ function fichiersLies(app, tache, actions) {
 function boutonDecaler(app, tache) {
   const raison = app.raisonDecaler(tache.id);
   const n = raison ? 0 : app.suivantesADecaler(tache.id).length;
-  return h('button', { type: 'button', class: `tu-btn${raison ? ' est-grise' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('dep.decalerAide'), dataset: { geste: 'decaler-suivantes' },
+  return h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('dep.decalerAide'), dataset: { geste: 'decaler-suivantes' },
     on: { click: () => app.decalerSuivantes(tache.id, t('msg.decalees')) } }, icone('droite', 14), t('dep.decaler', { n }));
 }
 
@@ -115,9 +115,9 @@ export function vueFiche(app, actions) {
     h('header', { class: 'tu-fiche-tete' },
       caseTermine(app, tache),
       saisie(app, tache.titre, v => app.modifier(tache.id, { titre: v }, t('msg.titre')), { cle: 'fiche:titre', etiquetteAria: t('role.titre'), placeholder: t('champ.sansTitre') }),
-      h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-disabled': app.raisonVoirDansGrist ? 'true' : null, 'aria-label': t('voir.bouton'), title: app.raisonVoirDansGrist ? t(app.raisonVoirDansGrist) : `${t('voir.bouton')} · ${t('voir.aide')}`, dataset: { geste: 'voir-dans-grist' }, on: { click: () => app.voirDansGrist(tache.id) } }, icone('lien', 14)),
-      app.lectureSeule ? null : h('button', { type: 'button', class: 'tu-btn tu-btn-icone est-danger', 'aria-label': t('fiche.supprimerTache'), title: t('fiche.supprimerTache'), dataset: { geste: 'supprimer' }, on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille')),
-      h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), title: t('fiche.fermer'), on: { click: () => actions.fermerFiche() } }, icone('croix'))),
+      h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-btn-icone', 'aria-disabled': app.raisonVoirDansGrist ? 'true' : null, 'aria-label': t('voir.bouton'), title: app.raisonVoirDansGrist ? t(app.raisonVoirDansGrist) : `${t('voir.bouton')} · ${t('voir.aide')}`, dataset: { geste: 'voir-dans-grist' }, on: { click: () => app.voirDansGrist(tache.id) } }, icone('lien', 14)),
+      app.lectureSeule ? null : h('button', { type: 'button', class: 'gf-btn gf-btn-danger tu-btn tu-btn-icone', 'aria-label': t('fiche.supprimerTache'), title: t('fiche.supprimerTache'), dataset: { geste: 'supprimer' }, on: { click: () => actions.supprimer(tache.id) } }, icone('corbeille')),
+      h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), title: t('fiche.fermer'), on: { click: () => actions.fermerFiche() } }, icone('croix'))),
     h('div', { class: 'tu-fiche-corps', dataset: { defile: 'fiche' } },
       m.statut ? champ(t('role.statut'), celluleStatut(app, tache), 'statut') : null,
       m.responsable ? champ(t('role.responsable'), celluleResponsables(app, tache), 'responsable') : null,
@@ -132,7 +132,7 @@ export function vueFiche(app, actions) {
       m.predecesseurs ? champ(t('champ.suivantes'), boutonDecaler(app, tache), 'suivantes') : null,
       bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
       m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
-      m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', null, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
+      m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
       m.parent ? sousTaches(app, tache, actions) : null,
       fichiersLies(app, tache, actions),
       sectionCommentaires(app, actions, tache),

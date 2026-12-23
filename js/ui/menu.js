@@ -27,10 +27,10 @@ function placer(el, ancre) {
 
 function ligne(item, choisir) {
   if (item.separateur) return h('div', { class: 'tu-menu-sep', role: 'separator' });
-  if (item.titre) return h('div', { class: 'tu-menu-titre' }, item.titre);
+  if (item.titre) return h('div', { class: 'tu-menu-titre gf-section-title' }, item.titre);
   const role = item.coche !== undefined ? 'menuitemcheckbox' : 'menuitem';
   return h('button', {
-    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}`, role, tabindex: '-1', dataset: typeof item.valeur === 'string' ? { valeur: item.valeur } : {},
+    type: 'button', class: `tu-menu-item${item.actif ? ' est-actif' : ''}${item.danger ? ' est-danger' : ''}${item.grise ? ' gf-greyed' : ''}`, role, tabindex: '-1', dataset: typeof item.valeur === 'string' ? { valeur: item.valeur } : {},
     'aria-checked': item.coche === undefined ? null : String(Boolean(item.coche)), 'aria-disabled': item.grise ? 'true' : null, title: item.raison ?? null,
     on: { click: () => (item.grise ? null : choisir(item)) },
   },

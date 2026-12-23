@@ -18,7 +18,6 @@
 .tu-mep-cartes { display: grid; gap: 8px; }
 .tu-mep-carte { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; display: grid; gap: 6px; background: var(--surface); }
 .tu-mep-carte.est-actif { border-color: var(--accent); background: var(--accent-soft); }
-.tu-mep-carte.est-grise { opacity: .6; }
 .tu-mep-radio { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .tu-mep-radio input { accent-color: var(--accent-solid); margin: 0; }
 .tu-mep-case { display: flex; align-items: center; gap: 8px; }

@@ -11,11 +11,11 @@ import { menuFiltres } from './filtres.js';
 const t = (cle, vars) => I18n.t(cle, vars);
 
 function onglets(app) {
-  return h('div', { class: 'tu-seg', role: 'tablist', 'aria-label': t('barre.vues') }, VUES.map(vue => {
+  return h('div', { class: 'gf-tabs tu-vues', role: 'tablist', 'aria-label': t('barre.vues') }, VUES.map(vue => {
     const raison = raisonGrise(vue, app.mapping);
     const actif = app.reglages.vue === vue;
     return h('button', {
-      type: 'button', role: 'tab', class: `tu-onglet${actif ? ' est-actif' : ''}${raison ? ' est-grise' : ''}`, 'aria-selected': String(actif), 'aria-disabled': raison ? 'true' : null,
+      type: 'button', role: 'tab', class: `gf-tab tu-onglet${actif ? ' est-actif' : ''}`, 'aria-selected': String(actif), 'aria-disabled': raison ? 'true' : null,
       title: raison ? t(raison) : t(`vue.${vue}`), dataset: { vue },
       on: { click: () => (raison ? app.notifier({ cle: raison, type: 'info' }) : app.regler({ vue })) },
     }, icone(vue), h('span', { class: 'tu-onglet-texte' }, t(`vue.${vue}`)));
@@ -24,13 +24,13 @@ function onglets(app) {
 
 function boutonProjet(app, actions) {
   const nom = app.estApercu ? t('mep.apercu') : app.projet?.nom || app.source;
-  return h('button', { type: 'button', class: 'tu-btn tu-projet', 'aria-haspopup': 'menu', title: t('barre.projet'), on: { click: e => actions.menuProjet(e.currentTarget) } },
+  return h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-projet', 'aria-haspopup': 'menu', title: t('barre.projet'), on: { click: e => actions.menuProjet(e.currentTarget) } },
     h('span', { class: 'tu-projet-nom' }, nom), icone('bas', 14));
 }
 
 function boutonFiltres(app) {
   const n = ['statuts', 'responsables', 'priorites', 'types'].reduce((s, k) => s + app.reglages.filtres[k].length, 0) + (app.reglages.filtres.retard ? 1 : 0) + (app.reglages.filtres.mesTaches ? 1 : 0);
-  return h('button', { type: 'button', class: `tu-btn${n ? ' est-actif' : ''}`, 'aria-haspopup': 'menu', title: t('barre.filtres'), on: { click: e => menuFiltres(e.currentTarget, app) } },
+  return h('button', { type: 'button', class: `gf-btn gf-btn-quiet tu-btn${n ? ' est-actif' : ''}`, 'aria-haspopup': 'menu', title: t('barre.filtres'), on: { click: e => menuFiltres(e.currentTarget, app) } },
     icone('filtre'), h('span', { class: 'tu-btn-texte' }, t('barre.filtres')), n ? h('span', { class: 'tu-compte' }, String(n)) : null);
 }
 
@@ -46,13 +46,13 @@ function itemsAffichage(app) {
 }
 
 function boutonAffichage(app) {
-  return h('button', { type: 'button', class: 'tu-btn', 'aria-haspopup': 'menu', title: t('barre.affichage'), on: { click: e => ouvrirMenu(e.currentTarget, () => itemsAffichage(app), it => it.valeur && app.regler({ [it.valeur[0]]: it.valeur[1] }), { gardeOuvert: true, etiquette: t('barre.affichage') }) } },
+  return h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn', 'aria-haspopup': 'menu', title: t('barre.affichage'), on: { click: e => ouvrirMenu(e.currentTarget, () => itemsAffichage(app), it => it.valeur && app.regler({ [it.valeur[0]]: it.valeur[1] }), { gardeOuvert: true, etiquette: t('barre.affichage') }) } },
     icone('reglages'), h('span', { class: 'tu-btn-texte' }, t('barre.affichage')));
 }
 
 function annulerRetablir(app) {
-  const bouton = (nom, ok, titre, fn) => h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-disabled': ok ? null : 'true', title: titre, 'aria-label': titre, dataset: { geste: nom }, on: { click: () => (ok ? fn() : null) } }, icone(nom));
-  return h('div', { class: 'tu-seg tu-annuler' },
+  const bouton = (nom, ok, titre, fn) => h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-btn-icone', 'aria-disabled': ok ? null : 'true', title: titre, 'aria-label': titre, dataset: { geste: nom }, on: { click: () => (ok ? fn() : null) } }, icone(nom));
+  return h('div', { class: 'tu-annuler' },
     bouton('annuler', app.historique.peutAnnuler, `${t('barre.annuler')} (Ctrl+Z)${app.historique.libelleAnnuler ? ` : ${app.historique.libelleAnnuler}` : ''}`, () => app.annuler()),
     bouton('retablir', app.historique.peutRetablir, `${t('barre.retablir')} (Ctrl+Y)`, () => app.retablir()));
 }
@@ -69,7 +69,7 @@ const LOGO = new URL('../../img/grist-factory-logo.jpg?v=1', import.meta.url).hr
 // En haut à droite, la roue des Réglages puis le logo de Grist Factory, discret (charte : rond de 20 px, opacité .85) ; le logo n'est pas un bouton.
 export function roueEtLogo(actions) {
   return [
-    h('button', { type: 'button', class: 'tu-btn tu-btn-icone tu-roue', 'aria-haspopup': 'menu', 'aria-label': t('reglages.titre'), title: t('reglages.titre'), dataset: { geste: 'reglages' }, on: { click: e => actions.menuReglages(e.currentTarget) } }, icone('roue')),
+    h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn tu-btn-icone tu-roue', 'aria-haspopup': 'menu', 'aria-label': t('reglages.titre'), title: t('reglages.titre'), dataset: { geste: 'reglages' }, on: { click: e => actions.menuReglages(e.currentTarget) } }, icone('roue')),
     h('img', { class: 'tu-logo', src: LOGO, alt: t('reglages.logo'), width: 20, height: 20 }),
   ];
 }
@@ -79,7 +79,7 @@ export function construireBarre(app, actions) {
   return h('header', { class: 'tu-barre' },
     boutonProjet(app, actions), onglets(app), h('span', { class: 'tu-espace' }),
     recherche(app), boutonFiltres(app), boutonAffichage(app), annulerRetablir(app),
-    h('button', { type: 'button', class: 'tu-btn tu-btn-principal', 'aria-disabled': ecriture ? 'true' : null, title: ecriture ? t('refus.lectureSeule') : t('barre.nouvelle'), dataset: { geste: 'nouvelle' }, on: { click: () => actions.nouvelleTache() } },
+    h('button', { type: 'button', class: 'gf-btn gf-btn-primary tu-btn tu-btn-principal', 'aria-disabled': ecriture ? 'true' : null, title: ecriture ? t('refus.lectureSeule') : t('barre.nouvelle'), dataset: { geste: 'nouvelle' }, on: { click: () => actions.nouvelleTache() } },
       icone('plus'), h('span', { class: 'tu-btn-texte' }, t('barre.nouvelle'))),
     ...roueEtLogo(actions));
 }

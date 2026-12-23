@@ -37,13 +37,33 @@ export function texteMessage(m) {
   return m.libelle ? t(m.cle, { libelle: m.libelle }) : base;
 }
 
+// Le grisé commun du kit (composants.css) sur tout contrôle indisponible. Les cellules d'une tâche restent des données lisibles : leur raison vient au survol et au clic.
+function griser(racine) {
+  racine.querySelectorAll('[aria-disabled="true"]:not(.tu-pastille):not(.tu-cellule-bouton)').forEach(el => el.classList.add('gf-greyed'));
+}
+
+// Une confirmation qui détruit : « Supprimer » n'est jamais un bleu plein, « Annuler » reste à droite (classe posée le temps de la fenêtre, css/app.css).
+async function confirmerSuppression(options) {
+  document.documentElement.classList.add('tu-suppression');
+  try { return await Dialogs.confirm({ ...options, danger: true }); } finally { document.documentElement.classList.remove('tu-suppression'); }
+}
+
+// La vue ouverte dit son nom quand la barre a la place (panneau de 700 px : « Tableau » oui, « Chronologie » non) ; sinon son icône et son infobulle suffisent.
+function nommerOnglet(racine) {
+  const actif = racine.querySelector('.tu-onglet.est-actif');
+  if (!actif) return;
+  actif.classList.add('est-nomme');
+  const barre = actif.closest('.tu-barre'), projet = barre.querySelector('.tu-projet-nom');
+  if (barre.scrollWidth > barre.clientWidth || (projet && projet.scrollWidth > projet.clientWidth)) actif.classList.remove('est-nomme');
+}
+
 function toast(app) {
   const m = app.message;
   if (!m) return null;
   return h('div', { class: `tu-etat est-${m.type}`, role: m.type === 'erreur' ? 'alert' : 'status', dataset: { message: m.id } },
     h('span', { class: 'tu-etat-texte' }, texteMessage(m), m.detail && m.type === 'erreur' ? h('small', null, ` (${m.detail})`) : null),
-    m.annulable && app.historique.peutAnnuler ? h('button', { type: 'button', class: 'tu-btn tu-etat-annuler', dataset: { geste: 'annuler-toast' }, on: { click: () => app.annuler() } }, t('barre.annuler')) : null,
-    h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), on: { click: () => { app.message = null; app.emettre('message'); } } }, icone('croix', 14)));
+    m.annulable && app.historique.peutAnnuler ? h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn tu-etat-annuler', dataset: { geste: 'annuler-toast' }, on: { click: () => app.annuler() } }, t('barre.annuler')) : null,
+    h('button', { type: 'button', class: 'gf-btn gf-btn-sm gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('fiche.fermer'), on: { click: () => { app.message = null; app.emettre('message'); } } }, icone('croix', 14)));
 }
 
 function corps(app, actions) {
@@ -111,16 +131,16 @@ export function monter(racine, app) {
   function imprimerPoint() {
     try { window.print(); } catch (e) { app.notifier({ cle: 'point.imprimerEchec', type: 'info' }); }
   }
-  function boutonImprimer() { return h('button', { type: 'button', class: 'tu-btn tu-point-actions', dataset: { geste: 'route-imprimer' }, on: { click: imprimerPoint } }, t('point.imprimer')); }
+  function boutonImprimer() { return h('button', { type: 'button', class: 'gf-btn tu-btn tu-point-actions', dataset: { geste: 'route-imprimer' }, on: { click: imprimerPoint } }, t('point.imprimer')); }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }
   function retirerLien(id) { return app.liens.retirer(id, t('msg.delie')); }
   async function supprimer(id) {
     const tache = app.tache(id);
-    const ok = await Dialogs.confirm({ title: t('fiche.supprimerTitre', { nom: tache?.titre || t('champ.sansTitre') }), message: t('fiche.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
+    const ok = await confirmerSuppression({ title: t('fiche.supprimerTitre', { nom: tache?.titre || t('champ.sansTitre') }), message: t('fiche.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimer(id, t('msg.supprimee'));
   }
   async function supprimerLot(ids) {
-    const ok = await Dialogs.confirm({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
+    const ok = await confirmerSuppression({ title: t('lot.supprimerTitre', { n: ids.length }), message: t('lot.supprimerMessage'), confirmLabel: t('fiche.supprimer'), danger: true });
     if (ok) await app.supprimerLot(ids, t('msg.lotSupprime', { n: ids.length }));
   }
   // Un tableur collé : l'aperçu dit combien de tâches naissent (et ce qui est laissé de côté), puis une seule demande.
@@ -174,15 +194,18 @@ export function monter(racine, app) {
       : app.ecran === 'point' ? [barreTravail(app, actions, roueEtLogo(actions), { titre: t('point.titre'), pictogramme: 'synthese' }), h('main', { class: 'tu-vue', dataset: { vue: 'point' } }, vuePoint(app, actions)), toast(app)] : [construireBarre(app, actions), etiquettesFiltres(app), barreLot(app, actions), bandeauMiseEnPlace(app), bandeauGarder(app, actions), corps(app, actions), vueFiche(app, actions), toast(app)];
     app.rendant = true; // les champs retirés d'ici n'ont pas été quittés par la personne (leur `blur` n'est pas une sortie : ui/ajout.js)
     racine.replaceChildren(...enfants.filter(Boolean));
+    griser(racine);
     racine.dataset.vue = app.reglages.vue;
     racine.classList.toggle('a-fiche', app.selection !== null && Boolean(app.tache(app.selection)));
     const pending = focusPending; focusPending = null;
+    nommerOnglet(racine);
     rendreEtat(racine, etat, pending);
     app.rendant = false;
     if (app.reglages.vue === 'chronologie' && app.chronoVu !== app.reglages.zoom) { app.chronoVu = app.reglages.zoom; actions.versAujourdhui(); }
     else if (app.reglages.vue !== 'chronologie') app.chronoVu = null;
     if (pending === 'fiche:titre') racine.querySelector('[data-focus="fiche:titre"]')?.select?.();
   }
+  window.addEventListener('resize', () => nommerOnglet(racine));
   function planifier() {
     if (planifie) return;
     planifie = true;

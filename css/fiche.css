@@ -5,14 +5,13 @@
 @container (min-width: 900px) { .tu-app.a-fiche .tu-vue { margin-right: 340px; } .tu-fiche { box-shadow: none; } }
 .tu-fiche-tete { flex: none; display: flex; align-items: center; gap: 4px; padding: 5px 8px 5px 10px; border-bottom: 1px solid var(--border); }
 .tu-fiche-tete .tu-saisie { font-weight: 700; font-size: 14px; border-color: transparent; flex: 1; min-width: 0; margin-left: 4px; }
-.tu-fiche-tete .tu-btn[aria-disabled="true"] { cursor: not-allowed; }
 .tu-fiche-corps { flex: 1; min-height: 0; overflow: auto; padding: 6px 12px 12px; display: grid; gap: 2px; align-content: start; }
 .tu-champ { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 28px; }
 .tu-champ-libelle { color: var(--text-muted); font-size: 12px; }
 .tu-champ-valeur { min-width: 0; }
 .tu-lecture { color: var(--text); overflow-wrap: anywhere; }
 .tu-fiche-section { display: grid; gap: 4px; margin-top: 8px; }
-.tu-fiche-section h3 { margin: 0; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; display: flex; align-items: center; }
+.tu-fiche-section h3 { display: flex; align-items: center; }
 .tu-fiche-sous { display: flex; align-items: center; gap: 8px; }
 
 .tu-demarrage { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: start center; padding: 18px 14px; }
@@ -36,12 +35,10 @@
 
 .tu-bandeau { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--accent-soft); border-bottom: 1px solid var(--accent-soft-border); color: var(--accent-ink); flex-wrap: wrap; }
 .tu-bandeau-texte { flex: 1; min-width: 160px; }
-.tu-bandeau .tu-btn { height: 26px; }
 .tu-liens { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .tu-lien { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tu-lien-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tu-lien.est-introuvable .tu-lien-nom { color: var(--text-muted); text-decoration: line-through; }
-.tu-fiche-section .tu-btn[aria-disabled="true"] { cursor: not-allowed; }
 
 /* ---------- Commentaires ---------- */
 .tu-commentaires { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

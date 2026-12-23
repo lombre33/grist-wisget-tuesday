@@ -10,7 +10,7 @@ button.tu-tuile:hover { border-color: var(--border-strong); }
 .tu-tuile-nom { font-size: 12px; color: var(--text-muted); }
 .tu-tuile-sous { font-size: 11px; color: var(--text-muted); }
 .tu-synth-bloc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 10px); padding: 10px 12px; display: grid; gap: 8px; }
-.tu-synth-bloc h3 { margin: 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tu-synth-bloc h3 { display: flex; align-items: center; gap: 6px; }
 .tu-synth-pile { display: flex; height: 14px; border-radius: var(--radius-pill, 999px); overflow: hidden; background: var(--surface-sunken); }
 .tu-synth-seg { flex: var(--n) 1 0; min-width: 4px; background: var(--c-fond, var(--border-strong)); }
 .tu-synth-seg + .tu-synth-seg { border-left: 2px solid var(--surface); }
@@ -46,7 +46,6 @@ button.tu-tuile:hover { border-color: var(--border-strong); }
 .tu-charge-case.est-vide { background: transparent; cursor: default; }
 .tu-charge-case.est-sans { background: var(--surface-sunken); border: 1px dashed var(--border-strong); }
 button.tu-charge-case:hover { border-color: var(--accent); }
-.tu-charge-vide { padding: 18px; text-align: center; }
 
 /* Mon travail : mes tâches ouvertes dans tous les projets, par échéance. */
 .tu-barre-travail { gap: 8px; }

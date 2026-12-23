@@ -7,7 +7,7 @@
 .tu-colonne.est-repliee { width: 140px; }
 .tu-colonne-plus { background: transparent; border-style: dashed; padding: 8px; width: 150px; }
 .tu-colonne-tete { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 2px; gap: 6px; }
-.tu-colonne-repli { border: 0; background: transparent; padding: 0; min-width: 0; text-align: left; }
+.tu-colonne-repli { border: 0; background: transparent; padding: 0; min-width: 0; min-height: 24px; text-align: left; }
 .tu-colonne-corps { overflow: auto; padding: 4px 6px; display: grid; gap: 6px; min-height: 12px; }
 .tu-ajout-colonne { padding: 8px 10px; }
 .tu-carte { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c-fond, var(--border-strong)); border-radius: var(--radius-md, 8px); padding: 6px 8px; box-shadow: var(--shadow-card); cursor: pointer; display: grid; gap: 4px; }
@@ -32,7 +32,7 @@
 .tu-ch-label .tu-titre { overflow: hidden; text-overflow: ellipsis; }
 .tu-ch-label.est-contexte .tu-titre { color: var(--text-muted); }
 .tu-ch-coin { z-index: var(--z-l4); gap: 4px; padding: 0 6px; cursor: default; }
-.tu-ch-coin .tu-btn { padding: 0 6px; border-color: var(--border); font-size: 12px; }
+.tu-ch-coin .tu-btn { padding: 0 6px; }
 .tu-ch-piste { position: relative; flex: none; width: var(--total); }
 .tu-ch-niveau { position: relative; height: 22px; }
 .tu-ch-cel { position: absolute; left: var(--x); width: var(--l); top: 0; bottom: 0; padding: 0 6px; font-size: 11px; color: var(--text-muted); border-left: 1px solid var(--border); overflow: hidden; white-space: nowrap; line-height: 22px; }
@@ -44,7 +44,7 @@
 .tu-ch-ligne .tu-ch-piste { background-image: linear-gradient(to right, var(--border) 1px, transparent 1px); background-size: calc(var(--px) * 7px) 100%; }
 .tu-ch-groupe { position: sticky; left: 0; padding: 6px 10px; background: var(--bg); border-bottom: 1px solid var(--border); font-weight: 600; width: calc(var(--lab) + var(--total)); }
 .tu-ch-auj { position: absolute; top: 0; bottom: 0; left: calc(var(--lab) + var(--x)); width: 2px; background: var(--accent); z-index: var(--z-l1); pointer-events: none; }
-.tu-barre-tache { position: absolute; top: 5px; height: 20px; left: var(--x); width: var(--l); border-radius: var(--radius-xs, 6px); background: var(--c-fond, var(--accent-soft)); border: 1px solid var(--border-strong); color: color-mix(in srgb, var(--c-fond, var(--accent)) 22%, black); display: flex; align-items: center; padding: 0 6px; font-size: 11px; font-weight: 600; cursor: grab; overflow: hidden; touch-action: none; user-select: none; }
+.tu-barre-tache { position: absolute; top: 3px; height: 24px; left: var(--x); width: var(--l); border-radius: var(--radius-xs, 6px); background: var(--c-fond, var(--accent-soft)); border: 1px solid var(--border-strong); color: color-mix(in srgb, var(--c-fond, var(--accent)) 22%, black); display: flex; align-items: center; padding: 0 6px; font-size: 11px; font-weight: 600; cursor: grab; overflow: hidden; touch-action: none; user-select: none; }
 .tu-barre-tache:active { cursor: grabbing; }
 .tu-barre-tache.est-terminee { opacity: .65; }
 .tu-barre-tache.est-retard { border-color: var(--danger); }
@@ -58,7 +58,7 @@
 
 /* ---------- Calendrier ---------- */
 
-.tu-cal-indisponible { align-items: center; justify-content: center; padding: 18px; text-align: center; }
+.tu-cal-indisponible { align-items: center; justify-content: center; }
 
 /* ---------- Dépendances ---------- */
 .tu-ch-corps { position: relative; }

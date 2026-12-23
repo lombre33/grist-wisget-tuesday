@@ -1192,6 +1192,102 @@ async function essai(nom, fn) {
     await p.context().close();
   });
 
+  // ---- Audit de l'interface, lot 2 et consigne 022 de GFS : un seul jeu de composants (ceux du kit) ----
+  // Les boutons dont le fond est le bleu plein, parmi ceux qui se voient : un seul par écran.
+  const bleus = p => p.evaluate(() => {
+    const sonde = document.createElement('span'); sonde.style.setProperty('background-color', 'var(--accent-solid)'); document.body.append(sonde);
+    const bleu = getComputedStyle(sonde).backgroundColor; sonde.remove();
+    const fenetre = document.querySelector('#pp-dialog-modal'); const modale = fenetre?.getClientRects().length ? fenetre : null;
+    return [...(modale ?? document).querySelectorAll('button')].filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === bleu).map(e => e.textContent.trim() || e.getAttribute('aria-label') || e.className);
+  });
+
+  await essai('un seul bouton bleu plein par écran : le « + » de la barre ; les bandeaux, l\'écran vide et la fiche restent neutres', async () => {
+    const p = await page();
+    assert.equal((await bleus(p)).length, 1, `tableau : ${await bleus(p)}`);
+    await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche');
+    assert.equal((await bleus(p)).length, 1, `fiche : ${await bleus(p)}`);
+    await p.context().close();
+    const q = await page({ demo: 'vide', ouvrir: false });
+    await q.click('[data-geste="mep-plus-tard"]'); await q.waitForSelector('[data-bandeau="mise-en-place"]');
+    assert.equal((await bleus(q)).length, 1, `bandeau et écran vide : ${await bleus(q)}`);
+    await q.context().close();
+  });
+
+  await essai('supprimer : « Supprimer » en contour rouge puis « Annuler » à droite, aucun bleu plein dans la fenêtre', async () => {
+    for (const sombre of [false, true]) {
+      const p = await page({ sombre });
+      await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche');
+      await p.click('.tu-fiche-tete [data-geste="supprimer"]'); await p.waitForSelector('#pp-dialog-modal:not([hidden])');
+      assert.deepEqual(await bleus(p), []);
+      const [sup, ann] = [await p.locator('#pp-dialog-modal button:has-text("Supprimer")').boundingBox(), await p.locator('#pp-dialog-modal button:has-text("Annuler")').boundingBox()];
+      assert.ok(ann.x > sup.x, '« Annuler » est à droite');
+      await shot(p, `lot2-supprimer-${sombre ? 'sombre' : 'clair'}`);
+      await p.click('#pp-dialog-modal button:has-text("Annuler")'); await p.waitForSelector('#pp-dialog-modal', { state: 'hidden' });
+      assert.equal(await p.evaluate(() => document.documentElement.classList.contains('tu-suppression')), false, 'la classe ne reste pas');
+      await p.context().close();
+    }
+  });
+
+  await essai('un seul grisé : pointillé, sans transparence, partout où un contrôle n\'est pas disponible (barre, menu, fiche)', async () => {
+    const p = await page();
+    const releve = q => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).map(e => { const c = getComputedStyle(e); return { nom: e.textContent.trim() || e.getAttribute('aria-label'), bord: c.borderTopStyle, largeur: parseFloat(c.borderTopWidth), opacite: c.opacity, grise: e.classList.contains('gf-greyed') }; }), q);
+    const controle = (liste, ou) => { assert.ok(liste.length > 0, `${ou} : aucun contrôle grisé à vérifier`); for (const e of liste) assert.deepEqual([e.grise, e.bord, e.largeur > 0, e.opacite], [true, 'dashed', true, '1'], `${ou} : ${e.nom}`); };
+    controle(await releve('.tu-barre [aria-disabled="true"]'), 'barre'); // Rétablir : rien à rétablir
+    await p.evaluate(() => { window.__tuesday.port.lectureSeule = true; window.__tuesday.emettre(); });
+    await p.locator('.tu-ligne[data-id="3"]').focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.tu-fiche [aria-disabled="true"]');
+    controle(await releve('.tu-fiche button[aria-disabled="true"]:not(.tu-pastille):not(.tu-cellule-bouton):not(.tu-case)'), 'fiche en lecture seule');
+    assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.tu-fiche .tu-case[aria-disabled="true"]'), '::before').borderTopStyle), 'dashed', 'la case garde son dessin, en pointillé');
+    await p.context().close();
+  });
+
+  await essai('zones de clic de 24 px au moins ; la case de sélection répond sur toute sa cellule', async () => {
+    const p = await page();
+    const petits = await p.evaluate(() => [...document.querySelectorAll('.tu-tableau .tu-case, .tu-tableau .tu-twist, .tu-tableau button.tu-pastille, .tu-tableau .tu-cellule-bouton, .tu-barre button, .tu-tableau .tu-col-sel:has(.tu-coche)')]
+      .filter(e => e.getClientRects().length).map(e => ({ c: e.className, r: e.getBoundingClientRect() })).filter(({ r }) => r.height < 23.5 || r.width < 23.5).map(({ c, r }) => `${c} ${Math.round(r.width)}×${Math.round(r.height)}`));
+    assert.deepEqual(petits, []);
+    const cellule = await p.locator('.tu-ligne[data-id="3"] .tu-col-sel').boundingBox();
+    await p.mouse.click(cellule.x + 2, cellule.y + 2); // à côté de la case dessinée
+    assert.equal(await p.isChecked('.tu-ligne[data-id="3"] .tu-coche'), true);
+    assert.equal(await p.locator('.tu-fiche').count(), 0, 'le clic à côté de la case n\'ouvre pas la fiche');
+    await p.context().close();
+  });
+
+  await essai('écrans vides : icône, titre, phrase et bouton, au tableau, à la chronologie sans tâche et sous un filtre sans résultat', async () => {
+    const q = await page({ demo: 'vide', ouvrir: false });
+    await q.click('[data-geste="mep-plus-tard"]');
+    for (const vue of ['tableau', 'chronologie']) {
+      await q.click(`[data-vue="${vue}"]`); await q.waitForSelector(`.tu-vue[data-vue="${vue}"] .gf-empty`);
+      assert.equal(await q.locator('.gf-empty-icon svg').count(), 1, vue);
+      assert.equal(await q.textContent('.gf-empty-title'), 'Aucune tâche pour l\'instant.', vue);
+      assert.match(await q.textContent('.gf-empty-text'), /toutes les vues/, vue);
+      assert.equal(await q.locator('.gf-empty .gf-btn').count(), 1, vue);
+      await shot(q, `lot2-vide-${vue}`);
+    }
+    await q.context().close();
+    const p = await page({ locale: 'en-GB' });
+    await p.click('.tu-recherche'); await p.keyboard.type('zzzz introuvable');
+    await p.waitForSelector('.tu-tableau .gf-empty');
+    assert.equal(await p.textContent('.gf-empty-title'), 'No task matches.');
+    await p.click('.gf-empty .gf-btn'); await p.waitForSelector('.tu-ligne[data-id]');
+    await p.context().close();
+  });
+
+  await essai('la vue ouverte dit son nom quand la barre a la place, jamais au prix du nom du projet ni d\'un débordement', async () => {
+    const p = await page();
+    const lire = () => p.evaluate(() => { const b = document.querySelector('.tu-barre'); const a = b.querySelector('.tu-onglet.est-actif .tu-onglet-texte'); const n = b.querySelector('.tu-projet-nom');
+      return { nom: a.getClientRects().length ? a.textContent : null, deborde: b.scrollWidth - b.clientWidth, projetCoupe: n.scrollWidth > n.clientWidth, autres: [...b.querySelectorAll('.tu-onglet:not(.est-actif) .tu-onglet-texte')].filter(e => e.getClientRects().length).length }; });
+    assert.deepEqual(await lire(), { nom: 'Tableau', deborde: 0, projetCoupe: false, autres: 0 });
+    for (const vue of ['kanban', 'chronologie', 'calendrier', 'synthese', 'charge']) {
+      await p.click(`.tu-onglet[data-vue="${vue}"]`); await p.waitForSelector(`.tu-vue[data-vue="${vue}"]`);
+      const r = await lire(); assert.deepEqual([r.deborde, r.projetCoupe], [0, false], vue);
+    }
+    await p.click('.tu-onglet[data-vue="tableau"]'); await p.click('.tu-recherche'); await p.keyboard.type('a');
+    await p.waitForSelector('.tu-recherche.est-remplie');
+    assert.equal((await lire()).nom, null, 'la recherche ouverte prend la place');
+    assert.equal((await lire()).deborde, 0);
+    await p.context().close();
+  });
+
   await essai('aucune violation de la politique de sécurité, aucune erreur de page', async () => {
     assert.deepEqual(violations, []);
   });

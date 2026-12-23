@@ -19,14 +19,14 @@ function ligne(entree, plage) {
 
 function groupe(g, actions) {
   return h('section', { class: 'tu-synth-bloc tu-travail-groupe', dataset: { plage: g.plage } },
-    h('h3', null, t(`travail.${g.plage}`), h('span', { class: 'tu-groupe-compte' }, String(g.taches.length))),
+    h('h3', { class: 'gf-section-title' }, t(`travail.${g.plage}`), h('span', { class: 'tu-groupe-compte' }, String(g.taches.length))),
     h('ul', { class: 'tu-travail-liste' }, g.taches.map(x => ligne({ ...x, ouvrir: () => actions.ouvrirTacheDeTravail(x.projet, x.tache.id) }, g.plage))));
 }
 
 function sansPersonne(projets, actions) {
   return h('section', { class: 'tu-synth-bloc tu-travail-sans', dataset: { bloc: 'sans-personne' } },
-    h('h3', null, t('travail.sansPersonneTitre')), h('p', { class: 'tu-vide' }, t('travail.sansPersonne')),
-    h('ul', { class: 'tu-travail-liste' }, projets.map(p => h('li', null, h('button', { type: 'button', class: 'tu-btn', dataset: { projet: p.cle, geste: 'travail-ouvrir-projet' }, on: { click: () => actions.ouvrirProjetDeTravail(p) } }, icone('droite', 14), p.nom)))));
+    h('h3', { class: 'gf-section-title' }, t('travail.sansPersonneTitre')), h('p', { class: 'tu-vide' }, t('travail.sansPersonne')),
+    h('ul', { class: 'tu-travail-liste' }, projets.map(p => h('li', null, h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', dataset: { projet: p.cle, geste: 'travail-ouvrir-projet' }, on: { click: () => actions.ouvrirProjetDeTravail(p) } }, icone('droite', 14), p.nom)))));
 }
 
 export function vueTravail(app, actions) {
@@ -40,6 +40,6 @@ export function vueTravail(app, actions) {
 
 export function barreTravail(app, actions, droite, { titre = t('travail.titre'), pictogramme = 'personne' } = {}) {
   return h('header', { class: 'tu-barre tu-barre-travail' },
-    h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'travail-retour' }, title: t('travail.retourTitre'), on: { click: () => actions.fermerEcran() } }, icone('gauche', 14), h('span', { class: 'tu-btn-texte' }, t('travail.retour'))),
+    h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn', dataset: { geste: 'travail-retour' }, title: t('travail.retourTitre'), on: { click: () => actions.fermerEcran() } }, icone('gauche', 14), h('span', { class: 'tu-btn-texte' }, t('travail.retour'))),
     h('h2', { class: 'tu-travail-nom' }, icone(pictogramme, 16), titre), h('span', { class: 'tu-espace' }), ...droite);
 }

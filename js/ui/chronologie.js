@@ -3,6 +3,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
+import { videTaches } from './vide.js';
 import { repereType } from './pastille.js';
 import { couleurTache } from './couleurs.js';
 import { echelle, barre, entetes, deplacer, redimensionner, xDe, ZOOMS } from '../core/chronologie.js';
@@ -79,10 +80,10 @@ function ligneChrono(app, ech, ligne, actions) {
 
 // Le coin de l'en-tête (au-dessus des titres) porte l'échelle et « Aujourd'hui » : la vue n'a plus de rangée à elle au-dessus des dates.
 function coin(app, actions) {
-  const zoom = h('button', { type: 'button', class: 'tu-btn tu-ch-zoom', 'aria-haspopup': 'menu', title: t('chrono.zoom'), dataset: { geste: 'zoom' },
+  const zoom = h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn tu-ch-zoom', 'aria-haspopup': 'menu', title: t('chrono.zoom'), dataset: { geste: 'zoom' },
     on: { click: e => ouvrirMenu(e.currentTarget, ZOOMS.map(z => ({ label: t(`zoom.${z}`), valeur: z, actif: app.reglages.zoom === z })), item => app.regler({ zoom: item.valeur }), { etiquette: t('chrono.zoom') }) } },
   t(`zoom.${app.reglages.zoom}`), icone('bas', 12));
-  return h('div', { class: 'tu-ch-label tu-ch-coin' }, zoom, h('button', { type: 'button', class: 'tu-btn', dataset: { geste: 'aujourdhui' }, on: { click: () => actions.versAujourdhui() } }, t('chrono.aujourdhui')));
+  return h('div', { class: 'tu-ch-label tu-ch-coin' }, zoom, h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', dataset: { geste: 'aujourdhui' }, on: { click: () => actions.versAujourdhui() } }, t('chrono.aujourdhui')));
 }
 
 function enteteEchelle(ech, langue, app, actions) {
@@ -105,6 +106,7 @@ export function vueChronologie(app, actions) {
     corps.push(...avecDate.map(l => ligneChrono(app, ech, l, actions)));
   }
   if (sansDate.length) corps.push(h('div', { class: 'tu-ch-groupe' }, t('chrono.sansDate'), h('span', { class: 'tu-groupe-compte' }, String(sansDate.length))), ...sansDate.map(l => ligneChrono(app, ech, l, actions)));
+  if (!corps.length) return h('div', { class: 'tu-chrono' }, videTaches(app, actions, 'chronologie')); // rien à placer : l'écran vide plutôt qu'une échelle blanche
   const dessus = h('div', { class: 'tu-ch-auj', vars: { '--x': `${xDe(app.aujourdhui, ech)}px` }, 'aria-hidden': 'true' });
   const fleches = app.mapping.predecesseurs ? aretes(app.taches) : [];
   const calque = fleches.length ? creerCalque() : null;

@@ -46,7 +46,7 @@ function carteCreer(app) {
 const reco = app => recommandation(app.tablesPossibles()).choix;
 
 function carte(id, actif, grise, titre, raison, contenu, choisir, recommande = false) {
-  return h('div', { class: `tu-mep-carte${actif ? ' est-actif' : ''}${grise ? ' est-grise' : ''}`, dataset: { carte: id } },
+  return h('div', { class: `tu-mep-carte${actif ? ' est-actif' : ''}${grise ? ' gf-greyed' : ''}`, dataset: { carte: id } },
     h('label', { class: 'tu-mep-radio' }, h('input', { type: 'radio', name: 'mep-choix', checked: actif || null, 'aria-disabled': grise ? 'true' : null, dataset: { mep: `choix-${id}` }, on: { change: () => { if (!grise) choisir(); } } }), h('span', { class: 'tu-mep-carte-titre' }, titre),
       recommande ? h('span', { class: 'tu-mep-reco' }, t('mep.recommande')) : null),
     raison ? h('p', { class: 'tu-mep-aide' }, raison) : null, contenu);

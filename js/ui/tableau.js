@@ -2,6 +2,7 @@
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
 import { icone } from './icones.js';
+import { videTaches } from './vide.js';
 import { pastille, barreAvancement, repereSuivi, repereType } from './pastille.js';
 import { caseTermine, celluleStatut, celluleResponsables, celluleDate, cellulePriorite } from './champs.js';
 import { lignesTableau } from '../core/vue.js';
@@ -17,7 +18,7 @@ function colonnesVisibles(app) {
 // La case qui coche une tâche pour les actions groupées : discrète tant que rien n'est coché, toujours accessible au clavier. Maj + clic coche une plage.
 function caseCoche(app, tache, ordre, actions) {
   const coche = app.coches.has(tache.id);
-  return h('div', { class: 'tu-cell tu-col-sel', role: 'gridcell' }, h('input', { type: 'checkbox', class: 'tu-coche', checked: coche || null, 'aria-label': t('lot.cocher', { titre: tache.titre || t('champ.sansTitre') }), 'aria-disabled': app.lectureSeule ? 'true' : null, title: app.lectureSeule ? t('refus.lectureSeule') : null, dataset: { coche: String(tache.id) },
+  return h('div', { class: 'tu-cell tu-col-sel', role: 'gridcell', on: { click: e => { if (e.target === e.currentTarget) { e.stopPropagation(); e.currentTarget.firstElementChild.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey })); } } } }, h('input', { type: 'checkbox', class: 'tu-coche', checked: coche || null, 'aria-label': t('lot.cocher', { titre: tache.titre || t('champ.sansTitre') }), 'aria-disabled': app.lectureSeule ? 'true' : null, title: app.lectureSeule ? t('refus.lectureSeule') : null, dataset: { coche: String(tache.id) },
     on: { click: e => { e.stopPropagation(); if (app.lectureSeule) { e.preventDefault(); app.notifier({ cle: 'refus.lectureSeule', type: 'info' }); } else actions.cocher(tache.id, { plage: e.shiftKey, ordre }); } } }));
 }
 
@@ -88,12 +89,6 @@ function enteteGroupe(app, groupe, actions) {
     h('span', { class: 'tu-groupe-compte' }, String(groupe.nombre)));
 }
 
-function vide(app, actions) {
-  const filtre = app.taches.length > 0;
-  return h('div', { class: 'tu-vide-ecran' }, h('p', null, filtre ? t('vide.filtres') : t('vide.taches')),
-    filtre ? h('button', { type: 'button', class: 'tu-btn', on: { click: () => actions.effacerFiltres() } }, t('filtre.effacer')) : h('button', { type: 'button', class: 'tu-btn tu-btn-principal', on: { click: () => actions.nouvelleTache() } }, icone('plus'), t('barre.nouvelle')));
-}
-
 export function vueTableau(app, actions) {
   const cols = colonnesVisibles(app);
   const groupes = lignesTableau({ taches: app.taches, arbre: app.arbre, reglages: app.reglagesVue, choix: { statut: app.choix('statut'), priorite: app.choix('priorite'), groupe: app.choix('groupe') }, sans: { statut: t('statut.sans'), priorite: t('priorite.sans'), responsable: t('responsable.sans'), groupe: t('groupe.sans') } });
@@ -107,5 +102,5 @@ export function vueTableau(app, actions) {
     if (!ferme) { corps.push(...g.lignes.map(l => ligneTache(app, l, cols, actions, ordre))); if (!app.lectureSeule) corps.push(ajoutRapide(app, g, actions)); }
   }
   if (!groupes.length && !app.lectureSeule) corps.push(ajoutRapide(app, { cle: '' }, actions));
-  return h('div', { class: `tu-tableau${app.coches.size ? ' a-lot' : ''}`, dataset: { defile: 'tableau' }, role: 'grid', 'aria-label': t('vue.tableau'), 'aria-rowcount': String(total) }, entete1, total === 0 ? vide(app, actions) : null, corps);
+  return h('div', { class: `tu-tableau${app.coches.size ? ' a-lot' : ''}`, dataset: { defile: 'tableau' }, role: 'grid', 'aria-label': t('vue.tableau'), 'aria-rowcount': String(total) }, entete1, total === 0 ? videTaches(app, actions, 'tableau') : null, corps);
 }

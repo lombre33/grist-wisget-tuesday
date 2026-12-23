@@ -9,12 +9,12 @@ const t = (cle, vars) => I18n.t(cle, vars);
 export function bandeauMiseEnPlace(app) {
   if (app.pret || app.lectureSeule || !app.initTermine || app.miseEnPlace.ouverte) return null;
   return h('div', { class: 'tu-bandeau', role: 'status', dataset: { bandeau: 'mise-en-place' } }, icone('info', 14), h('span', { class: 'tu-bandeau-texte' }, app.port.mode === 'demo' ? `${t('demo.titre')} · ${t('demo.explique')}` : t('mep.bandeau')),
-    h('button', { type: 'button', class: 'tu-btn tu-btn-principal', dataset: { geste: 'mise-en-place' }, on: { click: () => app.demanderMiseEnPlace() } }, t('mep.bandeau.bouton')));
+    h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'mise-en-place' }, on: { click: () => app.demanderMiseEnPlace() } }, t('mep.bandeau.bouton')));
 }
 
 export function bandeauGarder(app, actions) {
   if (!app.pret || app.projet || app.lectureSeule || app.bandeauFerme) return null;
   return h('div', { class: 'tu-bandeau', role: 'status' }, icone('info', 14), h('span', { class: 'tu-bandeau-texte' }, app.port.mode === 'demo' ? `${t('demo.titre')} · ${t('demo.explique')}` : t('garder.texte')),
-    h('button', { type: 'button', class: 'tu-btn tu-btn-principal', dataset: { geste: 'garder' }, on: { click: () => actions.garder() } }, t('garder.bouton')),
-    h('button', { type: 'button', class: 'tu-btn', on: { click: () => { app.bandeauFerme = true; app.emettre(); } } }, t('garder.plusTard')));
+    h('button', { type: 'button', class: 'gf-btn tu-btn', dataset: { geste: 'garder' }, on: { click: () => actions.garder() } }, t('garder.bouton')),
+    h('button', { type: 'button', class: 'gf-btn gf-btn-quiet tu-btn', on: { click: () => { app.bandeauFerme = true; app.emettre(); } } }, t('garder.plusTard')));
 }

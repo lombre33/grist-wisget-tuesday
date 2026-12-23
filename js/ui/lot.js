@@ -10,7 +10,7 @@ import { lotChamp, lotResponsable, tousOntLaPersonne } from '../core/lot.js';
 const t = (cle, vars) => I18n.t(cle, vars);
 
 function bouton(libelle, raison, clic, geste, extra = {}) {
-  return h('button', { type: 'button', class: `tu-btn${extra.danger ? ' est-danger' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ?? libelle, dataset: { geste }, 'aria-haspopup': extra.menu ? 'menu' : null,
+  return h('button', { type: 'button', class: `gf-btn gf-btn-sm tu-btn${extra.danger ? ' gf-btn-danger' : ''}`, 'aria-disabled': raison ? 'true' : null, title: raison ?? libelle, dataset: { geste }, 'aria-haspopup': extra.menu ? 'menu' : null,
     on: { click: e => (raison ? clic.refuser(raison) : clic.faire(e)) } }, libelle, extra.menu ? icone('bas', 12) : null);
 }
 
@@ -36,5 +36,5 @@ export function barreLot(app, actions) {
     bouton(t('role.priorite'), grise(app, 'priorite'), { refuser, faire: choixDe('priorite', () => choisir('priorite')) }, 'lot-priorite', { menu: true }),
     date,
     bouton(t('lot.supprimer'), app.lectureSeule ? t('refus.lectureSeule') : null, { refuser, faire: () => actions.supprimerLot(ids) }, 'lot-supprimer', { danger: true }),
-    h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-label': t('lot.fermer'), title: t('lot.fermer'), dataset: { geste: 'lot-fermer' }, on: { click: () => app.decocher() } }, icone('croix', 14)));
+    h('button', { type: 'button', class: 'gf-btn gf-btn-sm gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('lot.fermer'), title: t('lot.fermer'), dataset: { geste: 'lot-fermer' }, on: { click: () => app.decocher() } }, icone('croix', 14)));
 }

@@ -18,7 +18,7 @@ function phase(p, aujourdhui, seule) {
   const nom = p.nom || t(seule ? 'route.projet' : 'route.sansGroupe');
   const dates = !p.debut ? t('route.sansDate') : p.debut === p.fin ? jour(p.debut) : `${jour(p.debut)} → ${jour(p.fin)}`;
   return h('section', { class: 'tu-synth-bloc tu-route-phase', dataset: { phase: p.nom } },
-    h('h3', null, h('span', { class: 'tu-route-nom' }, nom), h('span', { class: 'tu-route-dates' }, dates), h('span', { class: 'tu-groupe-compte', title: t('route.faites') }, `${p.faites}/${p.total}`)),
+    h('h3', { class: 'gf-section-title' }, h('span', { class: 'tu-route-nom' }, nom), h('span', { class: 'tu-route-dates' }, dates), h('span', { class: 'tu-groupe-compte', title: t('route.faites') }, `${p.faites}/${p.total}`)),
     p.jalons.length ? h('ul', { class: 'tu-route-liste' }, p.jalons.map(x => jalon(x, aujourdhui))) : h('p', { class: 'tu-vide' }, t('route.aucunJalon')));
 }
 

@@ -17,7 +17,7 @@ export const TEXTES = {
   'synth.vide': { fr: 'Aucune tâche à compter pour le moment.', en: 'No tasks to count yet.' },
   'charge.avant': { fr: 'Semaines précédentes', en: 'Previous weeks' }, 'charge.apres': { fr: 'Semaines suivantes', en: 'Next weeks' }, 'charge.aujourdhui': { fr: 'Aujourd\'hui', en: 'Today' }, 'charge.semaine': { fr: 'S{n}', en: 'W{n}' },
   'charge.sansDate': { fr: 'Sans date', en: 'No date' }, 'charge.note': { fr: 'Tâches ouvertes par semaine (une tâche mère n\'est pas comptée avec ses sous-tâches).', en: 'Open tasks per week (a parent task is not counted with its subtasks).' },
-  'charge.caseAria': { fr: '{n} tâches, {nom}, semaine du {debut}', en: '{n} tasks, {nom}, week of {debut}' }, 'charge.vide': { fr: 'Aucune tâche ouverte à répartir.', en: 'No open task to spread.' },
+  'charge.caseAria': { fr: '{n} tâches, {nom}, semaine du {debut}', en: '{n} tasks, {nom}, week of {debut}' }, 'charge.vide': { fr: 'Aucune tâche ouverte à répartir.', en: 'No open task to spread.' }, 'charge.videPhrase': { fr: 'La charge compte les tâches non terminées, par personne et par semaine.', en: 'Workload counts unfinished tasks, per person and per week.' },
   'zoom.semaine': { fr: 'Semaine', en: 'Week' }, 'zoom.mois': { fr: 'Mois', en: 'Month' }, 'zoom.trimestre': { fr: 'Trimestre', en: 'Quarter' }, 'zoom.annee': { fr: 'Année', en: 'Year' },
 
   'role.titre': { fr: 'Titre', en: 'Title' }, 'role.statut': { fr: 'Statut', en: 'Status' }, 'role.responsable': { fr: 'Responsable', en: 'Owner' }, 'role.responsableCourt': { fr: 'Resp.', en: 'Owner' }, 'champ.echeanceRetard': { fr: 'Échéance : en retard', en: 'Due date: overdue' }, 'role.predecesseurs': { fr: 'Prédécesseurs', en: 'Predecessors' },
@@ -117,9 +117,10 @@ export const TEXTES = {
   'fiche.supprimerTitre': { fr: 'Supprimer « {nom} » ?', en: 'Delete "{nom}"?' }, 'fiche.supprimerMessage': { fr: 'La ligne est retirée de la table. Vous pourrez l\'annuler.', en: 'The row is removed from the table. You can undo this.' },
 
   'chrono.aujourdhui': { fr: 'Aujourd\'hui', en: 'Today' }, 'chrono.sansDate': { fr: 'Sans date', en: 'No date' }, 'chrono.zoom': { fr: 'Échelle', en: 'Scale' },
-  'cal.indisponible': { fr: 'Le calendrier n\'a pas pu se charger. Rechargez la page ; les autres vues restent disponibles.', en: 'The calendar could not be loaded. Reload the page; the other views are still available.' },
+  'cal.indisponibleTitre': { fr: 'Calendrier indisponible', en: 'Calendar unavailable' }, 'cal.indisponible': { fr: 'Le calendrier n\'a pas pu se charger. Rechargez la page ; les autres vues restent disponibles.', en: 'The calendar could not be loaded. Reload the page; the other views are still available.' },
 
   'vide.taches': { fr: 'Aucune tâche pour l\'instant.', en: 'No tasks yet.' }, 'vide.filtres': { fr: 'Aucune tâche ne correspond.', en: 'No task matches.' },
+  'vide.tachesPhrase': { fr: 'Ajoutez la première : elle apparaîtra dans toutes les vues.', en: 'Add the first one: it will show in every view.' }, 'vide.filtresPhrase': { fr: 'La recherche ou les filtres cachent toutes les tâches.', en: 'The search or the filters hide every task.' },
 
   'msg.type': { fr: 'Type changé', en: 'Type changed' },
   'msg.statut': { fr: 'Statut changé', en: 'Status changed' }, 'msg.responsable': { fr: 'Responsable changé', en: 'Owner changed' }, 'msg.priorite': { fr: 'Priorité changée', en: 'Priority changed' }, 'msg.date': { fr: 'Date changée', en: 'Date changed' },

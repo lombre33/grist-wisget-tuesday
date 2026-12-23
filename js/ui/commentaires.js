@@ -14,7 +14,7 @@ function commentaire(app, actions, c) {
   const raison = app.commentaires.raison('retirer', c);
   return h('li', { class: 'tu-commentaire', dataset: { commentaire: String(c.id) } },
     h('div', { class: 'tu-commentaire-tete' }, avatar(c.auteur || '?'), h('b', { class: 'tu-commentaire-auteur' }, c.auteur || t('commentaires.anonyme')), h('time', { class: 'tu-commentaire-date' }, quand(c.quand)),
-      h('button', { type: 'button', class: 'tu-btn tu-btn-icone', 'aria-label': t('commentaires.retirer'), 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('commentaires.retirer'), dataset: { geste: 'commentaire-retirer' },
+      h('button', { type: 'button', class: 'gf-btn gf-btn-sm gf-btn-quiet tu-btn tu-btn-icone', 'aria-label': t('commentaires.retirer'), 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('commentaires.retirer'), dataset: { geste: 'commentaire-retirer' },
         on: { click: () => (raison ? app.notifier({ texte: t(raison), type: 'info' }) : actions.retirerCommentaire(c.id)) } }, icone('corbeille', 14))),
     h('p', { class: 'tu-commentaire-corps' }, c.corps));
 }
@@ -30,13 +30,13 @@ function champ(app, actions, tache) {
     return null;
   };
   zone.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); publier(); } });
-  const bouton = h('button', { type: 'button', class: 'tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('commentaires.publierAide'), dataset: { geste: 'commentaire-publier' }, on: { click: publier } }, t('commentaires.publier'));
+  const bouton = h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('commentaires.publierAide'), dataset: { geste: 'commentaire-publier' }, on: { click: publier } }, t('commentaires.publier'));
   return h('div', { class: 'tu-commentaire-champ' }, zone, bouton);
 }
 
 export function sectionCommentaires(app, actions, tache) {
   const liste = app.commentaires.de(tache.id);
-  return h('section', { class: 'tu-fiche-section', dataset: { section: 'commentaires' } }, h('h3', null, t('commentaires.titre'), h('span', { class: 'tu-groupe-compte' }, String(liste.length))),
+  return h('section', { class: 'tu-fiche-section', dataset: { section: 'commentaires' } }, h('h3', { class: 'gf-section-title' }, t('commentaires.titre'), h('span', { class: 'tu-groupe-compte' }, String(liste.length))),
     liste.length ? h('ul', { class: 'tu-commentaires' }, liste.map(c => commentaire(app, actions, c))) : h('p', { class: 'tu-vide' }, t('commentaires.vide')),
     champ(app, actions, tache));
 }

@@ -20,13 +20,13 @@ function entree(e) {
 function proposer(app, actions) {
   const raison = app.journal.raisonActiver;
   return [h('p', { class: 'tu-vide' }, t('journal.inactif')),
-    h('button', { type: 'button', class: 'tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('journal.activerAide'), dataset: { geste: 'journal-activer' }, on: { click: () => (raison ? app.notifier({ cle: raison, type: 'info' }) : actions.activerJournal()) } }, t('journal.activer'))];
+    h('button', { type: 'button', class: 'gf-btn gf-btn-sm tu-btn', 'aria-disabled': raison ? 'true' : null, title: raison ? t(raison) : t('journal.activerAide'), dataset: { geste: 'journal-activer' }, on: { click: () => (raison ? app.notifier({ cle: raison, type: 'info' }) : actions.activerJournal()) } }, t('journal.activer'))];
 }
 
 export function sectionJournal(app, actions, tache) {
   const entrees = app.journal.actif ? app.journal.de(tache.id) : [];
   return h('section', { class: 'tu-fiche-section', dataset: { section: 'journal' } },
-    h('h3', null, t('journal.titre'), app.journal.actif ? h('span', { class: 'tu-groupe-compte' }, String(entrees.length)) : null),
+    h('h3', { class: 'gf-section-title' }, t('journal.titre'), app.journal.actif ? h('span', { class: 'tu-groupe-compte' }, String(entrees.length)) : null),
     ...(!app.journal.actif ? proposer(app, actions) : [entrees.length ? h('ul', { class: 'tu-journal' }, entrees.slice(0, MONTRES).map(entree)) : h('p', { class: 'tu-vide' }, t('journal.vide')),
       entrees.length > MONTRES ? h('p', { class: 'tu-vide' }, t('journal.plusAnciennes', { n: entrees.length - MONTRES })) : null]));
 }
