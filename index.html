@@ -7,7 +7,7 @@
 <meta name="description" content="Tuesday : un widget Grist de gestion de projet (tableau, kanban, chronologie, calendrier) qui travaille avec vos tables. / A Grist project-management widget (table, kanban, timeline, calendar) that works with your own tables.">
 <!-- Politique de sécurité du contenu stricte : aucun style en ligne (le CSSOM suffit), aucun script en ligne hors la carte d'importation citée par son empreinte (outils/versionner.mjs la recalcule),
      aucune police, image ni feuille d'un autre site. 'unsafe-eval' reste pour le fichier d'API des widgets que Grist sert (docs.getgrist.com/grist-plugin-api.js), un bundle qui s'évalue par eval(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' https://docs.getgrist.com/grist-plugin-api.js 'sha256-A+AOmxJ7xliFBn885ZI3FuqChD+ECCe25e6djT58ilU='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' https://docs.getgrist.com/grist-plugin-api.js 'sha256-yDht+835+vFOY6QL4xeXBzMyR/wAqvnCDcSkgp6mfIs='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="kit/css/tokens.css?v=0.1.32">
 <link rel="stylesheet" href="kit/css/calendrier.css?v=0.1.32">
 <link rel="stylesheet" href="kit/css/windows.css?v=0.1.32">
@@ -23,6 +23,7 @@
 {
   "imports": {
     "./js/app.js": "./js/app.js?v=0.1.32",
+    "./js/colonnes-option.js": "./js/colonnes-option.js?v=0.1.32",
     "./js/commentaires.js": "./js/commentaires.js?v=0.1.32",
     "./js/core/calendrier.js": "./js/core/calendrier.js?v=0.1.32",
     "./js/core/chronologie.js": "./js/core/chronologie.js?v=0.1.32",
@@ -42,6 +43,7 @@
     "./js/core/miseenplace.js": "./js/core/miseenplace.js?v=0.1.32",
     "./js/core/modele-depart.js": "./js/core/modele-depart.js?v=0.1.32",
     "./js/core/modeles-contenu.js": "./js/core/modeles-contenu.js?v=0.1.32",
+    "./js/core/options.js": "./js/core/options.js?v=0.1.32",
     "./js/core/point.js": "./js/core/point.js?v=0.1.32",
     "./js/core/portefeuille.js": "./js/core/portefeuille.js?v=0.1.32",
     "./js/core/projet.js": "./js/core/projet.js?v=0.1.32",
@@ -92,11 +94,13 @@
     "./js/ui/menu-reglages.js": "./js/ui/menu-reglages.js?v=0.1.32",
     "./js/ui/menu.js": "./js/ui/menu.js?v=0.1.32",
     "./js/ui/miseenplace.js": "./js/ui/miseenplace.js?v=0.1.32",
+    "./js/ui/options.js": "./js/ui/options.js?v=0.1.32",
     "./js/ui/pastille.js": "./js/ui/pastille.js?v=0.1.32",
     "./js/ui/point.js": "./js/ui/point.js?v=0.1.32",
     "./js/ui/portefeuille.js": "./js/ui/portefeuille.js?v=0.1.32",
     "./js/ui/rendu.js": "./js/ui/rendu.js?v=0.1.32",
     "./js/ui/route.js": "./js/ui/route.js?v=0.1.32",
+    "./js/ui/saisie.js": "./js/ui/saisie.js?v=0.1.32",
     "./js/ui/synthese.js": "./js/ui/synthese.js?v=0.1.32",
     "./js/ui/tableau.js": "./js/ui/tableau.js?v=0.1.32",
     "./js/ui/travail.js": "./js/ui/travail.js?v=0.1.32",

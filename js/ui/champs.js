@@ -92,9 +92,11 @@ export function celluleType(app, tache) {
     repereType(tache, { texte: true }) ?? (tache.type || h('span', { class: 'tu-vide' }, '—')));
 }
 
+const CHAMP_DATE = { debut: 'debut', echeance: 'fin', debutPrevu: 'debutPrevu', echeancePrevue: 'finPrevue' };
+
 export function celluleDate(app, tache, role) {
   const raison = grise(app, role);
-  const valeur = role === 'debut' ? tache.debut : tache.fin;
+  const valeur = tache[CHAMP_DATE[role]];
   const lang = I18n.language;
   const texte = valeur ? etiquette(valeur, lang) : '—';
   const retard = role === 'echeance' && tache.enRetard;

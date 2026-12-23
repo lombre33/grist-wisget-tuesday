@@ -7,6 +7,7 @@ import { pastille, barreAvancement, repereSuivi, repereType } from './pastille.j
 import { caseTermine, celluleStatut, celluleResponsables, celluleDate, cellulePriorite } from './champs.js';
 import { lignesTableau } from '../core/vue.js';
 import { lierAjout } from './ajout.js';
+import { repereGlisse } from './options.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
@@ -59,7 +60,7 @@ function ligneTache(app, ligne, cols, actions, ordre) {
   titreCellule(app, ligne, actions),
   cols.statut ? h('div', { class: 'tu-cell tu-col-statut', role: 'gridcell' }, celluleStatut(app, tache)) : null,
   cols.responsable ? h('div', { class: 'tu-cell tu-col-resp', role: 'gridcell' }, celluleResponsables(app, tache)) : null,
-  cols.echeance ? h('div', { class: 'tu-cell tu-col-date', role: 'gridcell' }, celluleDate(app, tache, app.mapping.echeance ? 'echeance' : 'debut')) : null,
+  cols.echeance ? h('div', { class: 'tu-cell tu-col-date', role: 'gridcell' }, celluleDate(app, tache, app.mapping.echeance ? 'echeance' : 'debut'), repereGlisse(tache)) : null,
   cols.priorite ? h('div', { class: 'tu-cell tu-col-prio', role: 'gridcell' }, cellulePriorite(app, tache)) : null,
   cols.avancement ? h('div', { class: 'tu-cell tu-col-avance', role: 'gridcell' }, barreAvancement(tache.avancement)) : null);
 }

@@ -96,7 +96,15 @@ function construirePort(etat) {
       (etat.colonnesProjets ??= []).push([colId, info.type]);
       return { colRef: 0, colId };
     }
-    if (nom === 'AddColumn') {
+    if (nom === 'RemoveColumn') {
+      const tableMeta = etat.tablesMeta.find(t => t.tableId === table);
+      const i = etat.colonnesMeta.findIndex(c => c.parentId === tableMeta.id && c.colId === reste[0]);
+      if (i < 0) throw new Error(`Column ${reste[0]} not found`);
+      etat.colonnesMeta.splice(i, 1);
+      liste.forEach(l => delete l[reste[0]]);
+      return null;
+    }
+    if (nom === 'AddColumn' || nom === 'AddVisibleColumn') {
       const tableMeta = etat.tablesMeta.find(t => t.tableId === table);
       const [colId, info] = reste;
       const id = Math.max(0, ...etat.colonnesMeta.map(c => c.id)) + 1;

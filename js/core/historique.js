@@ -1,18 +1,21 @@
 // Annuler / Rétablir à 100 % : chaque pas garde l'inverse de ses écritures (anciennes valeurs par colonne) et n'écrase jamais ce qu'une autre personne a changé depuis.
-// Trois sortes d'opérations : « maj » (UpdateRecord), « ajout » (AddRecord, id connu une fois créé), « suppr » (RemoveRecord, valeurs gardées pour rendre la ligne).
+// Sortes d'opérations : « maj » (UpdateRecord), « ajout » (AddRecord, id connu une fois créé), « suppr » (RemoveRecord, valeurs gardées pour rendre la ligne), « colonne » (colonne ajoutée à la table).
 import { actionRestauration, actionSuppression } from './ecritures.js';
 
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function actionsPour(op, sens) {
   const annule = sens === 'annuler';
+  if (op.type === 'colonne') return [annule ? ['RemoveColumn', op.table, op.colonne] : ['AddVisibleColumn', op.table, op.colonne, op.info]];
   if (op.type === 'maj') return [['UpdateRecord', op.table, op.id, annule ? op.avant : op.apres]];
   if (op.type === 'ajout') return [annule ? actionSuppression(op.table, op.id) : actionRestauration(op.table, op.id, op.valeurs)];
   return [annule ? actionRestauration(op.table, op.id, op.valeurs) : actionSuppression(op.table, op.id)];
 }
 
 // Vrai si la ligne est encore dans l'état que ce pas avait laissé (pour annuler) ou dans celui d'avant (pour rétablir).
-function coherent(op, sens, lire) {
+function coherent(op, sens, lire, lireColonne) {
+  // Une colonne ajoutée ne se retire que si elle est encore vide : ce qu'on y a écrit depuis n'est pas jeté.
+  if (op.type === 'colonne') return lireColonne?.(op.table, op.colonne) === (sens === 'annuler' ? 'vide' : 'absente');
   const ligne = lire(op.table, op.id);
   const annule = sens === 'annuler';
   if (op.type === 'maj') {
@@ -40,12 +43,12 @@ export class Historique {
   get libelleRetablir() { return this.refaits.at(-1)?.libelle ?? ''; }
 
   // Prépare sans rien changer : { ok, actions, pas } ou { ok: false, raison: 'vide' | 'conflit' }.
-  preparer(sens, lire) {
+  preparer(sens, lire, lireColonne) {
     const pile = sens === 'annuler' ? this.passes : this.refaits;
     const pas = pile.at(-1);
     if (!pas) return { ok: false, raison: 'vide' };
     const ops = sens === 'annuler' ? [...pas.ops].reverse() : pas.ops;
-    if (!ops.every(op => coherent(op, sens, lire))) return { ok: false, raison: 'conflit', pas };
+    if (!ops.every(op => coherent(op, sens, lire, lireColonne))) return { ok: false, raison: 'conflit', pas };
     return { ok: true, pas, actions: ops.flatMap(op => actionsPour(op, sens)) };
   }
 

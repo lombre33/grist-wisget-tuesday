@@ -9,6 +9,8 @@ import { VuesPartagees } from './vues-partagees.js';
 import { Travail } from './travail.js';
 import { ECRANS } from './ecrans.js';
 import { colonneType } from './core/type-ligne.js';
+import { detecterOptions } from './core/options.js';
+import { ColonnesOption } from './colonnes-option.js';
 import { Suivi } from './suivi.js';
 import { decalerSuccesseurs, successeurs } from './core/dependances.js';
 import { LiensFichiers } from './liens-fichiers.js';
@@ -35,6 +37,7 @@ export class App {
     this.journal = new Journal(this);
     this.vues = new VuesPartagees(this);
     this.travail = new Travail(this);
+    this.options = new ColonnesOption(this);
     this.suivi = new Suivi(this);
     this.port = port; this.document = doc; this.maintenant = maintenant;
     this.abonnes = new Set(); this.historique = new Historique();
@@ -180,7 +183,8 @@ export class App {
     this.rows = rows; this.rowsParId = new Map(rows.map(r => [r.id, r]));
     this.refs = etiquettesRefs(this.modele, this.source, liees);
     this.courriels = courrielsRefs(this.modele, this.source, liees);
-    this.mapping = { ...this.mapping, type: colonneType(this.colonnes, { ...this.mapping, type: null }) }; // détecté à chaque lecture, jamais enregistré
+    const type = colonneType(this.colonnes, { ...this.mapping, type: null });
+    this.mapping = { ...this.mapping, type, ...detecterOptions(this.colonnes, { ...this.mapping, type }) }; // détectés à chaque lecture, jamais enregistrés
     await this.liens.lire();
     await this.commentaires.lire();
     await this.vues.lire();
@@ -437,7 +441,7 @@ export class App {
 
   async rejouer(sens) {
     if (this.verrou()) return false;
-    const r = this.historique.preparer(sens, (t, id) => this.lireLigne(t, id));
+    const r = this.historique.preparer(sens, (t, id) => this.lireLigne(t, id), (t, c) => this.options.etat(t, c));
     if (!r.ok) {
       if (r.raison === 'conflit') { this.historique.abandonner(sens); this.notifier({ cle: 'msg.conflit', type: 'erreur' }); }
       return false;
@@ -446,6 +450,7 @@ export class App {
     try {
       await this.port.appliquer(r.actions);
       this.historique.valider(sens);
+      if ((r.pas.ops ?? []).some(o => o.type === 'colonne')) this.modele = await this.port.modele();
       await this.lire();
       this.suivi.reconnaitre((r.pas.ops ?? []).map(o => o.id));
       this.notifier({ cle: sens === 'annuler' ? 'msg.annule' : 'msg.retabli', libelle: r.pas.libelle, type: 'ok', annulable: false });

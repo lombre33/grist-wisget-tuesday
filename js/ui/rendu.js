@@ -2,6 +2,7 @@
 // pendant un clic attend la fin du clic (sinon la cible disparaîtrait entre l'appui et le relâchement).
 import { h } from '../../kit/js/dom.js';
 import { I18n } from '../../kit/js/i18n.js';
+import { demanderColonnes } from './options.js';
 import { Dialogs } from '../../kit/js/dialogs.js';
 import { construireBarre, roueEtLogo } from './barre.js';
 import { etiquettesFiltres } from './filtres.js';
@@ -115,7 +116,7 @@ export function monter(racine, app) {
     basculerReplie: cle => basculer(cle),
     effacerFiltres: () => app.regler({ filtres: { ...FILTRES_VIDES } }),
     versAujourdhui: () => { const g = racine.querySelector('.tu-ch-grille'); const d = racine.querySelector('.tu-ch-defile'); if (g && d) d.scrollLeft = Math.max(0, Number(g.dataset.auj) - 60); },
-    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, enregistrerVue, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
+    nouvelleTache, supprimer, garder, menuProjet, ouvrirTacheDeTravail: (projet, id) => app.ouvrirTacheDeTravail(projet, id), ouvrirProjetDeTravail: projet => app.ouvrirProjetDeTravail(projet), fermerTravail: () => app.fermerTravail(), fermerEcran: () => app.fermerEcran(), collerTaches, activerJournal, enregistrerVue, ajouterColonnes, ouvrirTacheDuPoint: id => { app.ecran = 'projet'; app.selection = id; app.emettre(); }, copierPoint, imprimerPoint, menuReglages: ancre => menuReglagesVers(ancre), lierFichier, ouvrirLien, retirerLien, publierCommentaire, retirerCommentaire, supprimerLot, cocher: (id, o) => app.cocher(id, o),
   };
   function basculer(cle) { const r = app.reglages.replies; app.regler({ replies: r.includes(cle) ? r.filter(x => x !== cle) : [...r, cle] }); }
   async function nouvelleTache(contexte = {}, { fiche = true } = {}) {
@@ -148,6 +149,10 @@ export function monter(racine, app) {
     if (!nom?.trim()) return;
     if (!app.vues.colonneExiste && !(await Dialogs.confirm({ title: t('vues.accordTitre'), message: t('vues.accordMessage', { table: TABLE_PROJETS }), confirmLabel: t('vues.creer') }))) return;
     await app.vues.enregistrer(nom.trim(), t('msg.vueEnregistree', { nom: nom.trim() }));
+  }
+  async function ajouterColonnes(groupes) {
+    const choix = await demanderColonnes(app, groupes);
+    if (choix?.length) await app.options.ajouter(choix, I18n.language, t('msg.colonnesAjoutees'));
   }
   function boutonImprimer() { return h('button', { type: 'button', class: 'gf-btn tu-btn tu-point-actions', dataset: { geste: 'route-imprimer' }, on: { click: imprimerPoint } }, t('point.imprimer')); }
   function ouvrirLien(lien) { return app.liens.ouvrir(lien); }

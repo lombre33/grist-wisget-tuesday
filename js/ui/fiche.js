@@ -12,28 +12,12 @@ import { baseType, estReference } from '../core/colonnes.js';
 import { etiquette } from '../core/dates.js';
 import { descendants } from '../core/taches.js';
 import { lierAjout } from './ajout.js';
-import { creerFrappe } from './frappe.js';
+import { saisie } from './saisie.js';
+import { sectionSuivi } from './options.js';
 
 const t = (cle, vars) => I18n.t(cle, vars);
 
 const champ = (libelle, contenu, cle) => h('div', { class: 'tu-champ', dataset: { champ: cle } }, h('label', { class: 'tu-champ-libelle' }, libelle), h('div', { class: 'tu-champ-valeur' }, contenu));
-
-function saisie(app, valeur, enregistrer, { multiligne = false, cle, etiquetteAria, type = 'text', placeholder = '' } = {}) {
-  const el = h(multiligne ? 'textarea' : 'input', { class: `tu-saisie${multiligne ? ' est-multiligne' : ''}`, type: multiligne ? null : type, rows: multiligne ? '4' : null, placeholder, 'aria-label': etiquetteAria, dataset: { focus: cle }, autocomplete: 'off' });
-  let derniere = String(valeur ?? ''); // la dernière valeur écrite dans le document : Échap y revient, la sortie du champ n'écrit que ce qui diffère
-  // Règle 16 de GFS : le texte est écrit au plus 2,5 s après la première touche, pas seulement à la sortie du champ (les dates et autres types ne s'écrivent qu'à la sortie : une date à moitié tapée n'est pas une date).
-  const frappe = creerFrappe({ lire: () => el.value, suivre: d => { app.occupe += d; }, ecrire: async v => { if (v === derniere) return; if (await enregistrer(v) !== false) derniere = v; } });
-  const auFil = type === 'text' || type === 'number';
-  el.addEventListener('focus', () => { app.enSaisie = () => true; });
-  if (auFil) el.addEventListener('input', () => { if (!app.lectureSeule) frappe.saisir(); });
-  el.addEventListener('blur', () => { app.enSaisie = null; frappe.vider(); if (app.enAttente) app.rafraichir(); });
-  el.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !multiligne) { e.preventDefault(); el.blur(); } else if (e.key === 'Escape') { e.stopPropagation(); frappe.annuler(); el.value = derniere; el.blur(); }
-  });
-  el.value = valeur ?? '';
-  if (app.lectureSeule) { el.setAttribute('readonly', ''); el.title = t('refus.lectureSeule'); }
-  return el;
-}
 
 function menuParent(app, tache) {
   const exclus = new Set([tache.id, ...descendants(app.arbre, tache.id).map(x => x.id)]);
@@ -130,6 +114,7 @@ export function vueFiche(app, actions) {
       m.avancement && tache.avancement !== null ? champ(t('role.avancement'), barreAvancement(tache.avancement), 'avancement') : null,
       m.predecesseurs ? champ(t('role.predecesseurs'), cellulePredecesseurs(app, tache), 'predecesseurs') : null,
       m.predecesseurs ? champ(t('champ.suivantes'), boutonDecaler(app, tache), 'suivantes') : null,
+      sectionSuivi(app, tache, actions),
       bloqueePar.length ? champ(t('champ.bloquee'), h('span', { class: 'tu-lecture' }, bloqueePar.map(x => x.titre || t('champ.sansTitre')).join(', ')), 'bloquee') : null,
       m.predecesseurs && enConflit(app.taches).has(tache.id) ? h('p', { class: 'tu-conflit', role: 'status', dataset: { conflit: 'oui' } }, icone('info', 14), t('dep.conflit')) : null,
       m.description ? h('section', { class: 'tu-fiche-section' }, h('h3', { class: 'gf-section-title' }, t('role.description')), saisie(app, tache.description, v => app.modifier(tache.id, { description: v }, t('msg.description')), { multiligne: true, cle: 'fiche:description', etiquetteAria: t('role.description') })) : null,
